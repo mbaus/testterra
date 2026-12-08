@@ -1,0 +1,8 @@
+---
+- name: Verbindung zu verwalteten Systemen prüfen
+  hosts: all
+  gather_facts: false
+
+  tasks:
+    - name: SSH- und Ansible-Verbindung prüfen
+      ansible.builtin.ping:

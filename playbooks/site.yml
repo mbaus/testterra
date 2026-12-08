@@ -1,0 +1,9 @@
+---
+- name: Allgemeine Basiskonfiguration für Test-VMs
+  hosts: test_vms
+  become: true
+  #hosts: localhost
+  #connection: local
+  #gather_facts: false
+  roles:
+    - common
