@@ -1,91 +1,37 @@
 outputPath = 'build'
-
-// If you want to use the Antora integration, set this to true.
-// This requires your project to be setup as Antora module.
-// You can use `downloadTemplate` task to bootstrap your project.
-//useAntoraIntegration = false
-
-// Path where the docToolchain will search for the input files.
-// This path is appended to the docDir property specified in gradle.properties
-// or in the command line, and therefore must be relative to it.
-
+useAntoraIntegration = false
 inputPath = 'src/docs';
-
-// if you need to register custom Asciidoctor extensions, this is the right place
-// configure the name and path to your extension, relative to the root of your project
-// (relative to dtcw). For example: 'src/ruby/asciidoctor-lists.rb'.
-// this is the same as the `requires`-list of the asciidoctor gradle plugin. The extensions will be
-// registered for generateDeck, generateHtml, generatePdf and generateDocbook tasks, only.
 // rubyExtensions = []
-
-// the pdfThemeDir config in this file is outdated.
-// please check http://doctoolchain.org/docToolchain/v2.0.x/020_tutorial/030_generateHTML.html#_pdf_style for further details
-// pdfThemeDir = './src/docs/pdfTheme'
-
+pdfThemeDir = './src/docs/pdfTheme'
 inputFiles = [
-        //[file: 'doctoolchain_demo.adoc',       formats: ['html','pdf']],
-        //[file: 'arc42-template.adoc',    formats: ['html','pdf']],
-	[file: 'arc42/arc42.adoc', formats: ['html','pdf']],
-	[file: 'req42/req42.adoc', formats: ['html','pdf']],
-	/** inputFiles **/
+  //[file: 'doctoolchain_demo.adoc',       formats: ['html','pdf']],
+  //[file: 'arc42-template.adoc',    formats: ['html','pdf']],
+  // Vorlagen für arc42 und req42
+  [file: 'arc42/arc42.adoc', formats: ['html','pdf']],
+  [file: 'req42/req42.adoc', formats: ['html','pdf']],
+  /** inputFiles **/
 ]
-
-//folders in which asciidoc will find images.
-//these will be copied as resources to ./images
-//folders are relative to inputPath
-// Hint: If you define an imagepath in your documents like
-// :imagesdir: ./whatsoever
-// define it conditional like
-// ifndef::imagesdir[:imagesdir: ./whatsoever]
-// as doctoolchain defines :imagesdir: during generation
 imageDirs = [
-	'images/.',
 	'images/.',
 	/** imageDirs **/
 ]
-
-// whether the build should fail when detecting broken image references
-// if this config is set to true all images will be embedded
+plantUMLDir = [
+  'plantuml/.'
+]
 failOnMissingImages = true
-
-// these are directories (dirs) and files which Gradle monitors for a change
-// in order to decide if the docs have to be re-build
 taskInputsDirs = [
                     "${inputPath}",
 //                  "${inputPath}/src",
 //                  "${inputPath}/images",
-              ]
-
 taskInputsFiles = []
-
-//******************************************************************************
-
-// Configuration for customTasks
-// create a new Task with ./dtcw createTask
 customTasks = [
 /** customTasks **/
 ]
-
-
-//******************************************************************************
-
-//Configuration for microsite: generateSite + previewSite
-
 microsite = [:]
-
-// these properties will be set as jBake properties
-// microsite.foo will be site.foo in jBake and can be used as config.site_foo in a template
-// see https://jbake.org/docs/2.6.4/#configuration for how to configure jBake
-// other properties listed here might be used in the jBake templates and thus are not
-// documented in the jBake docs but hopefully in the template docs.
 microsite.with {
     /** start:microsite **/
-
-    // is your microsite deployed with a context path?
     contextPath = '/'
-    // the folder of a site definition (theme) relative to the docDir+inputPath
     //siteFolder = '../site'
-
     /** end:microsite **/
 
     //project theme
@@ -216,24 +162,8 @@ Needs `python3` and `docutils` installed.
 exportChangelog = [:]
 
 changelog.with {
-
-    // Directory of which the exportChangelog task will export the changelog.
-    // It should be relative to the docDir directory provided in the
-    // gradle.properties file.
     dir = 'src/docs'
-
-    // Command used to fetch the list of changes.
-    // It should be a single command taking a directory as a parameter.
-    // You cannot use multiple commands with pipe between.
-    // This command will be executed in the directory specified by changelogDir
-    // it the environment inherited from the parent process.
-    // This command should produce asciidoc text directly. The exportChangelog
-    // task does not do any post-processing
-    // of the output of that command.
-    //
-    // See also https://git-scm.com/docs/pretty-formats
-    cmd = 'git log --pretty=format:%x7c%x20%ad%x20%n%x7c%x20%an%x20%n%x7c%x20%s%x20%n --date=short'
-
+    cmd = 'git log -5 --pretty=format:%x7c%x20%ad%x20%n%x7c%x20%an%x20%n%x7c%x20%s%x20%n --date=short'
 }
 
 //******************************************************************************
