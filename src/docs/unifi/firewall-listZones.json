@@ -1,0 +1,71 @@
+[
+    {
+        "id": "a7f10ebc-26a9-41e0-96fa-bc663ecfe788",
+        "name": "Vpn",
+        "networkIds": [
+            "767c4493-e7dd-4b99-8d26-40e5c35daebd"
+        ],
+        "metadata": {
+            "origin": "SYSTEM_DEFINED",
+            "configurable": false
+        }
+    },
+    {
+        "id": "cad0948d-9372-4afe-96d0-4dc42cd14de5",
+        "name": "Internal",
+        "networkIds": [
+            "440f7b00-01a8-4563-9be3-fbc0afa074bf",
+            "2ea1e33a-4b0d-455b-8ed6-ca20844fc076",
+            "a769bc0f-ff8c-4040-9eb9-d7dcb1fa8a4a",
+            "bb242cac-24f6-4c70-af72-27c1057be030",
+            "d766fafe-dfda-4654-ba42-a4788735a0db",
+            "28290f92-c237-471b-9427-97bf797b142a",
+            "e44e1634-d83f-4bc2-b77d-5b8537cf2b63"
+        ],
+        "metadata": {
+            "origin": "SYSTEM_DEFINED",
+            "configurable": true
+        }
+    },
+    {
+        "id": "ef488da9-5fd5-4c0a-b201-86397f0c7d59",
+        "name": "Gateway",
+        "networkIds": [],
+        "metadata": {
+            "origin": "SYSTEM_DEFINED",
+            "configurable": false
+        }
+    },
+    {
+        "id": "68744165-bb56-4936-a601-0afe5e1658f1",
+        "name": "External",
+        "networkIds": [
+            "570e521e-53b3-478f-a1b6-45b339222608",
+            "cc719170-3648-4519-843e-5cfe27a97413"
+        ],
+        "metadata": {
+            "origin": "SYSTEM_DEFINED",
+            "configurable": false
+        }
+    },
+    {
+        "id": "6ab9b952-affb-4a6c-90db-4916a98d5e0a",
+        "name": "Hotspot",
+        "networkIds": [
+            "ed81de9b-f199-417c-9d22-39b7fce28447"
+        ],
+        "metadata": {
+            "origin": "SYSTEM_DEFINED",
+            "configurable": true
+        }
+    },
+    {
+        "id": "72a3309f-3dc6-4408-83c3-8aa8dba5b454",
+        "name": "Dmz",
+        "networkIds": [],
+        "metadata": {
+            "origin": "SYSTEM_DEFINED",
+            "configurable": true
+        }
+    }
+]

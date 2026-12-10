@@ -1,0 +1,127 @@
+[
+  {
+    "id": "d464d5d2-24f9-4196-9254-48fe5b040188",
+    "enabled": true,
+    "name": "Block All Traffic",
+    "index": 2147483647,
+    "action": {
+      "type": "BLOCK"
+    },
+    "source": {
+      "zoneId": "72a3309f-3dc6-4408-83c3-8aa8dba5b454"
+    },
+    "destination": {
+      "zoneId": "ef488da9-5fd5-4c0a-b201-86397f0c7d59"
+    },
+    "ipProtocolScope": {
+      "ipVersion": "IPV4_AND_IPV6"
+    },
+    "loggingEnabled": false,
+    "reportFlowEnabled": false,
+    "metadata": {
+      "origin": "SYSTEM_DEFINED",
+      "configurable": true
+    }
+  },
+  {
+    "id": "7066b4d2-0069-40f7-a878-8404578706e3",
+    "enabled": true,
+    "name": "Allow Return Traffic",
+    "index": 30000,
+    "action": {
+      "type": "ALLOW",
+      "allowReturnTraffic": true
+    },
+    "source": {
+      "zoneId": "72a3309f-3dc6-4408-83c3-8aa8dba5b454"
+    },
+    "destination": {
+      "zoneId": "a7f10ebc-26a9-41e0-96fa-bc663ecfe788"
+    },
+    "ipProtocolScope": {
+      "ipVersion": "IPV4_AND_IPV6"
+    },
+    "connectionStateFilter": [
+      "RELATED",
+      "ESTABLISHED"
+    ],
+    "loggingEnabled": false,
+    "reportFlowEnabled": false,
+    "metadata": {
+      "origin": "SYSTEM_DEFINED",
+      "configurable": true
+    }
+  },
+  {
+    "id": "feef41d8-ad1f-41f7-a199-d1712c55673f",
+    "enabled": true,
+    "name": "Block All Traffic",
+    "index": 2147483647,
+    "action": {
+      "type": "BLOCK"
+    },
+    "source": {
+      "zoneId": "72a3309f-3dc6-4408-83c3-8aa8dba5b454"
+    },
+    "destination": {
+      "zoneId": "a7f10ebc-26a9-41e0-96fa-bc663ecfe788"
+    },
+    "ipProtocolScope": {
+      "ipVersion": "IPV4_AND_IPV6"
+    },
+    "loggingEnabled": false,
+    "reportFlowEnabled": false,
+    "metadata": {
+      "origin": "SYSTEM_DEFINED",
+      "configurable": true
+    }
+  },
+  {
+    "id": "76e062fc-b488-41c3-9eba-e30fbce25af5",
+    "enabled": true,
+    "name": "Block All Traffic",
+    "index": 2147483647,
+    "action": {
+      "type": "BLOCK"
+    },
+    "source": {
+      "zoneId": "72a3309f-3dc6-4408-83c3-8aa8dba5b454"
+    },
+    "destination": {
+      "zoneId": "6ab9b952-affb-4a6c-90db-4916a98d5e0a"
+    },
+    "ipProtocolScope": {
+      "ipVersion": "IPV4_AND_IPV6"
+    },
+    "loggingEnabled": false,
+    "reportFlowEnabled": false,
+    "metadata": {
+      "origin": "SYSTEM_DEFINED",
+      "configurable": true
+    }
+  },
+  {
+    "id": "70a61653-a702-41ad-bb59-bfae0661c0bd",
+    "enabled": true,
+    "name": "Block All Traffic",
+    "index": 2147483647,
+    "action": {
+      "type": "BLOCK"
+    },
+    "source": {
+      "zoneId": "72a3309f-3dc6-4408-83c3-8aa8dba5b454"
+    },
+    "destination": {
+      "zoneId": "72a3309f-3dc6-4408-83c3-8aa8dba5b454"
+    },
+    "ipProtocolScope": {
+      "ipVersion": "IPV4_AND_IPV6"
+    },
+    "loggingEnabled": false,
+    "reportFlowEnabled": false,
+    "metadata": {
+      "origin": "SYSTEM_DEFINED",
+      "configurable": true
+    }
+  }
+]

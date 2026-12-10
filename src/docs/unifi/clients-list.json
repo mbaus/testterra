@@ -1,0 +1,182 @@
+[
+    {
+        "type": "WIRED",
+        "id": "329cb8c6-2aa6-3854-a75d-a7df2a66b524",
+        "name": "Draytek Vigor 165 03:7c",
+        "connectedAt": "2026-12-05T14:01:37Z",
+        "ipAddress": "172.16.0.1",
+        "macAddress": "xxxxxxxxxxxx",
+        "uplinkDeviceId": "27fcdcd9-5179-33bc-bc6b-3d0332c20789",
+        "access": {
+            "type": "DEFAULT"
+        }
+    },
+    {
+        "type": "WIRED",
+        "id": "635b7df8-44b6-3f45-9b63-6c33f6c6b2cf",
+        "name": "DXP4800PRO-RING e8:72",
+        "connectedAt": "2026-12-05T17:11:10Z",
+        "ipAddress": "192.168.30.2",
+        "macAddress": "xxxxxxxxxxxx",
+        "uplinkDeviceId": "4e68b69f-ee8e-35a8-921f-94149fcfed0f",
+        "access": {
+            "type": "DEFAULT"
+        }
+    },
+    {
+        "type": "WIRED",
+        "id": "60048edc-9a53-3ef3-b78d-fbadaa87213c",
+        "name": "COM-MID1 f2:32",
+        "connectedAt": "2026-12-05T19:14:23Z",
+        "ipAddress": "192.168.5.7",
+        "macAddress": "xxxxxxxxxxxx",
+        "uplinkDeviceId": "27fcdcd9-5179-33bc-bc6b-3d0332c20789",
+        "access": {
+            "type": "DEFAULT"
+        }
+    },
+    {
+        "type": "WIRED",
+        "id": "42f47777-f36b-34d8-8248-7d0dd0bbc4f0",
+        "name": "TIZEN 5e:ae",
+        "connectedAt": "2026-12-05T19:15:13Z",
+        "ipAddress": "192.168.5.133",
+        "macAddress": "xxxxxxxxxxxx",
+        "uplinkDeviceId": "27fcdcd9-5179-33bc-bc6b-3d0332c20789",
+        "access": {
+            "type": "DEFAULT"
+        }
+    },
+    {
+        "type": "WIRED",
+        "id": "4774fa16-ff25-3cb0-87ff-b3457cb85c1d",
+        "name": "bc:24:11:09:48:8d",
+        "connectedAt": "2026-12-05T22:20:59Z",
+        "ipAddress": "192.168.30.3",
+        "macAddress": "xxxxxxxxxxxx",
+        "uplinkDeviceId": "4e68b69f-ee8e-35a8-921f-94149fcfed0f",
+        "access": {
+            "type": "DEFAULT"
+        }
+    },
+    {
+        "type": "WIRED",
+        "id": "2cb09967-e2f9-3a3b-ac61-4ee513ba564d",
+        "name": "airthings-hub 5e:ec",
+        "connectedAt": "2026-12-06T11:38:42Z",
+        "ipAddress": "192.168.178.203",
+        "macAddress": "xxxxxxxxxxxx",
+        "uplinkDeviceId": "27fcdcd9-5179-33bc-bc6b-3d0332c20789",
+        "access": {
+            "type": "DEFAULT"
+        }
+    },
+    {
+        "type": "WIRELESS",
+        "id": "e3b66ecc-8230-3be4-997e-c1754927ddc1",
+        "name": "Mac 01:a7",
+        "connectedAt": "2026-12-08T17:50:16Z",
+        "ipAddress": "192.168.178.162",
+        "macAddress": "xxxxxxxxxxxx",
+        "uplinkDeviceId": "340f0728-786b-375c-badb-0276665b7ad7",
+        "access": {
+            "type": "DEFAULT"
+        }
+    },
+    {
+        "type": "WIRELESS",
+        "id": "191f857e-2c4c-3bce-be3b-db5195166778",
+        "name": "HP6D8693 86:93",
+        "connectedAt": "2026-12-08T17:50:19Z",
+        "ipAddress": "192.168.178.28",
+        "macAddress": "xxxxxxxxxxxx",
+        "uplinkDeviceId": "340f0728-786b-375c-badb-0276665b7ad7",
+        "access": {
+            "type": "DEFAULT"
+        }
+    },
+    {
+        "type": "WIRED",
+        "id": "69664bff-ebc3-3fa8-9101-0094a7dd6b74",
+        "name": "ubuntu 9a:77",
+        "connectedAt": "2026-12-08T21:18:55Z",
+        "ipAddress": "192.168.30.213",
+        "macAddress": "xxxxxxxxxxxx",
+        "uplinkDeviceId": "4e68b69f-ee8e-35a8-921f-94149fcfed0f",
+        "access": {
+            "type": "DEFAULT"
+        }
+    },
+    {
+        "type": "WIRED",
+        "id": "0ef5f0a7-4787-3253-af19-b5a3cfd7ff20",
+        "name": "RechnerDorisB 79:e9",
+        "connectedAt": "2026-12-09T15:33:51Z",
+        "ipAddress": "192.168.178.214",
+        "macAddress": "xxxxxxxxxxxx",
+        "uplinkDeviceId": "27fcdcd9-5179-33bc-bc6b-3d0332c20789",
+        "access": {
+            "type": "DEFAULT"
+        }
+    },
+    {
+        "type": "WIRELESS",
+        "id": "d34defc4-bb5e-382e-86c2-45e8ac11c511",
+        "name": "iPad 18:ec",
+        "connectedAt": "2026-12-10T16:15:36Z",
+        "ipAddress": "192.168.178.195",
+        "macAddress": "xxxxxxxxxxxx",
+        "uplinkDeviceId": "340f0728-786b-375c-badb-0276665b7ad7",
+        "access": {
+            "type": "DEFAULT"
+        }
+    },
+    {
+        "type": "WIRELESS",
+        "id": "bfe51221-be9a-304f-bd8c-9f513e6ad4e2",
+        "name": "Watch 65:57",
+        "connectedAt": "2026-12-10T19:43:42Z",
+        "ipAddress": "192.168.10.108",
+        "macAddress": "xxxxxxxxxxxx",
+        "uplinkDeviceId": "340f0728-786b-375c-badb-0276665b7ad7",
+        "access": {
+            "type": "DEFAULT"
+        }
+    },
+    {
+        "type": "WIRELESS",
+        "id": "2f25d371-3e32-31c9-9a75-4f687d4d36c3",
+        "name": "iPhone 25:59",
+        "connectedAt": "2026-12-10T19:58:28Z",
+        "ipAddress": "192.168.10.34",
+        "macAddress": "xxxxxxxxxxxx",
+        "uplinkDeviceId": "340f0728-786b-375c-badb-0276665b7ad7",
+        "access": {
+            "type": "DEFAULT"
+        }
+    },
+    {
+        "type": "WIRELESS",
+        "id": "d9580546-afa6-3528-ad19-a9b649a7c44a",
+        "name": "iPhone 32:e6",
+        "connectedAt": "2026-12-10T21:09:39Z",
+        "ipAddress": "192.168.178.71",
+        "macAddress": "xxxxxxxxxxxx",
+        "uplinkDeviceId": "340f0728-786b-375c-badb-0276665b7ad7",
+        "access": {
+            "type": "DEFAULT"
+        }
+    },
+    {
+        "type": "WIRELESS",
+        "id": "26614881-56d5-3934-8d72-743ea955bfdf",
+        "name": "Watch 03:4c",
+        "connectedAt": "2026-12-10T21:45:23Z",
+        "ipAddress": "192.168.178.171",
+        "macAddress": "xxxxxxxxxxxx",
+        "uplinkDeviceId": "340f0728-786b-375c-badb-0276665b7ad7",
+        "access": {
+            "type": "DEFAULT"
+        }
+    }
+]

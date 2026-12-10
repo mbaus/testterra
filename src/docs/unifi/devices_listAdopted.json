@@ -1,0 +1,66 @@
+[
+    {
+        "id": "340f0728-786b-375c-badb-0276665b7ad7",
+        "macAddress": "xxxxxxxxxxxx",
+        "ipAddress": "192.168.1.36",
+        "name": "U6+",
+        "model": "U6+",
+        "state": "ONLINE",
+        "supported": true,
+        "firmwareVersion": "6.7.54",
+        "firmwareUpdatable": false,
+        "features": [
+            "accessPoint"
+        ],
+        "interfaces": [
+            "radios"
+        ]
+    },
+    {
+        "id": "3e12bb3f-856d-3421-8ea1-4c54391128c7",
+        "macAddress": "xxxxxxxxxxxx",
+        "ipAddress": "nnn.nnn.nnn.nnn",
+        "name": "U5G Backup",
+        "model": "U5G Backup",
+        "state": "ONLINE",
+        "supported": true,
+        "firmwareVersion": "1.5.7",
+        "firmwareUpdatable": false,
+        "features": [],
+        "interfaces": []
+    },
+    {
+        "id": "27fcdcd9-5179-33bc-bc6b-3d0332c20789",
+        "macAddress": "xxxxxxxxxxxx",
+        "ipAddress": "nnn.nnn.nnn.nnn",
+        "name": "Dream Machine Special Edition",
+        "model": "UniFi Dream Machine PRO SE",
+        "state": "ONLINE",
+        "supported": true,
+        "firmwareVersion": "6.0.19",
+        "firmwareUpdatable": false,
+        "features": [
+            "switching"
+        ],
+        "interfaces": [
+            "ports"
+        ]
+    },
+    {
+        "id": "4e68b69f-ee8e-35a8-921f-94149fcfed0f",
+        "macAddress": "xxxxxxxxxxxx",
+        "ipAddress": "192.168.1.233",
+        "name": "USW Pro Max 16 PoE",
+        "model": "USW Pro Max 16 PoE",
+        "state": "ONLINE",
+        "supported": true,
+        "firmwareVersion": "7.6.11",
+        "firmwareUpdatable": false,
+        "features": [
+            "switching"
+        ],
+        "interfaces": [
+            "ports"
+        ]
+    }
+]
