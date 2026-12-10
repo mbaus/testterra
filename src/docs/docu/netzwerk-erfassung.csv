@@ -1,0 +1,12 @@
+Bereich;Name;Status;VLAN_ID;Subnetz_CIDR;Gateway;DHCP_von;DHCP_bis;DNS;VLAN_Typ;UDM_Netzwerk;Switch_Port_Profil;SSID;PPSK_Name;mDNS;Firewall_Regeln;Feste_Geraete_IPs;Geraete_oder_Dienste;Zugriff_aus;Zugriff_nach;Notizen;Letzte_Pruefung
+Alt;Produktiv;BESTAND;;192.168.10.0/24;;;;;OFFEN;;;Dodo;PPSK Produktiv;TEILWEISE / PRüFEN;OFFEN;;Test-Handy: 192.168.10.34;;;"Handy per PPSK testweise verbunden; Drucker-Webseite erreichbar; AirPrint nach mDNS-Korrektur funktioniert";
+Alt;Hauptnetz bisher;BESTAND / PRüFEN;;192.168.178.0/24;;;;;OFFEN;;;;;;;;Bisher überwiegender Gerätebereich;;;Tatsächlich aktive Netze und VLANs in UDM-SE prüfen;
+Alt;Fritzbox Telefonie/Fax;BESTAND;;192.168.5.0/24;;;;;OFFEN;;;;;;;Fritzbox;;;"Telefonie-/Faxnetz; spätere Integration offen";;
+Neu;N_Management;VORSCHLAG;;10.99.10.0/24;;;;;Management;;;;;;;;UDM-SE, U6+, Proxmox-Verwaltung;;;"Beispielname und Subnetz; noch nicht bestätigt";
+Neu;N_Server;VORSCHLAG;;10.99.20.0/24;;;;;Server;;;;;;;;Server-VMs, Nextcloud, Immich, mailcow, Paperless;;;"Beispielname und Subnetz; noch nicht bestätigt";
+Neu;N_Clients;VORSCHLAG;;10.99.30.0/24;;;;;Clients;;;;;;;;PCs, MacBook, iPhones, iPads;;;"Beispielname und Subnetz; noch nicht bestätigt";
+Neu;N_IoT;VORSCHLAG;;10.99.40.0/24;;;;;IoT;;;;;;;;HP ENVY 6400, Airthink Hub, TVs, Toniebox, Amazon-Kids-Ger√§t;;;"Beispielname und Subnetz; mDNS/AirPrint berücksichtigen";
+Neu;N_Gaeste;VORSCHLAG;;10.99.50.0/24;;;;;Gäste;;;;;;;;Gastgeräte;;;"Beispielname und Subnetz; noch nicht bestätigt";
+Neu;N_VPN;VORSCHLAG;;10.99.60.0/24;;;;;VPN;;;;;;;;VPN-Clients;;;Vor Festlegung gegen externe Netze prüfen;
+Gerät;HP ENVY 6400;BESTAND / MIGRATION GEPLANT;;;;;;;WLAN;;;OFFEN;OFFEN;Produktiv und Drucker-VLAN prüfen;Druckverkehr gezielt prüfen;OFFEN;IoT vorgesehen;Clients;Drucker;"Webseite im eigenen Netz erreichbar; mDNS-Eintrag wurde korrigiert; Drucken vom Handy funktioniert";
+Gerät;Test-Handy;TEST;;;;;;;WLAN/PPSK;;;Dodo;PPSK Produktiv;mDNS angepasst;Drucktest erfolgreich;192.168.10.34;Mobilgerät;Produktiv-VLAN;HP ENVY 6400;"Adresse laut UDM-SE; tatsächliches Netz/Subnetz in der UDM prüfen";

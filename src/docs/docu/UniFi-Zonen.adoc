@@ -1,0 +1,264 @@
+= UDM-SE: Zonen- und VLAN-Migration
+:toc:
+:toclevels: 3
+:sectnums:
+
+== Zweck und Status
+
+Dieses Dokument hält die bisher erfasste UDM-SE-Zonenzuordnung und den
+Arbeitsstand für die Migration vom bestehenden Netz zum geplanten
+Adressbereich `10.99.0.0/16` fest.
+
+[IMPORTANT]
+====
+Die Firewall-Zonen und ihre IDs sind durch den UniFi-API-Export bestätigt.
+Die Zuordnung der einzelnen Netzwerke zu Netzwerknamen, VLAN-IDs,
+Subnetzen und Gateways ist noch nicht vollständig erfasst.
+====
+ 
+== Bestätigte Firewall-Zonen
+
+[cols="2,2,1,4", options="header"]
+|===
+| Zonen-ID | Name | Ursprung | Zugeordnete Network-IDs
+
+| `a7f10ebc-26a9-41e0-96fa-bc663ecfe788`
+| VPN
+| System-defined, nicht konfigurierbar
+| `767c4493-e7dd-4b99-8d26-40e5c35daebd`
+
+| `cad0948d-9372-4afe-96d0-4dc42cd14de5`
+| Internal
+| System-defined, konfigurierbar
+| `440f7b00-01a8-4563-9be3-fbc0afa074bf`, `2ea1e33a-4b0d-455b-8ed6-ca20844fc076`, `a769bc0f-ff8c-4040-9eb9-d7dcb1fa8a4a`, `bb242cac-24f6-4c70-af72-27c1057be030`, `d766fafe-dfda-4654-ba42-a4788735a0db`, `28290f92-c237-471b-9427-97bf797b142a`, `e44e1634-d83f-4bc2-b77d-5b8537cf2b63`
+
+| `ef488da9-5fd5-4c0a-b201-86397f0c7d59`
+| Gateway
+| System-defined, nicht konfigurierbar
+| Keine
+
+| `68744165-bb56-4936-a601-0afe5e1658f1`
+| External
+| System-defined, nicht konfigurierbar
+| `570e521e-53b3-478f-a1b6-45b339222608`, `cc719170-3648-4519-843e-5cfe27a97413`
+
+| `6ab9b952-affb-4a6c-90db-4916a98d5e0a`
+| Hotspot
+| System-defined, konfigurierbar
+| `ed81de9b-f199-417c-9d22-39b7fce28447`
+
+| `72a3309f-3dc6-4408-83c3-8aa8dba5b454`
+| DMZ
+| System-defined, konfigurierbar
+| Keine
+|===
+
+== Bekannte aktuelle Netzwerkinformationen
+
+[cols="2,1,2,2,2", options="header"]
+|===
+| Netzwerk / Gerät | VLAN-ID | Aktuelles Subnetz | Gateway | Status / Anmerkung
+
+| Default
+| `1`
+| TODO
+| TODO
+| VLAN bekannt; IP-Angaben fehlen
+
+| Fritz!Phone
+| `5`
+| TODO
+| TODO
+| VLAN bekannt; IP-Angaben fehlen
+
+| Produktiv
+| `10`
+| TODO
+| TODO
+| VLAN bekannt; IP-Angaben fehlen
+
+| Papa
+| `20`
+| TODO
+| TODO
+| VLAN bekannt; IP-Angaben fehlen
+
+| NAS-Managed
+| `30`
+| TODO
+| TODO
+| Bisherige Geräteadressen siehe DNS-Tabelle
+
+| Gast Netzwerk
+| `50`
+| TODO
+| TODO
+| Entspricht dem Hotspot-Netz laut bisheriger Planung; Zuordnung per Network-ID noch abzugleichen
+
+| DaCoMB.box / Alt
+| `178`
+| TODO
+| TODO
+| VLAN bekannt; SSID `DaCoMB.box`
+
+| DrayTek Management LAN
+| `250`
+| TODO
+| TODO
+| VLAN bekannt; IP-Angaben fehlen
+
+| TODO: weiteres Netz
+| TODO
+| TODO
+| TODO
+| Netzwerknamen und Zuordnung ergänzen
+|===
+
+== Bekannte lokale DNS-Einträge
+
+[cols="2,2,2", options="header"]
+|===
+| DNS-Name | Aktuelle IPv4-Adresse | Zugeordnetes Netz / Status
+
+| `proxmox.home.dacomb.org`
+| `192.168.30.2`
+| Bisher NAS-Managed (VLAN 30); Zieladresse noch festzulegen
+
+| `pbs.home.dacomb.org`
+| `192.168.30.3`
+| Bisher NAS-Managed (VLAN 30); Zieladresse noch festzulegen
+|===
+
+== Bisher beobachtete Firewall-Regeln
+
+Die folgenden Punkte beschreiben die bereitgestellten Regel-Exporte.
+Sie ersetzen keine Prüfung der effektiven Regelreihenfolge im Controller.
+
+=== Hotspot
+
+* Quelle ist die Zone `Hotspot` (`6ab9…`).
+* Für Hotspot zu `Internal` (`cad0…`) enthält der Export Regeln für
+  private IPv4- und Multicast-Bereiche sowie eine allgemeine
+  „Block Unauthorized Traffic“-Regel.
+* Für Hotspot zu `Gateway` (`ef48…`) sind unter anderem DNS, DHCP,
+  ICMP, mDNS, RADIUS und Hotspot-Portal-Verkehr freigegeben.
+* Ein Portal-Regel-Export enthält die Gateway-Adresse `192.168.1.1`.
+  Nach einer Gateway-Adressänderung ist das Portal zu testen.
+* DNS-Regeln zu `External` oder `VPN` müssen anhand der tatsächlichen
+  Zonen-ID geprüft werden; frühere Annahmen aus den Regelmustern waren
+  nicht verlässlich.
+
+=== Internal
+
+* `Internal` ist die Zone `cad0948d-…`.
+* Die Zone enthält sieben Network-IDs.
+* Ein Regel-Export zeigt eine Sperre für Quellverkehr aus
+  `172.16.0.0/24` in Richtung `External`, daneben eine allgemeine
+  Allow-Regel.
+* Die zugehörigen Network-IDs und die konkrete Regelwirkung sind vor
+  der Migration mit den Controller-Einstellungen und Verbindungstests
+  abzugleichen.
+
+=== DMZ
+
+* `DMZ` ist die Zone `72a3309f-…`.
+* Der Zonenexport weist ihr derzeit keine Network-IDs zu.
+* Bereitgestellte DMZ-Regeln enthalten Block-Regeln zu mehreren Zonen.
+  Es ist noch zu klären, ob die DMZ aktuell tatsächlich verwendet wird
+  oder nur als leere Zone existiert.
+
+== Zielplanung: `10.99.0.0/16`
+
+Die geplanten Netze sollen jeweils eigene `/24`-Subnetze erhalten.
+Die konkreten VLAN-IDs, Subnetze und Gateway-Adressen sind noch einzutragen.
+
+[cols="2,1,2,2,2,2,2", options="header"]
+|===
+| Zielnetzname | VLAN-ID | Ziel-Subnetz (/24) | Gateway | Zugehörige Zone | DHCP-Bereich / Reservierungen | Migrationshinweis
+
+| Management
+| TODO
+| TODO
+| TODO
+| TODO
+| TODO
+| Proxmox-Hostverwaltung und Netzwerkgeräte festlegen
+
+| Server
+| TODO
+| TODO
+| TODO
+| TODO
+| TODO
+| VM-Netz; NAS-Port/Proxmox-Trunk-Konzept berücksichtigen
+
+| Produktiv
+| TODO
+| TODO
+| TODO
+| TODO
+| TODO
+| Zielzuordnung bestätigen
+
+| Papa
+| TODO
+| TODO
+| TODO
+| TODO
+| TODO
+| Zielzuordnung bestätigen
+
+| Fritz!Phone
+| TODO
+| TODO
+| TODO
+| TODO
+| TODO
+| Telefonie-/Fax-Geräte berücksichtigen
+
+| IoT
+| TODO
+| TODO
+| TODO
+| TODO
+| TODO
+| Drucker und sonstige IoT-Geräte zuordnen
+
+| Gast
+| TODO
+| TODO
+| TODO
+| Hotspot
+| TODO
+| Hotspot-Isolation und Portal prüfen
+
+| VPN
+| TODO
+| TODO
+| TODO
+| VPN
+| TODO
+| Remote-Zugriff und erlaubte Ziele definieren
+
+| DMZ
+| TODO
+| TODO
+| TODO
+| DMZ
+| TODO
+| Nur falls tatsächlich benötigt
+|===
+
+== Offene Punkte
+
+. Die sieben `Internal`-Network-IDs den Netzwerknamen und VLAN-IDs
+  zuordnen.
+. Die zwei `External`-Network-IDs identifizieren.
+. Für jedes bestehende Netzwerk aktuelles Subnetz und Gateway erfassen.
+. Für jedes Zielnetz VLAN-ID, `/24`-Subnetz und Gateway festlegen.
+. Zieladressen für Proxmox und PBS sowie weitere Infrastrukturgeräte
+  festlegen.
+. Klären, ob `DMZ` genutzt wird und welche Regeln dort beabsichtigt sind.
+. Hotspot-Portal nach einer Änderung der Gateway-Adresse testen.
+. Firewall-Regeln nach der Migration mit gezielten Verbindungstests
+  validieren.
