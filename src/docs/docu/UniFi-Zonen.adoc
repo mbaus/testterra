@@ -15,7 +15,7 @@ Die Firewall-Zonen und ihre IDs sind durch den UniFi-API-Export bestätigt.
 Die Zuordnung der einzelnen Netzwerke zu Netzwerknamen, VLAN-IDs,
 Subnetzen und Gateways ist noch nicht vollständig erfasst.
 ====
- 
+
 == Bestätigte Firewall-Zonen
 
 [cols="2,2,1,4", options="header"]
