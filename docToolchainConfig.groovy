@@ -2,12 +2,13 @@ outputPath = 'build'
 useAntoraIntegration = false
 inputPath = 'src/docs';
 // rubyExtensions = []
-pdfThemeDir = './src/docs/pdfTheme'
+//pdfThemeDir = './src/docs/pdfTheme'
 inputFiles = [
   //[file: 'doctoolchain_demo.adoc', formats: ['html','pdf','docbook','epub','docx']],
   //[file: 'arc42-template.adoc', formats: ['html','pdf']],
   [file: 'docu/netzwerk-migration.adoc', formats: ['html','pdf']],
   [file: 'docu/UniFi-Zonen.adoc', formats: ['html','pdf']],
+  [file: 'docu/neue-netwerk-strucktur.adoc', formats:['html','pdf']],
   
   // Vorlagen für arc42 und req42
   [file: 'arc42/arc42.adoc', formats: ['html','pdf']],
