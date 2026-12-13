@@ -7,10 +7,14 @@ inputFiles = [
   //[file: 'doctoolchain_demo.adoc', formats: ['html','pdf','docbook','epub','docx']],
   //[file: 'arc42-template.adoc', formats: ['html','pdf']],
   
-  [file: 'docu/NetzwerkumbauZusammenfassung.adoc', formats: ['html','pdf']],
-  [file: 'docu/netzwerk-migration.adoc', formats: ['html','pdf']],
-  [file: 'docu/UniFi-Zonen.adoc', formats: ['html','pdf']],
+  [file: 'docu/AktuellverbundeneClients.adoc', formats:['html','pdf']],
+  [file: 'docu/netzwerk-erfassung.csv', formats:['html','pdf']],
+  [file: 'docu/netzwerk-migration.adoc', formats:['html','pdf']],
+  [file: 'docu/NetzwerkumbauZusammenfassung.adoc', formats:['html','pdf']],
   [file: 'docu/neue-netwerk-strucktur.adoc', formats:['html','pdf']],
+  [file: 'docu/Unifi-componenten.adoc', formats:['html','pdf']],
+  [file: 'docu/UniFi-Zonen.adoc', formats:['html','pdf']],
+  [file: 'docu/ZusammenfassungDerFirewall-Regeln.adoc', formats:['html','pdf']],
   
   // Vorlagen für arc42 und req42
   [file: 'arc42/arc42.adoc', formats: ['html','pdf']],

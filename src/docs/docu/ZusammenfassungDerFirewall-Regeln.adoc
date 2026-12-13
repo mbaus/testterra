@@ -2,42 +2,88 @@
 :toc:
 :toclevels: 2
 
+== Zonenübersicht
+
+Die Zonenbezeichnungen und IDs stammen aus der Zonenliste. Die DMZ-Zone heißt dort exakt `Dmz`; sie hat keine zugeordneten Netzwerke und ist konfigurierbar.
+
+[cols="1,2,3,1", options="header"]
+|===
+| Zone | ID | Zugeordnete Netzwerk-IDs | Konfigurierbar
+
+| Internal
+| `cad0948d-9372-4afe-96d0-4dc42cd14de5`
+| `440f7b00-01a8-4563-9be3-fbc0afa074bf` +
+`2ea1e33a-4b0d-455b-8ed6-ca20844fc076` +
+`a769bc0f-ff8c-4040-9eb9-d7dcb1fa8a4a` +
+`bb242cac-24f6-4c70-af72-27c1057be030` +
+`d766fafe-dfda-4654-ba42-a4788735a0db` +
+`28290f92-c237-471b-9427-97bf797b142a` +
+`e44e1634-d83f-4bc2-b77d-5b8537cf2b63`
+| Ja
+
+| External
+| `68744165-bb56-4936-a601-0afe5e1658f1`
+| `570e521e-53b3-478f-a1b6-45b339222608` +
+`cc719170-3648-4519-843e-5cfe27a97413`
+| Nein
+
+| Gateway
+| `ef488da9-5fd5-4c0a-b201-86397f0c7d59`
+| Keine
+| Nein
+
+| Vpn
+| `a7f10ebc-26a9-41e0-96fa-bc663ecfe788`
+| `767c4493-e7dd-4b99-8d26-40e5c35daebd`
+| Nein
+
+| Hotspot
+| `6ab9b952-affb-4a6c-90db-4916a98d5e0a`
+| `ed81de9b-f199-417c-9d22-39b7fce28447`
+| Ja
+
+| Dmz
+| `72a3309f-3dc6-4408-83c3-8aa8dba5b454`
+| Keine
+| Ja
+|===
+
 == Überblick
 
-Die Regeln steuern den Verkehr zwischen den Zonen A bis F. Dabei gilt:
+Die Regeln steuern den Verkehr zwischen den Zonen Internal, External, Gateway, Vpn, Hotspot und Dmz.
 
-* *A, C und D* erlauben den Verkehr zu den meisten Zielzonen weitgehend.
-* *B* ist überwiegend restriktiv und blockiert Verkehr standardmäßig.
-* *E* erlaubt ausgewählte DNS-, Hotspot- und Infrastruktur-Dienste.
-* *F* ist besonders restriktiv gegenüber E und sich selbst.
+* *Internal, Gateway und Vpn* erlauben den Verkehr zu den meisten Zielzonen weitgehend.
+* *External* ist überwiegend restriktiv.
+* *Hotspot* erlaubt ausgewählte DNS-, Hotspot- und Infrastruktur-Dienste.
+* *Dmz* ist besonders restriktiv gegenüber Hotspot und sich selbst.
 
 == Regeln nach Quellzone
 
-=== Zone A
+=== Internal
 
-==== A → A
+==== Internal → Internal
 
 IPv4- und IPv6-Verkehr ist grundsätzlich erlaubt, ausgenommen Verkehr zu `192.168.20.49`. Zugehöriger bzw. etablierter Rückverkehr von `192.168.20.49` ist erlaubt. Eine abschließende Regel *Allow All Traffic* ist vorhanden.
 
-==== A → B
+==== Internal → External
 
 Ungültiger Verkehr und IPv4-Verkehr aus `172.16.0.0/24` werden blockiert. Eine abschließende Regel *Allow All Traffic* ist vorhanden.
 
-==== A → C, D, E, F
+==== Internal → Gateway, Vpn, Hotspot, Dmz
 
 Der gesamte IPv4- und IPv6-Verkehr ist erlaubt.
 
-=== Zone B
+=== External
 
-==== B → A
+==== External → Internal
 
 IPv4- und IPv6-Blocklisten sind aktiv. Neue TCP- und UDP-Verbindungen zu `192.168.5.3:7077` sind erlaubt; ebenso zugehöriger bzw. etablierter Rückverkehr. Ungültiger Verkehr wird blockiert. Eine abschließende Block-all-Regel ist vorhanden.
 
-==== B → B
+==== External → External
 
 Zugehöriger bzw. etablierter Rückverkehr ist erlaubt. Ungültiger Verkehr wird blockiert. Anschließend wird der übrige Verkehr durch eine Block-all-Regel gesperrt.
 
-==== B → C
+==== External → Gateway
 
 IPv4- und IPv6-Blocklisten sind aktiv. Folgende Ausnahmen sind erlaubt:
 
@@ -51,33 +97,33 @@ IPv4- und IPv6-Blocklisten sind aktiv. Folgende Ausnahmen sind erlaubt:
 
 Zugehöriger bzw. etablierter Rückverkehr ist erlaubt. Ungültiger Verkehr wird blockiert; anschließend greift eine Block-all-Regel.
 
-==== B → D, E, F
+==== External → Vpn, Hotspot, Dmz
 
-Zugehöriger bzw. etablierter Rückverkehr ist erlaubt. Ungültiger Verkehr wird blockiert. Anschließend greift eine Block-all-Regel.
+Zugehöriger bzw. etablierter Rückverkehr ist erlaubt. Ungültiger Verkehr wird blockiert. Anschließend greift jeweils eine Block-all-Regel.
 
-=== Zone C
+=== Gateway
 
-==== C → A, B, D, E, F
-
-Der gesamte IPv4- und IPv6-Verkehr ist erlaubt.
-
-=== Zone D
-
-==== D → A, C, E, F
+==== Gateway → Internal, External, Vpn, Hotspot, Dmz
 
 Der gesamte IPv4- und IPv6-Verkehr ist erlaubt.
 
-==== D → B
+=== Vpn
+
+==== Vpn → Internal, Gateway, Hotspot, Dmz
+
+Der gesamte IPv4- und IPv6-Verkehr ist erlaubt.
+
+==== Vpn → External
 
 Ungültiger Verkehr wird blockiert. Eine abschließende Regel *Allow All Traffic* ist vorhanden.
 
-==== D → D
+==== Vpn → Vpn
 
 Der gesamte IPv4- und IPv6-Verkehr ist erlaubt.
 
-=== Zone E
+=== Hotspot
 
-==== E → A und D
+==== Hotspot → Internal und Vpn
 
 TCP- und UDP-DNS über IPv4 (Port 53) ist erlaubt. IPv4-Verkehr zu folgenden Netzen wird blockiert:
 
@@ -88,13 +134,13 @@ TCP- und UDP-DNS über IPv4 (Port 53) ist erlaubt. IPv4-Verkehr zu folgenden Net
 
 Zugehöriger bzw. etablierter Rückverkehr ist erlaubt. Anschließend greift eine Block-all-Regel.
 
-==== E → B
+==== Hotspot → External
 
 IPv4-DNS über TCP und UDP (Port 53) sowie TCP-Port 443 für das Hotspot-Portal sind erlaubt. IPv4-Verkehr zu den oben aufgeführten privaten und Multicast-Netzen wird blockiert. Nicht autorisierter IPv4-Verkehr und ungültiger Verkehr werden ebenfalls blockiert.
 
 Die abschließende Regel *Allow All Traffic* lässt IPv6-Verkehr zu.
 
-==== E → C
+==== Hotspot → Gateway
 
 Folgende Dienste sind erlaubt:
 
@@ -109,7 +155,7 @@ Folgende Dienste sind erlaubt:
 
 Zugehöriger bzw. etablierter Rückverkehr ist erlaubt. Anschließend greift eine Block-all-Regel.
 
-==== E → E
+==== Hotspot → Hotspot
 
 IPv4-DNS über TCP und UDP (Port 53) ist erlaubt. IPv4-Verkehr zu folgenden Netzen wird blockiert:
 
@@ -120,20 +166,22 @@ IPv4-DNS über TCP und UDP (Port 53) ist erlaubt. IPv4-Verkehr zu folgenden Netz
 
 Anschließend greift eine Block-all-Regel.
 
-==== E → F
+==== Hotspot → Dmz
 
 IPv4-DNS über TCP und UDP (Port 53) ist erlaubt. Anschließend greift eine Block-all-Regel.
 
-=== Zone F
+=== Dmz
 
-==== F → A, C, D
+Die Zone `Dmz` hat keine zugeordneten Netzwerk-IDs (`networkIds: []`) und ist als konfigurierbar gekennzeichnet (`configurable: true`).
+
+==== Dmz → Internal, Gateway, Vpn
 
 Zugehöriger bzw. etablierter Rückverkehr ist erlaubt. Anschließend greift jeweils eine Block-all-Regel.
 
-==== F → B
+==== Dmz → External
 
 Ungültiger Verkehr wird blockiert. Eine abschließende Regel *Allow All Traffic* ist vorhanden.
 
-==== F → E und F → F
+==== Dmz → Hotspot und Dmz → Dmz
 
 Der gesamte IPv4- und IPv6-Verkehr wird blockiert.
