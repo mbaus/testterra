@@ -185,3 +185,29 @@ Ungültiger Verkehr wird blockiert. Eine abschließende Regel *Allow All Traffic
 ==== Dmz → Hotspot und Dmz → Dmz
 
 Der gesamte IPv4- und IPv6-Verkehr wird blockiert.
+
+
+== Policy-Zuordnung und Reihenfolge
+
+Die folgende Liste zeigt, welche Firewall-Policies den jeweiligen Quell-/Zielzonen-Paaren zugeordnet sind. Die IDs unter `beforeSystemDefined` stehen vor den systemdefinierten Policies. Die Listen `afterSystemDefined` sind bei allen aufgeführten Paaren leer.
+
+[cols="2,2,4", options="header"]
+|===
+| Quelle | Ziel | Zugeordnete Policies vor systemdefinierten Policies
+
+| Internal
+| Internal
+| `51448339-bab5-4e4e-918a-dc9acf074c50`
+
+| External
+| Internal
+| `7ef7996e-e531-451e-8519-dad692680fa8` +
+`dd28cb18-9627-49fb-bc34-5b469a967c4f`
+
+| External
+| Gateway
+| `02b3be5e-43a5-45e8-8ac9-c39105ddad25` +
+`fe8c2dd6-8bd7-4a33-b859-94034513e68a`
+|===
+
+Für alle übrigen Quell-/Zielzonen-Paare sind `beforeSystemDefined` und `afterSystemDefined` leer. Das bedeutet, dass in dieser Zuordnung keine zusätzlichen Policy-IDs vor oder nach den systemdefinierten Policies aufgeführt sind.
