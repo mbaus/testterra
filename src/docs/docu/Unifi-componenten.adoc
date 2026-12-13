@@ -1,0 +1,93 @@
+== Ergänzung: UniFi-Geräte und Statistiken
+
+=== Controller und Standort
+
+* UniFi Network Application: `11.1.61`
+* Standort: `Default`
+* Site-ID: `88f7af54-98f8-306a-a1c7-c9349722b1f6`
+
+=== Adoptierte Geräte
+
+[cols="1,1,1,1,1",options="header"]
+|===
+|Gerät |Modell |Verwaltungs-IP |Firmware |Status
+
+|U6+
+|U6+
+|`192.168.1.36`
+|`6.7.54`
+|Online
+
+|U5G Backup
+|U5G Backup
+|`10.252.225.101`
+|`1.5.7`
+|Online
+
+|Dream Machine Special Edition
+|UniFi Dream Machine PRO SE
+|Im Export angegeben; hier nicht wiederholt
+|`6.0.19`
+|Online
+
+|USW Pro Max 16 PoE
+|USW Pro Max 16 PoE
+|`192.168.1.233`
+|`7.6.11`
+|Online
+|===
+
+Alle vier Geräte werden als unterstützt und nicht firmware-updatfähig gemeldet. Die einzelnen Gerätedetails enthalten Adoptions- und Provisionierungszeitpunkte sowie Konfigurations-IDs.
+
+=== Verbindungs- und Portdetails
+
+* U6+ und USW Pro Max 16 PoE melden die UDM-SE als Uplink.
+* Die Gerätedetails der UDM-SE melden den U5G Backup als Uplink. Das beschreibt den im Export erfassten Geräte-Uplink; es sollte nicht ohne Weiteres als Bestätigung der gesamten WAN-Failover-Konfiguration interpretiert werden.
+* U6+:
+** WLAN-Standard: 802.11ax
+** 2,4 GHz: Kanal 6, Kanalbreite 40 MHz, Sendeleistung `MEDIUM`
+** 5 GHz: Kanal 48, Kanalbreite 40 MHz, Sendeleistung `MEDIUM`
+* UDM-SE: Ports 1, 2, 4, 7, 8, 9 und 11 werden als `UP` gemeldet. Port 9 ist mit 1 Gbit/s aktiv; Port 11 ist ein aktiver 10-Gbit/s-SFP+-Port.
+* USW Pro Max 16 PoE: Port 1 ist mit 1 Gbit/s aktiv; Port 18 ist mit 10 Gbit/s aktiv. Die übrigen aufgeführten Ports sind derzeit `DOWN`.
+* Die konkreten angeschlossenen Geräte und die Nutzung der aktiven Switch- und UDM-SE-Ports sind aus diesen Auszügen nicht vollständig ersichtlich.
+
+=== Momentaufnahme der Gerätestatistik
+
+Die folgenden Werte stammen aus einer einzelnen Statistikabfrage und sind keine Langzeitmessung:
+
+[cols="1,1,1,1,1",options="header"]
+|===
+|Gerät |CPU |Speicher |Uptime laut Export |Zusätzlicher Messwert
+
+|U5G Backup
+|6,6 %
+|19,7 %
+|510 689 s
+|—
+
+|U6+
+|2,5 %
+|65,3 %
+|628 169 s
+|WLAN-Wiederholungen: 23,4 % bei 2,4 GHz und 7,3 % bei 5 GHz
+
+|UDM-SE
+|5,3 %
+|61,8 %
+|630 969 s
+|—
+
+|USW Pro Max 16 PoE
+|12,6 %
+|14,1 %
+|155 603 s
+|—
+|===
+
+Beim U6+ ist die gemeldete Wiederholungsrate im 2,4-GHz-Band deutlich höher als im 5-GHz-Band. Das ist ein Prüfhinweis, aber aus einer einzelnen Momentaufnahme allein keine Diagnose. Für eine belastbare Bewertung wären Verlaufsmessungen und der betroffene Funkbereich hilfreich.
+
+== Noch zu ergänzen
+
+* Welche Geräte an den aktiven Ports der UDM-SE und des USW angeschlossen sind
+* Ob die momentanen WLAN-Wiederholungsraten typisch sind oder nur eine kurzfristige Momentaufnahme darstellen
+* Ob der in den Gerätedetails gemeldete UDM-SE-Uplink über den U5G Backup der erwarteten WAN-Topologie entspricht

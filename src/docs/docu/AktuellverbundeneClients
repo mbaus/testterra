@@ -1,0 +1,265 @@
+=== Aktuell verbundene Clients
+
+Die folgende Liste ist eine Momentaufnahme. Offline-Clients sind nicht enthalten. Alle aufgeführten Clients verwenden laut Export das Zugriffsprofil `DEFAULT`.
+
+[cols="1,1,1,2",options="header"]
+|===
+|Typ |Name |Aktuelle IP |Uplink
+
+|Kabelgebunden
+|Draytek Vigor 165
+|`172.16.0.1`
+|UDM-SE
+
+|Kabelgebunden
+|DXP4800PRO-RING
+|`192.168.30.2`
+|USW Pro Max 16 PoE
+
+|Kabelgebunden
+|COM-MID1
+|`192.168.5.7`
+|UDM-SE
+
+|Kabelgebunden
+|TIZEN
+|`192.168.5.133`
+|UDM-SE
+
+|Kabelgebunden
+|airthings-hub
+|`192.168.178.203`
+|UDM-SE
+
+|Kabelgebunden
+|ubuntu
+|`192.168.30.213`
+|USW Pro Max 16 PoE
+
+|Kabelgebunden
+|Client ohne Gerätenamen im Export
+|`192.168.30.3`
+|USW Pro Max 16 PoE
+
+|Drahtlos
+|HP6D8693
+|`192.168.178.28`
+|U6+
+
+|Drahtlos
+|iPad
+|`192.168.178.195`
+|U6+
+
+|Drahtlos
+|iPhone
+|`192.168.10.34`
+|U6+
+
+|Drahtlos
+|Watch
+|`192.168.10.108`
+|U6+
+
+|Drahtlos
+|Mac
+|`192.168.178.162`
+|U6+
+
+|Drahtlos
+|Android Device
+|`192.168.178.246`
+|U6+
+
+|Drahtlos
+|iPhone
+|`192.168.178.71`
+|U6+
+|===
+
+==== Hinweise zur Zuordnung
+
+* Der Client `192.168.30.3` entspricht dem bereits dokumentierten DNS-Ziel von `pbs.home.dacomb.org`; sein Clientname ist im Export nicht gesetzt.
+* `192.168.30.2` wird als `DXP4800PRO-RING` angezeigt und entspricht dem bereits erfassten DNS-Ziel von `proxmox.home.dacomb.org`. Die Zuordnung von NAS- und Proxmox-Rollen sollte weiterhin eindeutig bestätigt werden.
+* Der Draytek Vigor 165 wird mit `172.16.0.1` angezeigt. Frühere Notizen nennen auch den Vigor 167; Modell und tatsächliche Hardware sollten vor der Dokumentation der WAN-Topologie abgeglichen werden.
+* Die drahtlosen Clients verteilen sich in dieser Momentaufnahme auf `192.168.10.0/24` und `192.168.178.0/24`.
+* MAC-Adressen und Client-IDs sind in der Dokumentation nicht übernommen.
+
+==== Abweichung zur früheren Client-Zählung
+
+Die ältere Bestandsangabe lautete 15 Clients (8 kabelgebunden, 7 drahtlos). Dieser Export zeigt 14 aktive Clients (7 kabelgebunden, 7 drahtlos). Da Offline-Clients laut Hinweis nicht angezeigt werden und Clientzahlen zeitabhängig sind, sollte die Zählung als Momentaufnahme geführt werden.
+
+
+=== Bekannte Geräte, die in der aktuellen Client-Momentaufnahme fehlen oder nicht eindeutig zugeordnet sind
+
+Die folgende Geräteliste stammt aus dem bisherigen Geräteinventar. Diese Geräte sind in der aktuellen Liste der 14 verbundenen Clients nicht eindeutig erkennbar. Offline-Status, IP-Adresse und VLAN sind daher nicht bestätigt.
+
+[cols="1,2,2",options="header"]
+|===
+|Gerät |Abgleich mit Client-Momentaufnahme |Hinweis
+
+|Mini-PC
+|Nicht eindeutig enthalten
+|Kann als generischer oder abweichender Clientname erscheinen
+
+|Office-PC
+|Nicht eindeutig enthalten
+|In der Momentaufnahme nicht eindeutig identifizierbar
+
+|Work-PC
+|Nicht eindeutig enthalten
+|In der Momentaufnahme nicht eindeutig identifizierbar
+
+|Customer-PC
+|Nicht eindeutig enthalten
+|In der Momentaufnahme nicht eindeutig identifizierbar
+
+|Zweiter Fernseher
+|Nicht eindeutig enthalten
+|`TIZEN` ist ein verbundener Client; ob es sich um einen der beiden Fernseher handelt, ist nicht bestätigt
+
+|Toniebox
+|Nicht enthalten
+|Nicht in der aktuellen Momentaufnahme sichtbar
+
+|Amazon-Kids-Gerät
+|Nicht eindeutig enthalten
+|Könnte dem generischen Eintrag `Android Device` entsprechen; Zuordnung nicht bestätigt
+
+|HP ENVY 6400 Drucker
+|Nicht eindeutig enthalten
+|`HP6D8693` könnte ein HP-Gerät sein, aber der Export bestätigt nicht, dass es der Drucker ist
+
+|Weitere iPhones und iPads
+|Teilweise enthalten
+|Ein iPad und zwei iPhones sind sichtbar; weitere Geräte aus dem Inventar sind nicht eindeutig zugeordnet
+
+|Weitere Netzwerkgeräte
+|Teilweise enthalten
+|UDM-SE, U6+, USW Pro Max 16 PoE und U5G Backup sind als verwaltete UniFi-Geräte erfasst, nicht als normale Clients in dieser Liste
+|===
+
+==== Abgleich und Zählung
+
+* Die aktuelle Client-Momentaufnahme enthält 14 Einträge: 7 kabelgebundene und 7 drahtlose Clients.
+* Die frühere Zählung von 15 Clients (8 kabelgebunden, 7 drahtlos) weicht davon ab.
+* Die ergänzten Geräte aus dem Inventar dürfen nicht zur aktuellen Online-Zählung addiert werden, solange ihr Verbindungsstatus nicht bestätigt ist.
+* Für eine saubere Zuordnung sollten Clientname, Gerätetyp, MAC-Adresse, reservierte IP und Ziel-VLAN im Geräteinventar gepflegt werden. MAC-Adressen müssen dafür nicht in einer allgemein geteilten Dokumentation stehen.
+
+
+=== Ergänzung: Netzwerke, IDs und Konfiguration
+
+Alle acht Netzwerke sind aktiviert. Die sieben regulären Netze und das DrayTek-Managementnetz sind der Zone `Internal` zugeordnet; das Gastnetz liegt in der Zone `Hotspot`.
+
+[cols="1,1,2,2,1,1,1",options="header"]
+|===
+|Netzwerk |VLAN |Subnetz / Gateway |DHCP-Bereich |Internet |LTE-Backup |Netzwerk-ID
+
+|Default
+|1
+|`192.168.1.0/24`, GW `192.168.1.1`
+|`192.168.1.6–192.168.1.254`
+|Ja
+|Ja
+|`a769bc0f-ff8c-4040-9eb9-d7dcb1fa8a4a`
+
+|Fritz!Phone
+|5
+|`192.168.5.0/24`, GW `192.168.5.1`
+|`192.168.5.6–192.168.5.254`
+|Ja
+|Ja
+|`d766fafe-dfda-4654-ba42-a4788735a0db`
+
+|Produktiv
+|10
+|`192.168.10.0/24`, GW `192.168.10.1`
+|`192.168.10.20–192.168.10.200`
+|Ja
+|Ja
+|`e44e1634-d83f-4bc2-b77d-5b8537cf2b63`
+
+|Papa
+|20
+|`192.168.20.0/24`, GW `192.168.20.1`
+|`192.168.20.6–192.168.20.254`
+|Ja
+|Ja
+|`440f7b00-01a8-4563-9be3-fbc0afa074bf`
+
+|NAS-Managed
+|30
+|`192.168.30.0/24`, GW `192.168.30.1`
+|`192.168.30.6–192.168.30.254`
+|Ja
+|Nein
+|`bb242cac-24f6-4c70-af72-27c1057be030`
+
+|Gast Netzwerk
+|50
+|`192.168.50.0/24`, GW `192.168.50.1`
+|`192.168.50.6–192.168.50.254`
+|Ja
+|Nein
+|`ed81de9b-f199-417c-9d22-39b7fce28447`
+
+|Alt
+|178
+|`192.168.178.0/24`, GW `192.168.178.1`
+|`192.168.178.6–192.168.178.254`
+|Ja
+|Ja
+|`28290f92-c237-471b-9427-97bf797b142a`
+
+|DrayTek Management LAN
+|250
+|`172.16.0.0/24`, GW `172.16.0.254`
+|Kein DHCP
+|Nein
+|Ja
+|`2ea1e33a-4b0d-455b-8ed6-ca20844fc076`
+|===
+
+==== Weitere Netzwerkeinstellungen
+
+* Die DHCP-Lease-Zeit beträgt bei den Netzen mit DHCP-Server 86 400 Sekunden.
+* DHCP-Ping-Konflikterkennung ist bei den aufgeführten DHCP-Netzen aktiviert.
+* `Default` verwendet die DHCP-Domain `localdomain`.
+* `Produktiv` verwendet `prod.dacomb.local`.
+* `NAS-Managed` verwendet `home.dacomb.org`.
+* Bei `NAS-Managed` ist DHCP Guarding mit `192.168.30.1` als vertrauenswürdigem DHCP-Server konfiguriert.
+* Bei `Fritz!Phone` ist IPv6 mit Prefix Delegation und SLAAC aktiviert; Router Advertisement hat Priorität `HIGH`.
+* `DrayTek Management LAN` hat keinen DHCP-Server und keinen Internetzugang. Die Konfiguration meldet jedoch LTE-Backup als aktiviert.
+* `Gast Netzwerk` hat Internetzugang, aber kein LTE-Backup. `isolationEnabled` ist dort nicht aktiviert.
+* Für alle Netze ist mDNS-Weiterleitung in den Netzwerkeinstellungen aktiviert.
+* Netzwerkisolation ist laut Feld `isolationEnabled` bei keinem der acht Netze aktiviert. Das sagt allein noch nicht aus, welche Kommunikation die Firewall-Zonenregeln blockieren oder erlauben.
+
+==== Netzwerkreferenzen
+
+Der Export enthält zwei Blöcke mit Referenzen auf WLAN- und Client-Ressourcen, aber ohne zugehörige Netzwerk-ID oder Netzwerknamen. Deshalb lassen sich die Referenzen nicht zuverlässig einem der acht Netze zuordnen.
+
+[cols="1,1,1",options="header"]
+|===
+|Referenzblock |Ressource |Referenz-ID
+
+|1
+|WLAN
+|`2275eee5-6395-4465-b060-82ac49a85bc5`
+
+|1
+|Client
+|`e48f95c9-0210-3d6e-8d9e-76f9bcf072fe`
+
+|2
+|WLAN
+|`415fb9d8-a2e1-47b5-98b1-056d8e298d81`
+|===
+
+Die Referenzdaten sollten mit dem vollständigen Export der WLANs und Clients abgeglichen werden, bevor daraus konkrete Zuordnungen abgeleitet werden.
+
+==== Prüfhinweise für die Migration
+
+* Die Konfiguration von `Gast Netzwerk` meldet keine aktivierte Netzwerkinisolation. Die gewünschte Gasttrennung sollte deshalb anhand der tatsächlichen Firewallregeln und eines Verbindungstests geprüft werden.
+* Für `DrayTek Management LAN` ist `cellularBackupEnabled: true` gesetzt, obwohl `internetAccessEnabled: false` gilt. Das ist kein eindeutiger Nachweis für einen LTE-Internetzugang aus diesem Netz; die praktische Wirkung sollte bei der Fallback-Planung geprüft werden.
+* Die Aktivierung von mDNS-Weiterleitung in allen Netzen sollte mit dem gewünschten Prinzip der minimalen netzübergreifenden Kommunikation abgeglichen werden.
+* Die Netzwerk-IDs sind nun den aktuellen Netznamen und VLANs zugeordnet. Die frühere offene Frage nach der Zuordnung der beiden `External`-IDs bleibt separat bestehen: Diese Angaben enthalten keine Netzwerke der Zone `External`.

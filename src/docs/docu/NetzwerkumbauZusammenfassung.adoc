@@ -1,0 +1,421 @@
+= Private Cloud und Netzwerkumbau – Zusammenfassung
+:toc:
+:toclevels: 3
+
+== Zielbild
+
+Aufbau einer privaten Cloud auf Proxmox, um verschiedene Cloud- und Büro-Dienste zu ersetzen. Datensicherheit hat Vorrang vor Hochverfügbarkeit; HA und Georedundanz sind nicht vorgesehen. Der Zugriff soll überwiegend per VPN erfolgen. Eine öffentliche Erreichbarkeit von Nextcloud und Immich ist als späterer Schritt nach Sicherheitsprüfungen geplant.
+
+* Zieltermin für die Migration: 31.12.2026
+* Abschaltung der bisherigen Dienste: Februar 2027
+* Betriebssystem für VMs: Ubuntu Server 24.04 LTS per Cloud-Init
+* Automatisierung: Terraform für VM-Ressourcen, Ansible-Rollen für Betriebssysteme und Anwendungen
+* Dokumentation: AsciiDoc, versioniert in Forgejo, mit docToolchain erstellt und im Wiki veröffentlicht
+
+== Geplante Dienste
+
+[cols="1,2",options="header"]
+|===
+|Bereich |Geplante Lösung
+
+|Dateien und Groupware
+|Nextcloud als Ersatz für OneDrive, Google Drive, Dropbox und iCloud
+
+|Office
+|Euro-Office, integriert in Nextcloud
+
+|Dokumentenarchiv
+|Paperless-ngx mit manueller Verschlagwortung und mindestens zehn Jahren Aufbewahrung
+
+|Dokumenten-KI
+|Paperless-AI und Paperless-GPT; lokale KI über Ollama
+
+|E-Mail
+|mailcow für internes SMTP/IMAP und SOGo-Webmail; externe Konten werden per IMAP synchronisiert
+
+|Projektplanung
+|OpenProject
+
+|Git und CI
+|Forgejo
+
+|Automatisierung
+|n8n in einer Proxmox-VM
+
+|Monitoring
+|Healthchecks.io (selbst gehostet) und Uptime Kuma auf dem Mini-PC
+
+|Benachrichtigungen
+|Gotify
+
+|Fotos
+|Immich; iPhone Live Photos werden unterstützt
+
+|Musik
+|Navidrome oder Jellyfin – noch offen
+
+|Telefonie und Fax
+|Asterisk/FreePBX; Nutzung auf Mobilgeräten vorgesehen, Details noch offen
+
+|Passwortverwaltung
+|Vaultwarden
+
+|Technische Geheimnisse
+|OpenBao für technische Secrets und Anwendungsschlüssel
+
+|Zertifikate
+|Step CA für interne Dienste; Let’s Encrypt für öffentliche Dienste
+
+|Reverse Proxy
+|Traefik, zunächst intern vorgesehen
+|===
+
+OpenMediaVault ist für die erste Umsetzungsphase ausgeschlossen. Die erste Phase umfasst Nextcloud, Euro-Office, Immich, mailcow und Paperless-ngx. Step CA soll früh umgesetzt werden.
+
+== E-Mail-Konzept
+
+* mailcow stellt lokale SMTP- und IMAP-Dienste sowie SOGo-Webmail bereit.
+* Externe Konten unter `@dacomb.de`, GMX und WEB.DE werden lokal gespiegelt und archiviert.
+* Die Synchronisierung externer Postfächer ist alle 30 Minuten vorgesehen.
+* Dovecot mit Flatcurve soll die lokale Volltextsuche ermöglichen.
+* Ausgehende externe Nachrichten laufen über den SMTP-Relay des jeweiligen Anbieters.
+* Passwortzurücksetzungen folgen dem Pfad: interne Anwendung → lokales mailcow-SMTP → Provider-Relay → verifizierte externe Adresse.
+
+== Hardware und Speicher
+
+=== Hardwarebestand
+
+* NAS mit 4 × 8-TB-HDDs und 2 × 1-TB-M.2-SSDs
+* Mini-PC für Ollama, Healthchecks und Uptime Kuma
+* UDM-SE, Fritzbox, DrayTek Vigor, U5G Backup und U6+ Access Point
+* Weitere Endgeräte: MacBook, Office-PC, Work-PC, Kunden-PC, iPhones, iPads, Watches, Airthings-Hub, zwei Fernseher, Toniebox, Amazon-Kids-Gerät und HP ENVY 6400 WLAN-Drucker
+
+=== Speicherplanung
+
+* 2 × 1 TB M.2 als ZFS-Mirror für Proxmox, VM-Datenträger und Datenbanken
+* 4 × 8 TB HDD als ZFS RAIDZ2 für Nextcloud, Paperless, Immich, Mail und den lokalen PBS-Datastore
+* Die genaue Aufteilung und nutzbare Kapazität des Pools `tank` sind noch festzulegen.
+* PBS ist als VM mit ID 100 installiert und nutzt derzeit 1 TB lokalen Backup-Speicher in `tank`.
+* Eine zusätzliche Offline-Kopie auf einem 4-TB-Laufwerk ist alle zwei Wochen vorgesehen.
+
+== Backup und Wiederherstellung
+
+* Proxmox Backup Server (PBS) für VM-Backups
+* Restic für verschlüsselte dateibasierte Cloud-Backups
+* Tägliche verschlüsselte Offsite-Kopie zu Hetzner; Konto ist angelegt, Backup aber noch nicht getestet.
+* Alle zwei Wochen eine lokale Offline-Kopie auf einem 4-TB-Laufwerk
+* Datenintegrität und Wiederherstellbarkeit sind wichtiger als maximale Verfügbarkeit.
+
+== Aktueller Netzwerkstand
+
+=== UniFi und Geräte
+
+* UniFi Network Application: Version 11.1.61
+* Standort: `Default`
+* UDM-SE, USW Pro Max 16 PoE, U6+ und U5G Backup sind adoptiert und online.
+* In der vorliegenden Bestandsaufnahme sind 15 Clients erfasst: 8 kabelgebunden und 7 drahtlos; alle mit Zugriffsprofil `DEFAULT`.
+* Die Geräte werden als nicht firmware-updatfähig gemeldet.
+* Management-Adressen liegen derzeit teilweise im Netz `192.168.1.0/24`.
+
+=== Bestehende Netze
+
+[cols="1,1,2,2,2",options="header"]
+|===
+|Name |VLAN |Subnetz |Gateway |Hinweise
+
+|Default
+|1
+|`192.168.1.0/24`
+|`192.168.1.1`
+|DHCP `192.168.1.6–192.168.1.254`, Domain `localdomain`
+
+|Fritz!Phone
+|5
+|`192.168.5.0/24`
+|`192.168.5.1`
+|IPv6 Prefix Delegation und SLAAC aktiv; externe Freigabe für TCP/UDP 7077 zu `192.168.5.3` laut vorliegender Analyse
+
+|Produktiv
+|10
+|`192.168.10.0/24`
+|`192.168.10.1`
+|DHCP `192.168.10.20–192.168.10.200`, Domain `prod.dacomb.local`
+
+|Papa
+|20
+|`192.168.20.0/24`
+|`192.168.20.1`
+|DHCP `192.168.20.6–192.168.20.254`
+
+|NAS-Managed
+|30
+|`192.168.30.0/24`
+|`192.168.30.1`
+|Domain `home.dacomb.org`; DHCP Guarding auf `192.168.30.1`
+
+|Gast Netzwerk
+|50
+|`192.168.50.0/24`
+|`192.168.50.1`
+|Zone `Hotspot`
+
+|Alt
+|178
+|`192.168.178.0/24`
+|`192.168.178.1`
+|Derzeit unter anderem für `DaCoMB.box`
+
+|DrayTek Management LAN
+|250
+|`172.16.0.0/24`
+|`172.16.0.254`
+|Kein DHCP; DrayTek-Webinterface unter `172.16.0.1`
+|===
+
+=== WLANs
+
+* `DaCoMB.guest`: VLAN 50, WPA2 Enterprise, 2,4/5 GHz, Captive Portal, Client Isolation aktiv, SSID verborgen.
+* `DoDo`: VLAN 10 und VLAN 20, WPA2 Personal; getrennte Schlüssel je Netz. PPSK wird für VLAN 10 verwendet.
+* `DaCoMB.box`: VLAN 178, WPA2 Personal, 2,4/5 GHz, Band Steering aktiv.
+* Für Firmengeräte ist ein eigenes WLAN vorgesehen. MAC-Filterung soll nur eine zusätzliche Schutzmaßnahme sein, nicht die primäre Zugriffskontrolle.
+* Der HP ENVY 6400 soll per PPSK in ein neues IoT-VLAN migriert werden.
+
+=== Zonen und Firewall – bisherige Analyse
+
+* Zonen: `Internal`, `Hotspot`, `External`, `VPN`, `Gateway` und `DMZ` (in einem Export als `Dmz` bezeichnet).
+* `Internal → Internal` und `Internal → External` sind laut bisheriger Zusammenfassung permissiv freigegeben.
+* Für `172.16.0.0/24` besteht eine spezifische Sperre für den Internetzugang.
+* `External → Internal` ist standardmäßig blockiert; es gibt eine dokumentierte Freigabe für TCP/UDP 7077 zu `192.168.5.3`.
+* Für eingehende Verbindungen sind Freigaben für WireGuard (UDP 51820), direkte Fernverbindungen (TCP 443) und IPv6-Netzwerksteuerung aufgeführt.
+* `VPN → Internal/External` ist laut Analyse permissiv freigegeben.
+* `Hotspot → Internal` blockiert private IPv4-Bereiche und fällt standardmäßig auf Blockieren zurück.
+* `Hotspot → Gateway/VPN` erlaubt unter anderem mDNS, DNS, ICMP, DHCP, RADIUS und Captive-Portal-Funktionen.
+* mDNS ist zwischen VLANs aktiviert, damit AirPrint von `Produktiv` (VLAN 10) zu `Alt` (VLAN 178) funktioniert.
+
+Die Regeln sollten vor der Umstellung anhand der vollständigen JSON-Dateien geprüft werden. Für die neue Umgebung gilt: Administrativer Zugriff aus dem Internet bleibt gesperrt; Proxmox VE und PBS sind ausschließlich über VPN erreichbar. Regeln für öffentliche Dienste sollen auf die tatsächlich benötigten Ziele und Ports begrenzt werden.
+
+=== Geplante Netzwerkstruktur
+
+* Zielbereich: `10.99.0.0/16`, aufgeteilt in `/24`-Netze je VLAN.
+* Als Alternative wurde `10.0.0.0/8` genannt; die Entscheidung im Projekt lautet derzeit `10.99.0.0/16`.
+* Server-Infrastruktur erhält ein separates VLAN.
+* Proxmox erhält einen VLAN-Trunk; Host-Management liegt im Management-VLAN, VMs im Server-VLAN.
+* Der NAS-Port am UDM-SE ist als Access-Port vorgesehen; Proxmox erhält auf diesem Anschluss keine VLAN-Tags.
+* DHCP-Reservierungen im UDM-SE sind für Infrastruktur und feste Geräte vorgesehen.
+* Temporäre Präfixe `N_` oder `NEU_` sollen die neuen Netze während der Migration kennzeichnen.
+* Die konkreten Zuordnungen der bisherigen `networkIds` zu Namen, VLANs, Subnetzen und Gateways müssen noch abgeglichen werden.
+
+=== Interne DNS-Einträge
+
+Der UDM-SE soll interne DNS-Einträge für NAS-Dienste und feste Geräte wie Drucker bereitstellen, soweit dies möglich ist.
+
+* `proxmox.home.dacomb.org` → `192.168.30.2`
+* `pbs.home.dacomb.org` → `192.168.30.3`
+* `ttlSeconds: 0` ist nicht automatisch fehlerhaft; es verhindert typischerweise das Caching des Eintrags. Ob das gewünschte Verhalten ist, hängt davon ab, ob häufige Änderungen oder geringere DNS-Abfragen wichtiger sind.
+* Weitere interne DNS-Namen und die dazugehörigen festen Geräte sind noch zu erfassen.
+
+Die interne Domain ist `home.dacomb.org`; `dacomb.org` ist für externe Zugriffe vorgesehen. Öffentliche URLs für Nextcloud und Immich sind als spätere Ausbaustufe geplant, nach Sicherheitsprüfungen. Andere Dienste bleiben intern oder VPN-only.
+
+=== WAN und Internetzugänge
+
+* WAN1 `Internet 1`: O2 Deutschland, DSL über DrayTek Vigor 167, UDM-SE-Port 9; angegebene Verfügbarkeit 99,98 %.
+* WAN2 `UniFi 5G A`: O2 Deutschland, U5G Backup, UDM-SE-Port 1; LTE-Fallback, angegebene Verfügbarkeit 100 %.
+* Der Vigor 167 ist als DSL-Modem dokumentiert; die Verwaltung ist unter `172.16.0.1` erreichbar.
+* Die genaue Fallback-Policy ist offen, insbesondere mögliche Bandbreitenbegrenzungen und Sperren für Gastnetz und Fernseher bei LTE-Nutzung.
+* Eine Bestandsnotiz nennt außerdem einen Draytek Vigor 165. Modell und tatsächliche Rolle sollten mit der Hardware vor Ort abgeglichen werden.
+
+=== Bisherige Geräteadressen
+
+[cols="1,2",options="header"]
+|===
+|Gerät |Adresse
+
+|U6+
+|`192.168.1.36`
+
+|USW Pro Max 16 PoE
+|`192.168.1.233`
+
+|NAS/Proxmox, in den Notizen als DXP4800PRO-RING geführt
+|`192.168.30.2`
+
+|Ubuntu-System
+|`192.168.30.213`
+
+|Airthings-Hub
+|`192.168.178.203`
+
+|DrayTek-Webinterface
+|`172.16.0.1`
+|===
+
+Der DNS-Eintrag für `proxmox.home.dacomb.org` zeigt derzeit auf `192.168.30.2`; die Gerätebezeichnung und die Rollen von NAS und Proxmox sollten vor der Migration eindeutig dokumentiert werden.
+
+== Sicherheits- und Zugriffsvorgaben
+
+* Keine administrativen Oberflächen aus dem Internet freigeben.
+* Proxmox VE und PBS ausschließlich über VPN erreichbar machen.
+* Öffentliche Erreichbarkeit ist zunächst auf Nextcloud und Immich begrenzt und erfolgt erst nach Sicherheitsprüfungen.
+* Interne Dienste erhalten interne Zertifikate über Step CA.
+* Öffentliche Dienste verwenden Let’s Encrypt.
+* Das Firmengeräte-WLAN wird getrennt geführt; MAC-Filterung ist ergänzend und ersetzt keine Authentifizierung oder VLAN-/Firewall-Trennung.
+* Die Firewall soll Zugriffe zwischen Netzen nach dem Prinzip „nur erforderliche Verbindungen“ begrenzen.
+* IPv6-Zielkonfiguration und dazugehörige Firewall-Regeln sind noch festzulegen.
+
+== Bereits umgesetzt
+
+* Proxmox ist auf dem M.2-ZFS-Mirror installiert.
+* PBS ist als VM mit ID 100 installiert; derzeit 1 TB lokaler Backup-Speicher in `tank`.
+* Ansible-Verbindung zu PBS wurde erfolgreich geprüft.
+* Eine Terraform-Test-VM mit ID 110 wurde erstellt.
+* Hardware wurde geprüft.
+* Hetzner-Konto wurde angelegt; der Backup-Lauf ist noch nicht getestet.
+* UniFi-Zonen-IDs wurden bestätigt.
+* Erste AsciiDoc- und CSV-Trackingdateien wurden angelegt.
+* Die UniFi-Netzwerkdetails und WAN-Topologie wurden teilweise erfasst.
+
+=== Bestätigte UniFi-Zonen-IDs
+
+[cols="1,2",options="header"]
+|===
+|Zone |ID
+
+|VPN
+|`a7f10ebc-26a9-41e0-96fa-bc663ecfe788`
+
+|Internal
+|`cad0948d-9372-4afe-96d0-4dc42cd14de5`
+
+|Gateway
+|`ef488da9-5fd5-4c0a-b201-86397f0c7d59`
+
+|External
+|`68744165-bb56-4936-a601-0afe5e1658f1`
+
+|Hotspot
+|`6ab9b952-affb-4a6c-90db-4916a98d5e0a`
+
+|DMZ
+|`72a3309f-3dc6-4408-83c3-8aa8dba5b454`
+|===
+
+== Offene Punkte
+
+. Vollständige Prüfung der Firewall-Regeln aus `firewall-listPolicies1.json` bis `firewall-listPolicies6.json`; bisher liegen dazu teilweise nur Zusammenfassungen vor.
+. Zuordnung der zwei `External`-Netzwerk-IDs zu den konkreten Netzen.
+. Festlegung der LTE-Fallback-Regeln, einschließlich möglicher Bandbreitenlimits und Einschränkungen für Gastnetz und Fernseher.
+. Festlegung der Dienste und Firewall-Regeln für das UGreen NAS, das an Port 1 des USW Pro Max 16 PoE angeschlossen ist.
+. Vollständige Liste der internen DNS-Einträge für NAS-Dienste und feste Geräte.
+. IPv6-Zielkonfiguration einschließlich Firewall-Regeln.
+. E-Mail-Anbieter und konkrete Synchronisierungs- und Aufbewahrungsanforderungen.
+. Wiki-Auswahl und Veröffentlichungspfad von docToolchain.
+. Home-Assistant-Messquellen, Detailgrad und Aufbewahrungsdauer.
+. Entscheidung zwischen Navidrome und Jellyfin.
+. Konkrete Umsetzung von Telefonie und Fax.
+. Endgültiges Speicherlayout und Kapazitätsplanung für `tank`.
+. Zuordnung der bestehenden Netzwerk-IDs zu Namen, VLANs, Subnetzen und Gateways.
+. Prüfung der Hetzner-Offsite-Backups und ein dokumentierter Wiederherstellungstest.
+. Klärung, welche der 16 UniFi-Exportdateien bereits vollständig geliefert und ausgewertet wurden.
+
+== Hinweis zum Status der UniFi-Exporte
+
+In einer früheren Zusammenfassung wurde festgehalten, dass 16 von 16 Dateien verarbeitet und ein AsciiDoc-Entwurf erstellt wurden. Die aktuell übermittelte Projektinformation sagt dagegen, dass bisher nur einige Dateien eingereicht wurden und weitere noch ausstehen. Dieser Status ist widersprüchlich und sollte anhand der tatsächlich vorhandenen Exportdateien geklärt werden. Bis dahin sind die detaillierten Firewall-Aussagen als vorläufige Zusammenfassung zu behandeln.
+
+=== Ergänzung: WLAN-Konfigurationen
+
+[cols="1,1,1,1,1,1",options="header"]
+|===
+|SSID |Netz / VLAN |Sicherheit |Frequenzen |Client-Isolation |Weitere Einstellungen
+
+|DaCoMB.guest
+|Gast Netzwerk / VLAN 50
+|WPA2 Enterprise
+|2,4 und 5 GHz
+|Aktiv
+|Captive Portal; SSID verborgen; Band Steering aus
+
+|DoDo
+|PPSK für Produktiv / VLAN 10 und Papa / VLAN 20
+|WPA2 Personal
+|2,4 GHz
+|Aus
+|SSID sichtbar; getrennte PPSK-Einträge je Netzwerk
+
+|DaCoMB.box
+|Alt / VLAN 178
+|WPA2 Personal
+|2,4 und 5 GHz
+|Aus
+|SSID sichtbar; Band Steering aktiv
+|===
+
+==== Weitere WLAN-Parameter
+
+* Alle drei WLANs sind aktiviert.
+* Für `DaCoMB.guest` ist WPA2 Enterprise mit einer RADIUS-Profil-ID konfiguriert. Fast Roaming und CoA sind deaktiviert.
+* Für `DaCoMB.guest` ist BSS Transition aktiviert; der Gerätename wird nicht beworben.
+* Beim Gast-WLAN enthält die Konfiguration einen Blackout-Zeitplan mit `ALL_DAY` für alle sieben Wochentage. Die praktische Bedeutung dieses Feldes sollte geprüft werden, da das WLAN zugleich als aktiviert gemeldet wird.
+* `DoDo` ist nicht fest einem einzelnen Netzwerk zugeordnet. Stattdessen enthalten die PPSK-Einträge die Zuordnungen zu `Produktiv` (VLAN 10) und `Papa` (VLAN 20). Die exportierten Passphrasen sind leer; daraus lässt sich nicht ableiten, ob tatsächlich keine Schlüssel gesetzt sind oder ob der Export sie auslässt.
+* `DoDo` und `DaCoMB.box` haben keine WLAN-Client-Isolation aktiviert.
+* Bei allen drei WLANs ist BSS Transition aktiviert; Fast Roaming ist deaktiviert.
+* Die WLAN-Referenzen aus dem Netzwerk-Referenzexport lassen sich nun zuordnen:
+** `2275eee5-6395-4465-b060-82ac49a85bc5` → `DoDo`
+** `415fb9d8-a2e1-47b5-98b1-056d8e298d81` → `DaCoMB.guest`
+* Für `DaCoMB.box` lautet die WLAN-ID `9e0868c0-1a82-47f0-b2e1-76f890775ae5`; dieses WLAN war im vorherigen Referenzexport nicht enthalten.
+
+==== Prüfhinweise
+
+* Die Gast-WLAN-Client-Isolation ist aktiviert, aber die Netzwerkeinstellung `isolationEnabled` für VLAN 50 ist deaktiviert. Das sind unterschiedliche Konfigurationsebenen; die gewünschte Trennung zwischen Gästen und anderen Netzen sollte zusätzlich anhand der Firewallregeln und durch Verbindungstests bestätigt werden.
+* `DoDo` verbindet Geräte je nach PPSK mit VLAN 10 oder VLAN 20. Für die Migration sollte die Zuordnung der Geräte zu den Schlüsseln dokumentiert und nach dem Umzug getestet werden.
+
+
+=== Ergänzung: Firewall-Zonen und Netzwerkzuordnung
+
+[cols="1,1,2,1",options="header"]
+|===
+|Zone |Zonen-ID |Zugeordnete Netzwerk-IDs |Konfigurierbar
+
+|Vpn
+|`a7f10ebc-26a9-41e0-96fa-bc663ecfe788`
+|`767c4493-e7dd-4b99-8d26-40e5c35daebd`
+|Nein
+
+|Internal
+|`cad0948d-9372-4afe-96d0-4dc42cd14de5`
+|`440f7b00-01a8-4563-9be3-fbc0afa074bf`, `2ea1e33a-4b0d-455b-8ed6-ca20844fc076`, `a769bc0f-ff8c-4040-9eb9-d7dcb1fa8a4a`, `bb242cac-24f6-4c70-af72-27c1057be030`, `d766fafe-dfda-4654-ba42-a4788735a0db`, `28290f92-c237-471b-9427-97bf797b142a`, `e44e1634-d83f-4bc2-b77d-5b8537cf2b63`
+|Ja
+
+|Gateway
+|`ef488da9-5fd5-4c0a-b201-86397f0c7d59`
+|Keine
+|Nein
+
+|External
+|`68744165-bb56-4936-a601-0afe5e1658f1`
+|`570e521e-53b3-478f-a1b6-45b339222608`, `cc719170-3648-4519-843e-5cfe27a97413`
+|Nein
+
+|Hotspot
+|`6ab9b952-affb-4a6c-90db-4916a98d5e0a`
+|`ed81de9b-f199-417c-9d22-39b7fce28447`
+|Ja
+
+|Dmz
+|`72a3309f-3dc6-4408-83c3-8aa8dba5b454`
+|Keine
+|Ja
+|===
+
+==== Abgleich mit den bekannten Netzwerken
+
+* Die sieben in `Internal` aufgeführten IDs entsprechen den bekannten internen Netzen: `Papa`, `DrayTek Management LAN`, `Default`, `NAS-Managed`, `Fritz!Phone`, `Alt` und `Produktiv`.
+* Die `Hotspot`-ID entspricht `Gast Netzwerk` (VLAN 50).
+* Die `External`-Zone enthält zwei Netzwerk-IDs: `570e521e-53b3-478f-a1b6-45b339222608` und `cc719170-3648-4519-843e-5cfe27a97413`. Namen und genaue WAN-Zuordnung sind in diesem Export nicht enthalten.
+* Die `Vpn`-Zone enthält die Netzwerk-ID `767c4493-e7dd-4b99-8d26-40e5c35daebd`. Name, Subnetz und Gateway dieses VPN-Netzes sind noch nicht zugeordnet.
+* Der Zone `Gateway` und der Zone `Dmz` sind in diesem Export keine Netzwerk-IDs zugewiesen. Das bedeutet nicht, dass es keine entsprechenden Firewall-Regeln oder Gateway-Funktionen gibt.
+
+==== Noch zuzuordnen
+
+* Name und Funktion der beiden `External`-Netzwerke
+* Zuordnung der External-Netzwerke zu WAN1, WAN2 oder anderen Schnittstellen
+* Name, Subnetz und Gateway des VPN-Netzwerks

@@ -1,0 +1,139 @@
+= Zusammenfassung der Firewall-Regeln
+:toc:
+:toclevels: 2
+
+== Überblick
+
+Die Regeln steuern den Verkehr zwischen den Zonen A bis F. Dabei gilt:
+
+* *A, C und D* erlauben den Verkehr zu den meisten Zielzonen weitgehend.
+* *B* ist überwiegend restriktiv und blockiert Verkehr standardmäßig.
+* *E* erlaubt ausgewählte DNS-, Hotspot- und Infrastruktur-Dienste.
+* *F* ist besonders restriktiv gegenüber E und sich selbst.
+
+== Regeln nach Quellzone
+
+=== Zone A
+
+==== A → A
+
+IPv4- und IPv6-Verkehr ist grundsätzlich erlaubt, ausgenommen Verkehr zu `192.168.20.49`. Zugehöriger bzw. etablierter Rückverkehr von `192.168.20.49` ist erlaubt. Eine abschließende Regel *Allow All Traffic* ist vorhanden.
+
+==== A → B
+
+Ungültiger Verkehr und IPv4-Verkehr aus `172.16.0.0/24` werden blockiert. Eine abschließende Regel *Allow All Traffic* ist vorhanden.
+
+==== A → C, D, E, F
+
+Der gesamte IPv4- und IPv6-Verkehr ist erlaubt.
+
+=== Zone B
+
+==== B → A
+
+IPv4- und IPv6-Blocklisten sind aktiv. Neue TCP- und UDP-Verbindungen zu `192.168.5.3:7077` sind erlaubt; ebenso zugehöriger bzw. etablierter Rückverkehr. Ungültiger Verkehr wird blockiert. Eine abschließende Block-all-Regel ist vorhanden.
+
+==== B → B
+
+Zugehöriger bzw. etablierter Rückverkehr ist erlaubt. Ungültiger Verkehr wird blockiert. Anschließend wird der übrige Verkehr durch eine Block-all-Regel gesperrt.
+
+==== B → C
+
+IPv4- und IPv6-Blocklisten sind aktiv. Folgende Ausnahmen sind erlaubt:
+
+* TCP-Adoption von `fe80::1e0b:8bff:fe1d:1d33` zu den Ports 80, 443, 8080 und 28082
+* UDP-Port 51820 (WireGuard)
+* TCP-Port 443
+* ICMPv6
+* Link-local-DHCPv6 (UDP-Zielport 546)
+* DHCPv6 (UDP-Quellport 547 zu Zielport 546)
+* Router Advertisements (ICMPv6)
+
+Zugehöriger bzw. etablierter Rückverkehr ist erlaubt. Ungültiger Verkehr wird blockiert; anschließend greift eine Block-all-Regel.
+
+==== B → D, E, F
+
+Zugehöriger bzw. etablierter Rückverkehr ist erlaubt. Ungültiger Verkehr wird blockiert. Anschließend greift eine Block-all-Regel.
+
+=== Zone C
+
+==== C → A, B, D, E, F
+
+Der gesamte IPv4- und IPv6-Verkehr ist erlaubt.
+
+=== Zone D
+
+==== D → A, C, E, F
+
+Der gesamte IPv4- und IPv6-Verkehr ist erlaubt.
+
+==== D → B
+
+Ungültiger Verkehr wird blockiert. Eine abschließende Regel *Allow All Traffic* ist vorhanden.
+
+==== D → D
+
+Der gesamte IPv4- und IPv6-Verkehr ist erlaubt.
+
+=== Zone E
+
+==== E → A und D
+
+TCP- und UDP-DNS über IPv4 (Port 53) ist erlaubt. IPv4-Verkehr zu folgenden Netzen wird blockiert:
+
+* `192.168.0.0/16`
+* `172.16.0.0/12`
+* `10.0.0.0/8`
+* `224.0.0.0/4`
+
+Zugehöriger bzw. etablierter Rückverkehr ist erlaubt. Anschließend greift eine Block-all-Regel.
+
+==== E → B
+
+IPv4-DNS über TCP und UDP (Port 53) sowie TCP-Port 443 für das Hotspot-Portal sind erlaubt. IPv4-Verkehr zu den oben aufgeführten privaten und Multicast-Netzen wird blockiert. Nicht autorisierter IPv4-Verkehr und ungültiger Verkehr werden ebenfalls blockiert.
+
+Die abschließende Regel *Allow All Traffic* lässt IPv6-Verkehr zu.
+
+==== E → C
+
+Folgende Dienste sind erlaubt:
+
+* mDNS über UDP-Port 5353
+* DNS über TCP- und UDP-Port 53
+* ICMP und ICMPv6
+* DHCP über UDP 68 → 67
+* RADIUS-Authentifizierung und -Accounting über UDP-Ports 1812 und 1813
+* Hotspot-Authentifizierung zu `192.168.1.1` über die Ports 8444, 8843 und 8880
+* Hotspot-Weiterleitungen über TCP-Ports 39080 und 39443
+* DHCPv6 über UDP 546 → 547
+
+Zugehöriger bzw. etablierter Rückverkehr ist erlaubt. Anschließend greift eine Block-all-Regel.
+
+==== E → E
+
+IPv4-DNS über TCP und UDP (Port 53) ist erlaubt. IPv4-Verkehr zu folgenden Netzen wird blockiert:
+
+* `192.168.0.0/16`
+* `172.16.0.0/12`
+* `10.0.0.0/8`
+* `224.0.0.0/4`
+
+Anschließend greift eine Block-all-Regel.
+
+==== E → F
+
+IPv4-DNS über TCP und UDP (Port 53) ist erlaubt. Anschließend greift eine Block-all-Regel.
+
+=== Zone F
+
+==== F → A, C, D
+
+Zugehöriger bzw. etablierter Rückverkehr ist erlaubt. Anschließend greift jeweils eine Block-all-Regel.
+
+==== F → B
+
+Ungültiger Verkehr wird blockiert. Eine abschließende Regel *Allow All Traffic* ist vorhanden.
+
+==== F → E und F → F
+
+Der gesamte IPv4- und IPv6-Verkehr wird blockiert.
