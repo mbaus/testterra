@@ -1,0 +1,13 @@
+device_or_group,target_vlan,target_network,notes,status
+Proxmox host,1,Verwaltung,"Managementzugriff stark begrenzen; feste IP festlegen",vorgeschlagen
+PBS VM 100,1,Verwaltung,"Backup-Verkehr gezielt zwischen Proxmox und PBS erlauben; Adresse und Zugriff testen",vorgeschlagen
+Application VMs and containers,80,Server,"Terraform für VM-Ressourcen; Ansible für Konfiguration",geplant
+Mini-PC,80,Server,"Ubuntu Server 26.04.1 LTS; Ollama und zwei Überwachungsdienste",vorgeschlagen
+FRITZ!Box 7590,70,Telefon,"DECT, Anrufbeantworter und Fax vorerst weiter nutzen; spätere Ablösung möglich",vorläufig
+UGREEN NAS,,"Offen","Managementzugriff und Speicherzugriffe getrennt planen",offen
+DrayTek Vigor 165,,"Offen","Bridge-Modus, Port-Konnektivität und Managementzugriff über Port 2 prüfen",offen
+Bürogeräte,50,Büro,"Können flexibel umgezogen werden",geplant
+Handys,20/30/40,Personen-VLANs,"Umzug gegebenenfalls später; konkrete Zuordnung laut Geräteplan",geplant
+Fernseher,90,Television,"Umzug gegebenenfalls später",geplant
+Tablets,20/30/40,Personen-VLANs,"Umzug gegebenenfalls später; konkrete Zuordnung laut Geräteplan",geplant
+Toni Box,60,IoT,"Umzug gegebenenfalls später",geplant

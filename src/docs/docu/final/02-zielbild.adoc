@@ -1,0 +1,138 @@
+= Zielbild
+:toc:
+:sectnums:
+
+== Architekturgrundsätze
+
+* Datensicherheit hat Vorrang vor hoher Verfügbarkeit und geografischer Redundanz.
+* Proxmox verwaltet virtuelle Maschinen.
+* Terraform verwaltet VM-Ressourcen.
+* Ansible konfiguriert Betriebssysteme und Anwendungen.
+* Proxmox-VMs sollen Ubuntu Server 24.04 LTS Cloud-Images verwenden.
+* Der physische Mini-PC läuft separat mit Ubuntu Server 26.04.1 LTS.
+* Technische Dokumentation wird in AsciiDoc mit docToolchain gepflegt.
+* Änderungen an VLANs und Firewall-Regeln werden schrittweise umgesetzt und geprüft.
+
+== Zielnetz
+
+Die folgende Zuordnung basiert auf der bereitgestellten Zielplanung. VLAN 150 verwendet vorläufig `10.20.150.0/24`, weil in der Tabelle versehentlich dasselbe Netz wie VLAN 100 eingetragen war. Diese Korrektur muss vor Umsetzung bestätigt werden.
+
+[cols="1,1,2,1,1,2",options="header"]
+|===
+|VLAN |Name |Subnetz |Gateway |DHCP-Bereich |Zweck
+
+|1
+|Verwaltung
+|`10.20.10.0/24`
+|`10.20.10.1`
+|`10.20.10.100–199`
+|Netzwerkgeräte und Verwaltung; Zuordnung von Proxmox und PBS noch ausdrücklich bestätigen
+
+|20
+|Doris
+|`10.20.20.0/24`
+|`10.20.20.1`
+|`10.20.20.20–199`
+|Geräte von Doris
+
+|30
+|Martin
+|`10.20.30.0/24`
+|`10.20.30.1`
+|`10.20.30.20–199`
+|Geräte von Martin
+
+|40
+|Emilia
+|`10.20.40.0/24`
+|`10.20.40.1`
+|`10.20.40.20–199`
+|Geräte von Emilia
+
+|50
+|Büro
+|`10.20.50.0/24`
+|`10.20.50.1`
+|`10.20.50.20–199`
+|Bürogeräte
+
+|60
+|IoT
+|`10.20.60.0/24`
+|`10.20.60.1`
+|`10.20.60.20–199`
+|IoT-Geräte
+
+|70
+|Telefon
+|`10.20.70.0/24`
+|`10.20.70.1`
+|`10.20.70.20–199`
+|Telefonie; FRITZ!Box 7590 zunächst hier vorgesehen
+
+|80
+|Server
+|`10.20.80.0/24`
+|`10.20.80.1`
+|`10.20.80.20–199`
+|Anwendungs-VMs und Container; Mini-PC vorläufig ebenfalls hier
+
+|90
+|Television
+|`10.20.90.0/24`
+|`10.20.90.1`
+|`10.20.90.20–199`
+|Fernseher
+
+|100
+|Drucker
+|`10.20.100.0/24`
+|`10.20.100.1`
+|`10.20.100.20–199`
+|Drucker
+
+|150
+|Gast
+|`10.20.150.0/24` (vorläufig)
+|`10.20.150.1`
+|`10.20.150.20–199`
+|Gast- und Kundengeräte
+|===
+
+In der Ursprungstabelle waren feste Adressen ab `.5` beziehungsweise `.10` vorgesehen. Die genaue Vergabe für Infrastruktur, Drucker, Server und Netzwerkgeräte ist noch festzulegen. Die Netze müssen vor Inbetriebnahme eindeutig und überschneidungsfrei bestätigt werden.
+
+== Geplante Gerätezuordnung
+
+* Proxmox-Host und PBS: VLAN 1 als Verwaltungsnetz vorgeschlagen; Zugriffe aus Servernetzen gezielt erlauben.
+* Anwendungs-VMs und Container: VLAN 80.
+* Mini-PC: VLAN 80; Ollama für interne KI und zwei Überwachungsdienste.
+* FRITZ!Box 7590: vorläufig VLAN 70; Telefonieablösung später möglich.
+* Bürogeräte: können nach Einrichtung jederzeit umgezogen werden.
+* Handys, Fernseher, Tablets und Toni-Box: Umzug gegebenenfalls später.
+* UGREEN-NAS: endgültige Zuordnung offen. Zu entscheiden ist, ob Speicherzugriffe aus VLAN 80 und Verwaltung aus VLAN 1 getrennt behandelt werden.
+* DrayTek Vigor 165: Zielzuordnung und Managementzugang noch zu bestätigen.
+
+== WLAN-Ziel
+
+Geplant sind zwei SSIDs; Geräte beziehungsweise VLAN-Zuordnung sollen über PPSK geregelt werden. Die genaue Zuordnung von SSIDs, PPSKs und VLANs ist noch festzulegen und mit Testgeräten zu überprüfen.
+
+== Sicherheits- und Backup-Ziel
+
+* Verwaltungszugriffe auf Proxmox, PBS, NAS und Netzwerkgeräte auf vertrauenswürdige Administrationsgeräte begrenzen.
+* Zwischen VLANs nur erforderliche Verbindungen freigeben.
+* PBS-Backups und Hetzner-Offsite-Backups praktisch testen.
+* Mindestens eine Wiederherstellung aus lokalem Backup und eine aus Offsite-Backup durchführen.
+* Backup-Erfolg nicht nur anhand eines erfolgreichen Jobs, sondern anhand einer erfolgreichen Wiederherstellung bewerten.
+
+== Noch zu entscheiden
+
+* Endgültige feste IP-Adressen und DHCP-Reservierungen.
+* UGREEN-NAS: Managementnetz und Datenzugriff.
+* Ob ein separates Backup-VLAN praktisch umgesetzt wird.
+* WLAN-/PPSK-Zuordnung und SSID-Namen.
+* Immich-URL.
+* Asterisk/FreePBX-Anforderungen und Telefonie-Migrationsumfang.
+* Navidrome oder Jellyfin.
+* Home-Assistant-Messanforderungen.
+* Wiki und docToolchain-Publikationsweg.
+* DrayTek-Betriebsart und Managementzugriff.
