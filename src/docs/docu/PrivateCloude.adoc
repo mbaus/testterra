@@ -1,0 +1,363 @@
+= Private Cloud und Netzwerkmigration
+:toc:
+:toclevels: 3
+
+== Ziel
+
+Aufbau einer privaten Cloud auf Proxmox, um mehrere Cloud- und Office-Dienste zu ersetzen. Datensicherheit hat Vorrang vor Hochverfügbarkeit und Georedundanz. Die Migration soll bis zum 31.12.2026 abgeschlossen sein; die bisherigen Dienste sollen im Februar 2027 endgültig abgeschaltet werden.
+
+== Hardware und Plattform
+
+[cols="1,2", options="header"]
+|===
+| Komponente | Planung bzw. Status
+
+| Hypervisor
+| Proxmox VE; installiert auf einem ZFS-Mirror aus 2 × 1-TB-M.2-SSDs
+
+| NAS-Speicher
+| 4 × 8-TB-HDD als ZFS RAIDZ2
+
+| Mini-PC
+| Lokale KI mit Ollama sowie Healthchecks und Uptime Kuma
+
+| Backup-Server
+| Proxmox Backup Server als VM 100; lokaler 1-TB-Datastore in `tank`
+
+| Test-VM
+| Terraform-Test-VM 110 wurde erstellt
+|===
+
+=== Speicheraufteilung
+
+* M.2-ZFS-Mirror: Proxmox-System, VM-Datenträger und Datenbanken
+* HDD-ZFS-RAIDZ2: Nextcloud, Paperless, Immich, Mail und lokaler PBS-Datastore
+* Offene Entscheidung: endgültige Kapazitäts- und Partitionsplanung für `tank`
+
+== Geplante Dienste
+
+=== Erste Implementierungsphase
+
+* Nextcloud als Ersatz für OneDrive, Google Drive und Dropbox sowie als Groupware
+* Euro-Office, integriert in Nextcloud
+* Immich als Fotoverwaltung; Unterstützung für iPhone Live Photos ist relevant
+* mailcow für lokale E-Mail-Dienste
+* Paperless-ngx für Dokumentenarchivierung
+
+=== Weitere Dienste
+
+* Paperless-AI und Paperless-GPT für KI-Unterstützung bei Dokumenten
+* OpenProject für Projektplanung
+* Forgejo für Git-Hosting
+* Wiki.js oder eine noch auszuwählende Alternative
+* n8n als VM in Proxmox
+* Asterisk/FreePBX für IP-Telefonie und Fax; Details noch offen
+* Vaultwarden für Passwörter
+* OpenBao für technische Geheimnisse und Anwendungsschlüssel
+* Step CA für interne Zertifikate; früh in der Umsetzung vorgesehen
+* Gotify für Benachrichtigungen
+* Navidrome oder Jellyfin als Musiklösung; noch offen
+
+OpenMediaVault ist nicht Teil der ersten Implementierungsphase.
+
+== E-Mail und Dokumente
+
+=== E-Mail
+
+* mailcow stellt lokale SMTP- und IMAP-Dienste bereit; SOGo dient als Webmail.
+* Externe Konten bei `@dacomb.de`, GMX und WEB.DE sollen lokal gespiegelt und archiviert werden.
+* Synchronisierung externer Postfächer ist alle 30 Minuten vorgesehen.
+* Lokale Volltextsuche ist mit Dovecot/Flatcurve geplant.
+* Ausgehende externe E-Mails sollen über den SMTP-Relay des jeweiligen Anbieters versendet werden.
+* Passwort-Reset-Ablauf: interne Anwendung → lokaler mailcow-SMTP → Provider-SMTP-Relay → verifizierte externe Adresse.
+
+=== Dokumentenarchiv
+
+* Dokumente werden in Paperless-ngx archiviert.
+* Verschlagwortung erfolgt manuell.
+* Aufbewahrungsziel: mindestens zehn Jahre.
+
+== Netzwerk und Zugriff
+
+=== Zugriffsmodell
+
+* Zugriff grundsätzlich über VPN und mit möglichst wenig öffentlich erreichbaren Diensten.
+* Nextcloud und Immich sollen nach Sicherheitsprüfungen über öffentliche URLs erreichbar sein:
+** `cloud.dacomb.org`
+** Immich: öffentliche URL noch festzulegen
+* Andere interne Dienste bleiben auf Heimnetz und/oder VPN beschränkt.
+* 5G ist als Rückfallverbindung vorgesehen.
+
+=== DNS und Zertifikate
+
+* UDM-SE soll DNS bereitstellen, wo möglich.
+* Interne Domain: `home.dacomb.org`
+* Externe Domain: `dacomb.org`
+* Öffentliche Zertifikate für Nextcloud und Immich: Let's Encrypt
+* Interne Zertifikate: lokale Step-CA-Instanz
+
+Bekannte DNS-A-Einträge:
+
+[cols="1,1", options="header"]
+|===
+| Hostname | Adresse
+
+| `proxmox.home.dacomb.org`
+| `192.168.30.2`
+
+| `pbs.home.dacomb.org`
+| `192.168.30.3`
+|===
+
+=== Reverse Proxy
+
+Traefik ist als interner Reverse Proxy vorgesehen. Die öffentliche Bereitstellung von Nextcloud und Immich erfolgt erst nach Sicherheitsprüfungen.
+
+== Proxmox und Automatisierung
+
+* VMs verwenden Ubuntu Server 24.04 LTS Cloud-Images.
+* Terraform verwaltet VM-Ressourcen.
+* Ansible mit Rollen übernimmt Betriebssystem- und Anwendungskonfiguration.
+* `.terraform.lock.hcl`-Dateien werden in Git versioniert.
+* Cloud-Init-Daten werden von Terraform an die Ubuntu-Cloud-Images übergeben.
+* `keyboard_layout = "de"` wird direkt in der Ressource `proxmox_virtual_environment_vm` gesetzt.
+* Installation und Aktivierung des QEMU Guest Agent werden über Cloud-Init-Snippets automatisiert, die Terraform mit `proxmox_virtual_environment_file` bereitstellt.
+* Proxmox-Knotenname: `proxmox`
+* VM-Storage-ID: `local-zfs`
+* ISO-Storage-ID: `local`
+* Bridge: `vmbr0`
+
+Status: Proxmox ist installiert, PBS ist als VM eingerichtet, Ansible-Verbindung zum PBS ist geprüft und eine Terraform-Test-VM wurde erstellt.
+
+== Dokumentation und Git
+
+* Technische Dokumentation wird als AsciiDoc gepflegt.
+* Forgejo ist als Git-Hosting ausgewählt.
+* docToolchain soll die Dokumentation bauen.
+* Veröffentlichung der Dokumentation im Wiki ist geplant; Wiki-Auswahl und Publikationsweg sind noch offen.
+* Erste AsciiDoc- und CSV-Tracking-Dateien sind bereits angelegt.
+
+== Backup und Monitoring
+
+=== Backup
+
+* Proxmox-VMs: Proxmox Backup Server
+* Datei- und Cloud-Backups: Restic, verschlüsselt
+* Tägliche verschlüsselte Offsite-Kopie zu Hetzner
+* Lokale Offline-Kopie alle zwei Wochen auf einer 4-TB-Festplatte
+* Hetzner-Konto ist eingerichtet; der Cloud-Backup-Ablauf wurde noch nicht getestet.
+* Lokaler PBS-Datastore liegt auf dem RAIDZ2-Pool.
+
+=== Monitoring
+
+* Healthchecks.io ist selbst gehostet und läuft auf dem Mini-PC.
+* Uptime Kuma läuft ebenfalls auf dem Mini-PC.
+
+== Gerätebestand
+
+Bekannte Geräte: UDM-SE, Fritzbox, DrayTek Vigor, U5G Backup, U6+, NAS/Proxmox, Mini-PC, MacBook, Office PC, Work PC, Customer PC, iPhones, iPads, Watches, Airthink Hub, zwei Fernseher, Toniebox, Amazon-Kids-Gerät und WLAN-Drucker HP ENVY 6400.
+
+Bekannte Geräteadressen:
+
+[cols="1,1", options="header"]
+|===
+| Gerät | Adresse
+
+| U6+
+| `192.168.1.36`
+
+| USW Pro Max 16 PoE
+| `192.168.1.233`
+
+| DrayTek Vigor 165
+| `172.16.0.1`
+
+| DXP4800PRO-RING
+| `192.168.30.2`
+
+| ubuntu
+| `192.168.30.213`
+
+| airthings-hub
+| `192.168.178.203`
+|===
+
+== Aktueller UniFi-Netzwerkstand
+
+* UniFi Network Application: Version 11.1.61
+* Management-Adressen befinden sich derzeit im Bereich `192.168.1.x`.
+* WAN-Verbindungen: `Internet 1` und `UniFi 5G A`.
+* VLANs:
+** Default (1)
+** Produktiv (10)
+** Fritz!Phone (5)
+** Papa (20)
+** NAS-Managed (30)
+** Gast Netzwerk (50)
+** Alt (178)
+** DrayTek Management LAN (250)
+* WLANs:
+** `DaCoMB.guest` → VLAN 50
+** `DaCoMB.box` → VLAN 178
+** `DoDo` → PPSK für VLAN 10
+* mDNS ist zwischen VLANs aktiviert, damit AirPrint von Produktiv (VLAN 10) nach Alt (VLAN 178) gefunden werden kann.
+* HP ENVY 6400 soll per PPSK in ein neues IoT-VLAN migriert werden.
+* Die NAS-Verbindung ist als Access-Port an der UDM-SE vorgesehen, ohne VLAN-Tagging in Proxmox.
+* Proxmox erhält einen VLAN-Trunk; Host-Verwaltung erfolgt im Management-VLAN, VMs kommen ins Server-VLAN.
+* Während der Migration erhalten neue VLAN-Namen vorübergehend den Präfix `N_` oder `NEU_`.
+* Infrastruktur- und feste Geräte sollen DHCP-Reservierungen auf der UDM-SE erhalten.
+
+=== Geplante IP-Umstellung
+
+Migration auf `10.99.0.0/16`, mit einem `/24`-Netz pro VLAN.
+
+Die Zuordnung der derzeitigen `networkIds` zu Namen, VLAN-IDs, Subnetzen und Gateways ist noch offen. Die vollständige Migrationstabelle wird erst nach Auswertung der UniFi-Exporte finalisiert.
+
+== UniFi-Zonen
+
+Die bisherigen Kurzbezeichnungen A–F entsprechen:
+
+[cols="1,1,2,1,1", options="header"]
+|===
+| Zone | ID | Zugeordnete Netzwerk-IDs | Ursprung | Konfigurierbar
+
+| Internal
+| `cad0948d-9372-4afe-96d0-4dc42cd14de5`
+| `440f7b00-01a8-4563-9be3-fbc0afa074bf`, `2ea1e33a-4b0d-455b-8ed6-ca20844fc076`, `a769bc0f-ff8c-4040-9eb9-d7dcb1fa8a4a`, `bb242cac-24f6-4c70-af72-27c1057be030`, `d766fafe-dfda-4654-ba42-a4788735a0db`, `28290f92-c237-471b-9427-97bf797b142a`, `e44e1634-d83f-4bc2-b77d-5b8537cf2b63`
+| SYSTEM_DEFINED
+| Ja
+
+| External
+| `68744165-bb56-4936-a601-0afe5e1658f1`
+| `570e521e-53b3-478f-a1b6-45b339222608`, `cc719170-3648-4519-843e-5cfe27a97413`
+| SYSTEM_DEFINED
+| Nein
+
+| Gateway
+| `ef488da9-5fd5-4c0a-b201-86397f0c7d59`
+| Keine
+| SYSTEM_DEFINED
+| Nein
+
+| Vpn
+| `a7f10ebc-26a9-41e0-96fa-bc663ecfe788`
+| `767c4493-e7dd-4b99-8d26-40e5c35daebd`
+| SYSTEM_DEFINED
+| Nein
+
+| Hotspot
+| `6ab9b952-affb-4a6c-90db-4916a98d5e0a`
+| `ed81de9b-f199-417c-9d22-39b7fce28447`
+| SYSTEM_DEFINED
+| Ja
+
+| Dmz
+| `72a3309f-3dc6-4408-83c3-8aa8dba5b454`
+| Keine
+| SYSTEM_DEFINED
+| Ja
+|===
+
+== Bisherige Firewall-Zusammenfassung
+
+=== Internal
+
+* **Internal → Internal:** IPv4- und IPv6-Verkehr ist grundsätzlich erlaubt, ausgenommen Verkehr zu `192.168.20.49`. Zugehöriger bzw. etablierter Rückverkehr von dieser Adresse ist erlaubt. Eine abschließende Regel *Allow All Traffic* ist vorhanden.
+* **Internal → External:** Ungültiger Verkehr und IPv4-Verkehr aus `172.16.0.0/24` werden blockiert; eine abschließende Regel *Allow All Traffic* ist vorhanden.
+* **Internal → Gateway, Vpn, Hotspot, Dmz:** Gesamter IPv4- und IPv6-Verkehr ist erlaubt.
+
+=== External
+
+* **External → Internal:** IPv4- und IPv6-Blocklisten sind aktiv. Neue TCP-/UDP-Verbindungen zu `192.168.5.3:7077` sowie zugehöriger Rückverkehr sind erlaubt. Ungültiger Verkehr wird blockiert; abschließend greift Block-all.
+* **External → External:** Zugehöriger bzw. etablierter Rückverkehr ist erlaubt; ungültiger Verkehr wird blockiert; abschließend greift Block-all.
+* **External → Gateway:** Blocklisten sind aktiv. Ausnahmen erlauben TCP-Adoption von `fe80::1e0b:8bff:fe1d:1d33` zu den Ports 80, 443, 8080 und 28082, UDP 51820 (WireGuard), TCP 443, ICMPv6, DHCPv6 und Router Advertisements. Zugehöriger Rückverkehr ist erlaubt; ungültiger Verkehr wird blockiert; abschließend greift Block-all.
+* **External → Vpn, Hotspot, Dmz:** Zugehöriger bzw. etablierter Rückverkehr ist erlaubt; ungültiger Verkehr wird blockiert; abschließend greift Block-all.
+
+=== Gateway
+
+* **Gateway → alle Zonen:** Gesamter IPv4- und IPv6-Verkehr ist erlaubt.
+
+=== Vpn
+
+* **Vpn → Internal, Gateway, Hotspot, Dmz:** Gesamter IPv4- und IPv6-Verkehr ist erlaubt.
+* **Vpn → External:** Ungültiger Verkehr wird blockiert; eine abschließende Regel *Allow All Traffic* ist vorhanden.
+* **Vpn → Vpn:** Gesamter IPv4- und IPv6-Verkehr ist erlaubt.
+
+=== Hotspot
+
+* **Hotspot → Internal und Vpn:** IPv4-DNS über TCP/UDP-Port 53 ist erlaubt. Verkehr zu `192.168.0.0/16`, `172.16.0.0/12`, `10.0.0.0/8` und `224.0.0.0/4` wird blockiert. Zugehöriger Rückverkehr ist erlaubt; abschließend greift Block-all.
+* **Hotspot → External:** IPv4-DNS über TCP/UDP-Port 53 und TCP 443 für das Hotspot-Portal sind erlaubt. Private und Multicast-IPv4-Netze, nicht autorisierter IPv4-Verkehr und ungültiger Verkehr werden blockiert. Die abschließende Regel *Allow All Traffic* lässt IPv6-Verkehr zu.
+* **Hotspot → Gateway:** Erlaubt sind mDNS (UDP 5353), DNS (TCP/UDP 53), ICMP/ICMPv6, DHCP (UDP 68 → 67), RADIUS (UDP 1812/1813), Hotspot-Authentifizierung zu `192.168.1.1` über 8444, 8843 und 8880, Weiterleitungen über TCP 39080 und 39443 sowie DHCPv6 (UDP 546 → 547). Zugehöriger Rückverkehr ist erlaubt; abschließend greift Block-all.
+* **Hotspot → Hotspot:** IPv4-DNS (TCP/UDP 53) ist erlaubt. Verkehr zu den oben genannten privaten und Multicast-IPv4-Netzen wird blockiert; abschließend greift Block-all.
+* **Hotspot → Dmz:** IPv4-DNS (TCP/UDP 53) ist erlaubt; abschließend greift Block-all.
+
+=== Dmz
+
+* **Dmz → Internal, Gateway, Vpn:** Zugehöriger bzw. etablierter Rückverkehr ist erlaubt; abschließend greift Block-all.
+* **Dmz → External:** Ungültiger Verkehr wird blockiert; eine abschließende Regel *Allow All Traffic* ist vorhanden.
+* **Dmz → Hotspot und Dmz:** Gesamter IPv4- und IPv6-Verkehr wird blockiert.
+
+== Explizite Policy-Zuordnungen
+
+Die bereitgestellte Zonenzuordnung enthält 36 Quell-/Zielpaare. Nur drei Paare haben eigene Policy-IDs unter `beforeSystemDefined`; bei allen aufgeführten Paaren ist `afterSystemDefined` leer.
+
+[cols="1,1,3", options="header"]
+|===
+| Quelle | Ziel | Policies vor systemdefinierten Policies
+
+| Internal
+| Internal
+| `51448339-bab5-4e4e-918a-dc9acf074c50`
+
+| External
+| Internal
+| `7ef7996e-e531-451e-8519-dad692680fa8` +
+`dd28cb18-9627-49fb-bc34-5b469a967c4f`
+
+| External
+| Gateway
+| `02b3be5e-43a5-45e8-8ac9-c39105ddad25` +
+`fe8c2dd6-8bd7-4a33-b859-94034513e68a`
+|===
+
+Für die übrigen Zonenkombinationen sind in dieser Zuordnung sowohl `beforeSystemDefined` als auch `afterSystemDefined` leer. Die Reihenfolge der JSON-Einträge ist nicht als globale Reihenfolge oder Priorität der Zonen interpretiert.
+
+== Status und offene Punkte
+
+=== Status
+
+* Hardware ist verifiziert.
+* Proxmox ist auf dem M.2-Mirror installiert.
+* PBS läuft als VM 100; lokaler 1-TB-Backupbereich liegt in `tank`.
+* Ansible-Verbindung zum PBS ist geprüft.
+* Terraform-Test-VM 110 wurde erstellt.
+* Hetzner-Konto ist eingerichtet; Cloud-Backup noch nicht getestet.
+* Erste AsciiDoc- und CSV-Tracking-Dateien sind angelegt.
+* UniFi-Zonen-IDs sind bestätigt.
+
+=== Noch offen
+
+* Vollständige Zuordnung der `networkIds` zu Netzwerknamen, VLAN-IDs, Subnetzen und Gateways
+* Auswahl des Wikis und Veröffentlichungsweg von docToolchain
+* Datenquellen, Detailgrad und Aufbewahrung für Home-Assistant-Messwerte
+* Navidrome oder Jellyfin
+* Konkrete Umsetzung von Telefonie und Fax
+* Endgültige Speicherkapazitäts- und Partitionsplanung für `tank`
+* Sicherheitsprüfungen vor öffentlicher Freigabe von Nextcloud und Immich
+
+=== Ausstehende UniFi-Exporte
+
+Laut bisherigem Status sollen insgesamt 16 UniFi-Exportdateien ausgewertet werden, darunter:
+
+* `applicationInfo.json`
+* `clients-list.json`
+* `devices_listAdopted.json`
+* `dnsPolicies-list.json`
+* `firewall-listPolicies1-7.json`
+* `firewall-listZones.json`
+* `networks-list.json`
+* `sites-list.json`
+* `trafficMatchingLists-list.json`
+* `wifiBroadcasts-list.json`
+
+Die vollständige Netzwerkmigrationstabelle und die abschließende Validierung der Firewall-Regeln stehen aus, bis die noch fehlenden Dateien vorliegen.

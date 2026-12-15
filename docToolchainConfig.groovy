@@ -7,8 +7,9 @@ inputFiles = [
   //[file: 'doctoolchain_demo.adoc', formats: ['html','pdf','docbook','epub','docx']],
   //[file: 'arc42-template.adoc', formats: ['html','pdf']],
   
+  [file: 'docu/PrivateCloude.adoc', formats:['html','pdf']],
+  [file: 'docu/Projektstatus.adoc', formats:['html','pdf']],
   [file: 'docu/AktuellverbundeneClients.adoc', formats:['html','pdf']],
-  [file: 'docu/netzwerk-erfassung.csv', formats:['html','pdf']],
   [file: 'docu/netzwerk-migration.adoc', formats:['html','pdf']],
   [file: 'docu/NetzwerkumbauZusammenfassung.adoc', formats:['html','pdf']],
   [file: 'docu/neue-netwerk-strucktur.adoc', formats:['html','pdf']],
@@ -17,8 +18,8 @@ inputFiles = [
   [file: 'docu/ZusammenfassungDerFirewall-Regeln.adoc', formats:['html','pdf']],
   
   // Vorlagen für arc42 und req42
-  [file: 'arc42/arc42.adoc', formats: ['html','pdf']],
-  [file: 'req42/req42.adoc', formats: ['html','pdf']],
+  // [file: 'arc42/arc42.adoc', formats: ['html','pdf']],
+  // [file: 'req42/req42.adoc', formats: ['html','pdf']],
   /** inputFiles **/
 ]
 imageDirs = [
