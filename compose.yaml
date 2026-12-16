@@ -1,0 +1,14 @@
+services:
+  kroki:
+    image: yuzutech/kroki
+    environment:
+      KROKI_MERMAID_HOST: mermaid
+    ports:
+      - "127.0.0.1:8089:8000"
+    depends_on:
+      - mermaid
+    restart: unless-stopped
+
+  mermaid:
+    image: yuzutech/kroki-mermaid
+    restart: unless-stopped
