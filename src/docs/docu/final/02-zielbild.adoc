@@ -17,6 +17,14 @@
 
 Die folgende Zuordnung basiert auf der bereitgestellten Zielplanung. VLAN 150 verwendet vorläufig `10.20.150.0/24`, weil in der Tabelle versehentlich dasselbe Netz wie VLAN 100 eingetragen war. Diese Korrektur muss vor Umsetzung bestätigt werden.
 
+Adresskonvention für die Zielnetze:
+
+* `.1` ist das Gateway.
+* `.2` ist in jedem VLAN für den Honeypot vorgesehen.
+* Der Bereich für feste IP-Adressen beginnt ab `.5`; im Verwaltungs-VLAN beginnt er ab `.10`.
+* Die Adressen zwischen `.2` und dem jeweiligen Beginn des Bereichs für feste IPs bleiben als Reserve.
+
+
 [cols="1,1,2,1,1,2",options="header"]
 |===
 |VLAN |Name |Subnetz |Gateway |DHCP-Bereich |Zweck
@@ -123,6 +131,10 @@ Geplant sind zwei SSIDs; Geräte beziehungsweise VLAN-Zuordnung sollen über PPS
 * PBS-Backups und Hetzner-Offsite-Backups praktisch testen.
 * Mindestens eine Wiederherstellung aus lokalem Backup und eine aus Offsite-Backup durchführen.
 * Backup-Erfolg nicht nur anhand eines erfolgreichen Jobs, sondern anhand einer erfolgreichen Wiederherstellung bewerten.
+* In jedem VLAN ist die Hostadresse `.2` für den Honeypot vorgesehen.
+* Der Honeypot darf keine VLANs überbrücken; seine Netzwerkzugriffe und ausgehenden Verbindungen sind auf das Notwendige zu beschränken.
+* Protokolle und Alarme des Honeypots sollen zentral erfasst werden.
+* Der Honeypot ist eine zusätzliche Beobachtungsmaßnahme und ersetzt keine Firewall-Regeln.
 
 == Noch zu entscheiden
 

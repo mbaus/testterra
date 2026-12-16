@@ -1,0 +1,33 @@
+flowchart LR
+    A["S0: Umfang, Prioritäten, Risiken<br/>16.–18. Dez."]
+    B["Entscheidungen:<br/>Kapazität, NAS, URLs, Telefonie"]
+    C["S1: VLAN, DHCP/DNS, Firewall<br/>19.–23. Dez."]
+    D["PBS: Backup und Restore-Test"]
+    E["S2: Cloud-Image + Terraform<br/>24.–27. Dez."]
+    F["S2: Ansible-Basis + Traefik + TLS<br/>27.–30. Dez."]
+    G["MVP-Abnahme / Go-No-Go<br/>31. Dez."]
+    H["S3: Daten- und Dienstmigration<br/>4.–15. Jan."]
+    I["S4: Stabilisierung, Restore,<br/>Zugriffs- und Nutzerabnahme<br/>18.–29. Jan."]
+    J["S5: Freigaben je Dienst<br/>1.–5. Feb."]
+    K["Altdienste abschalten<br/>bis 12. Feb."]
+    L["Dokumentation, Betriebsübergabe<br/>laufend; Abschluss im Feb."]
+
+    A --> B
+    A --> C
+    C --> D
+    C --> E
+    E --> F
+    D --> G
+    F --> G
+    B --> G
+    G --> H
+    H --> I
+    D --> I
+    I --> J
+    J --> K
+    L -. parallel .-> A
+    L -. parallel .-> C
+    L -. parallel .-> H
+
+    classDef gate fill:#ffe8a3,stroke:#7a5b00,color:#222;
+    class G,J gate;

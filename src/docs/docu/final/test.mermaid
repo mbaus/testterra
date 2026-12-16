@@ -1,0 +1,29 @@
+gantt
+    title Private Cloud – Migrations- und Inbetriebnahmeplan
+    dateFormat YYYY-MM-DD
+    axisFormat %d.%m.
+    todayMarker on
+
+    section Planung
+    VLAN- und IP-Plan finalisieren             :crit, plan, 2026-12-15, 2d
+    Dienste priorisieren und Abhängigkeiten    :plan2, 2026-12-15, 3d
+
+    section Netzwerk
+    VLANs und DHCP/DNS einrichten              :crit, net1, after plan, 3d
+    Testgerät und Bürogeräte migrieren         :crit, net2, after net1, 2d
+    Firewall und PPSK mit Testgeräten prüfen   :net3, after net1, 4d
+
+    section Backup
+    PBS-Backup und Hetzner-Offsite testen      :crit, backup1, 2026-12-20, 3d
+    Wiederherstellung lokal und offsite testen :crit, backup2, after backup1, 2d
+
+    section Dienste
+    Priorisierte Dienste migrieren             :crit, apps, 2026-12-26, 4d
+    DNS, TLS, Daten und Zugriff abnehmen       :test, after apps, 2d
+
+    section Jahresendziel
+    Puffer, Fehlerbehebung und Dokumentation   :milestone, 2026-12-31, 0d
+
+    section Nacharbeiten
+    Restmigration und Datenabgleich            :rest, 2027-01-01, 31d
+    Alte Dienste nach Abnahme abschalten       :milestone, 2027-02-15, 0d

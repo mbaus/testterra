@@ -1,0 +1,425 @@
+= Netzwerkdokumentation und Zielbild
+:toc:
+:toclevels: 3
+:sectnums:
+:icons: font
+:source-highlighter: rouge
+:revdate: 2026-12-11
+
+[.lead]
+Bestandsaufnahme der UniFi-Konfiguration und Arbeitsgrundlage für den schrittweisen Neuaufbau des Netzwerks.
+
+== Zweck und Datenstand
+
+Dieses Dokument fasst die bereitgestellten Konfigurationsdateien und ergänzenden Angaben zusammen. Es unterscheidet zwischen:
+
+* **Bestand:** aus Exporten oder Angaben bekannte Konfiguration.
+* **Zielbild:** gewünschte, aber noch nicht vollständig umgesetzte Anforderungen.
+* **Offen:** muss vor der Umsetzung noch geklärt oder getestet werden.
+
+[cols="1,2",options="header"]
+|===
+|Merkmal |Stand
+|UniFi-Anwendung |Version 11.1.61
+|Site |Default
+|Gateway |UniFi Dream Machine Pro SE
+|Primär-WAN |O2 Deutschland, Internet1 / WAN1, Port 9
+|Backup-WAN |O2 Deutschland, UniFi 5G A / WAN2, Port 1; Mobilfunk derzeit LTE
+|Ausgewertete Dateien |16
+|===
+
+[NOTE]
+====
+Die WAN-Interfaces lassen sich in der GUI derzeit nicht weiter mit den `External`-Zonen-IDs verknüpfen. Namen, Rollen und Ports sind aber dokumentiert. Die vollständigen Firewall-Regeln aus `firewall-listPolicies1.json` bis `firewall-listPolicies6.json` liegen hier nicht vor; deren Beschreibung basiert daher nur auf bisherigen Zusammenfassungen.
+====
+
+== Zusammenfassung
+
+* Acht Netzwerke sind aktiviert: sieben in `Internal`, eines in `Hotspot`.
+* Alle acht Netzwerke verwenden IPv4-Subnetze mit Präfixlänge `/24`.
+* `DrayTek Management LAN` hat keinen DHCP-Server; die Gateway-IP ist `172.16.0.254`.
+* Drei WLANs sind bekannt. `DoDo` ist zwei Netzwerken zugeordnet und verwendet je Netzwerk einen eigenen Schlüssel.
+* 15 Clients sind erfasst: 8 kabelgebunden und 7 drahtlos; alle haben den Zugriff `DEFAULT`.
+* Vier Geräte sind adoptiert und online.
+* Das UGreen NAS hängt laut Betreiberangabe an Port 1 des USW Pro Max 16 PoE. Die NAS-Dienste werden erst schrittweise aufgebaut.
+* Administrativer Zugriff von außen ist nicht vorgesehen. Proxmox VE und PBS sollen nur über VPN erreichbar sein.
+* Von außen erreichbar sein sollen Euro Office und Nextcloud. Die konkrete Veröffentlichung und Absicherung sind noch zu planen.
+* Ein interner Mailserver soll Nachrichten bei externen Providern abrufen und intern durchsuchbar machen. Details zu den Providern, Postfächern und benötigten Verbindungen sind noch offen.
+* `ttlSeconds: 0` bei den beiden DNS-Policies ist ein Prüfpunkt, aber anhand des Exports allein nicht als Fehler einzustufen.
+
+== Netzwerke
+
+Alle Netze werden vom Gateway verwaltet. Die Subnetze und DHCP-Bereiche stammen aus dem erweiterten Netzwerkauszug.
+
+[cols="2,1,2,2,1,1,2",options="header"]
+|===
+|Netzwerk |VLAN |Subnetz / Gateway |DHCP-Bereich |Internet laut Export |Zone |Bemerkungen
+|Default |1 |192.168.1.0/24 · 192.168.1.1 |192.168.1.6–192.168.1.254 |Ja |Internal |Standardnetz; Domainname `localdomain`
+|Fritz!Phone |5 |192.168.5.0/24 · 192.168.5.1 |192.168.5.6–192.168.5.254 |Ja |Internal |IPv6 Prefix Delegation und SLAAC aktiviert
+|Produktiv |10 |192.168.10.0/24 · 192.168.10.1 |192.168.10.20–192.168.10.200 |Ja |Internal |DHCP-Domain `prod.dacomb.local`
+|Papa |20 |192.168.20.0/24 · 192.168.20.1 |192.168.20.6–192.168.20.254 |Ja |Internal |
+|NAS-Managed |30 |192.168.30.0/24 · 192.168.30.1 |192.168.30.6–192.168.30.254 |Ja |Internal |DHCP Guarding nennt 192.168.30.1
+|Gast Netzwerk |50 |192.168.50.0/24 · 192.168.50.1 |192.168.50.6–192.168.50.254 |Ja |Hotspot |WLAN-Zuordnung; Internet im Fallback soll geprüft/begrenzt werden
+|Alt |178 |192.168.178.0/24 · 192.168.178.1 |192.168.178.6–192.168.178.254 |Ja |Internal |WLAN `DaCoMB.box`
+|DrayTek Management LAN |250 |172.16.0.0/24 · 172.16.0.254 |Kein DHCP |Nein |Internal |Vigor-Webinterface: 172.16.0.1
+|===
+
+In den Netzwerkeinstellungen ist `isolationEnabled` bei allen acht Netzen `false`. Die tatsächliche Kommunikation zwischen Netzen hängt zusätzlich von den Firewall-Regeln ab.
+
+[NOTE]
+====
+`cellularBackupEnabled` ist ein separates Feld in den Netzwerkauszügen. Seine genaue Wirkung für jedes Netz sollte in der Zielplanung anhand der UniFi-Einstellungen geprüft werden; es wird hier nicht mit der Internetfreigabe gleichgesetzt.
+====
+
+=== Zonen
+
+[cols="1,2,1",options="header"]
+|===
+|Zone |Zuordnung laut Netzwerkauszug |Konfigurierbar
+|Internal |Default, Fritz!Phone, Produktiv, Papa, NAS-Managed, Alt, DrayTek Management LAN |Ja
+|Hotspot |Gast Netzwerk |Ja
+|Vpn |Kein Netzwerk in der geposteten Netzwerkliste zugeordnet |Nein
+|External |Zwei Netzwerk-IDs; in der GUI nicht weiter zugeordnet |Nein
+|Gateway |Keine Netzwerke zugeordnet |Nein
+|Dmz |Keine Netzwerke zugeordnet |Ja
+|===
+
+== WLANs
+
+[cols="2,2,1,2,2",options="header"]
+|===
+|SSID |Netzwerkzuordnung |Sicherheit / Frequenz |Besondere Einstellungen |Status
+|DaCoMB.guest |Gast Netzwerk, VLAN 50 |WPA2 Enterprise; 2,4/5 GHz |Captive Portal, Client-Isolation aktiv, SSID verborgen |Aktiv
+|DoDo |Produktiv VLAN 10 und Papa VLAN 20 |WPA2 Personal; 2,4 GHz |Je Netzwerk eigener Schlüssel; Client-Isolation aus; SSID sichtbar |Aktiv
+|DaCoMB.box |Alt, VLAN 178 |WPA2 Personal; 2,4/5 GHz |Band Steering aktiv; Client-Isolation aus; SSID sichtbar |Aktiv
+|===
+
+[IMPORTANT]
+====
+WLAN-Schlüssel wurden in einem geteilten Export im Klartext gezeigt und sind deshalb hier absichtlich nicht dokumentiert. Sie sollen bei der anstehenden Umstellung geändert werden.
+====
+
+=== Firmen-WLAN und MAC-Filterung
+
+Für Firmen-Geräte ist ein eigenes WLAN vorgesehen. MAC-Filterung kann als zusätzliche Zugangsbeschränkung eingesetzt werden, ist aber keine starke Authentifizierung: MAC-Adressen können nachgeahmt werden. Vor einer Allow-Liste muss außerdem geprüft werden, welche private/zufällige WLAN-MAC-Adresse jedes Gerät tatsächlich verwendet.
+
+== WAN und physische Verbindungen
+
+[cols="2,2,2,2,2",options="header"]
+|===
+|Verbindung |Anbieter / Gerät |UDM-SE-Port |Nutzung |Beobachtete Uptime
+|WAN1 / Internet1 |O2 Deutschland; DSL über DrayTek Vigor 167 |Port 9 |Primär-WAN |99,98 %
+|WAN2 / UniFi 5G A |O2 Deutschland; U5G Backup, Mobilfunk derzeit LTE |Port 1 |Backup/Fallback |100 %
+|===
+
+Der DrayTek Vigor 167 ist zusätzlich über Port 2 mit der UDM-SE verbunden, damit sein Webinterface erreichbar ist. Es liegt im `DrayTek Management LAN`:
+
+* UDM-SE-Gateway: `172.16.0.254`
+* Vigor-Webinterface: `172.16.0.1`
+* Subnetz: `172.16.0.0/24`
+* DHCP: nicht vorhanden
+
+Die Geräte-API zeigt Port 1 der UDM-SE als aktiv mit 1 Gbit/s und PoE 802.3at; Port 9 ist aktiv mit 1 Gbit/s bei einer maximalen Portkapazität von 2,5 Gbit/s. Port 11 ist mit 10 Gbit/s aktiv, die Gegenstelle ist aus dem vorliegenden Auszug nicht identifizierbar.
+
+== Geräte und Clients
+
+=== Adoptierte UniFi-Geräte
+
+[cols="2,1,1,1",options="header"]
+|===
+|Gerät |Firmware |Status |Update verfügbar
+|U6+ Access Point |6.7.54 |Online |Nein
+|U5G Backup |1.5.7 |Online |Nein
+|UniFi Dream Machine Pro SE |6.0.19 |Online |Nein
+|USW Pro Max 16 PoE |7.6.11 |Online |Nein
+|===
+
+=== Weitere Geräte
+
+* Das UGreen NAS ist laut Betreiberangabe an Port 1 des USW Pro Max 16 PoE angeschlossen.
+* Auf dem NAS werden die Zielanwendungen schrittweise installiert; die vollständige Diensteliste und die benötigten Firewall-Regeln stehen noch nicht fest.
+* Es sind 15 Clients erfasst: 8 kabelgebunden und 7 drahtlos. Alle verwenden derzeit den Zugriff `DEFAULT`.
+
+== DNS und interne Namen
+
+Die vorhandenen DNS-Policies zeigen auf Geräte im Netz `NAS-Managed`:
+
+[cols="2,2,1",options="header"]
+|===
+|Hostname |Zieladresse |TTL laut Export
+|proxmox.home.dacomb.org |192.168.30.2 |0 Sekunden
+|pbs.home.dacomb.org |192.168.30.3 |0 Sekunden
+|===
+
+Als interne Namenszone ist `home.dacomb.org` vorgesehen; extern wird `dacomb.org` verwendet. `dacomb.apra` ist noch ungeklärt und wird bis zur Klärung nicht als geplant vorausgesetzt.
+
+Für NAS-Dienste und feste Geräte wie Drucker sollen künftig lokale DNS-Einträge in der UDM-SE gepflegt werden. Die genauen Hostnamen und IP-Zuordnungen werden ergänzt, sobald Geräte und Dienste feststehen.
+
+=== Bewertung `ttlSeconds: 0`
+
+TTL 0 ist nicht automatisch ein ungültiger Wert; üblicherweise verhindert er das Zwischenspeichern einer DNS-Antwort. Die konkrete Interpretation durch die installierte UniFi-Version lässt sich aus diesem Export nicht sicher ableiten. Vor einer Änderung in der Oberfläche prüfen und das Verhalten mit einem Client testen.
+
+== Firewall und Zugriffsziel
+
+=== Vorliegende Firewall-Übersicht
+
+[cols="2,1,2",options="header"]
+|===
+|Datei |Regeln |Bekannte Inhalte aus der bisherigen Zusammenfassung
+|firewall-listPolicies1.json |15 |„Meins“, v64-Blocklisten IPv4/IPv6 intern, mDNS, RTP-Portweiterleitung, Rückverkehr
+|firewall-listPolicies2.json |15 |v64-Blocklisten IPv4/IPv6 Gateway, WireGuard UDP 51820, Remote-Verbindung TCP 443, Geräteadoption
+|firewall-listPolicies3.json |16 |DHCPv6, Router Advertisements, zonenbasierte Block-/Allow-Regeln
+|firewall-listPolicies4.json |16 |Öffentliches DNS Port 53, Hotspot Portal Port 443, Einschränkungen privater IPv4-Bereiche
+|firewall-listPolicies5.json |15 |mDNS, DNS, ICMP/ICMPv6, DHCP/DHCPv6, RADIUS UDP 1812/1813, Hotspot-Ports und Weiterleitungen
+|firewall-listPolicies6.json |16 |Öffentliches DNS und Einschränkungen privater IPv4-Bereiche
+|firewall-listPolicies7.json |5 |Dmz-Zonenregeln: Blockregeln und eine Rückverkehrsregel Richtung Vpn
+|===
+
+Die bekannten Portangaben in `firewall-listPolicies5.json` umfassen Hotspot-Authentifizierung auf 8843, 8880 und 8444 sowie Weiterleitungen auf 39443 und 39080.
+
+Die Regelzahlen der sieben Dateien summieren sich auf **98**, nicht 108. Die vollständigen JSON-Regeln aus Policies 1–6 müssen noch ergänzt werden, um Reihenfolge, Quellen, Ziele und tatsächliche Freigaben zuverlässig zu beurteilen.
+
+=== Bekannte Regeln aus `firewall-listPolicies7.json`
+
+[cols="1,1,2",options="header"]
+|===
+|Quelle |Ziel |Wirkung
+|Dmz |Gateway |Block All Traffic
+|Dmz |Vpn |RELATED/ESTABLISHED-Rückverkehr erlaubt; sonstiger Verkehr wird separat blockiert
+|Dmz |Hotspot |Block All Traffic
+|Dmz |Dmz |Block All Traffic
+|===
+
+=== Zielanforderungen für Zugriff
+
+* **Administrativer Zugriff von außen:** nicht vorgesehen.
+* **Proxmox VE und PBS:** nicht direkt aus dem Internet erreichbar; Zugriff nur über VPN.
+* **Euro Office:** soll von unterwegs erreichbar sein. Produktname und Dienstumfang noch bestätigen.
+* **Nextcloud:** soll von außen erreichbar sein.
+* **UGreen-NAS-Dienste:** werden schrittweise aufgebaut; je Dienst ist vor Veröffentlichung eine eigene Zugriffs- und Firewallentscheidung erforderlich.
+* **Interner Mailserver:** soll Nachrichten bei externen Providern abrufen und intern durchsuchbar machen. Ob ausschließlich Abruf oder auch Versand über diesen Server erforderlich ist, ist noch offen.
+
+[IMPORTANT]
+====
+Für öffentlich erreichbare Dienste sind die benötigten Verbindungen eng auf den jeweiligen Dienst zu begrenzen. Verwaltungsoberflächen für NAS, Proxmox VE und PBS bleiben außerhalb des öffentlichen Zugriffs und werden nur über den vorgesehenen VPN-Zugang administriert.
+====
+
+== Zielbild für die Netzstruktur
+
+Für den Neuaufbau wird ein privater Adressraum im Bereich `10.0.0.0/8` erwogen. Als konkrete Größe stehen `10.99.0.0/16` oder ein größerer Teilbereich zur Diskussion. Ein einzelnes `/16` ist leichter in klar abgegrenzte VLAN-Subnetze aufzuteilen als ein einzelnes `/8`; die endgültige Planung muss auch VPN- und mögliche externe Standortnetze auf Überschneidungen prüfen.
+
+[cols="2,2,2",options="header"]
+|===
+|Bereich |Bisheriger Stand / Ziel |Noch zu planen
+|Benutzergeräte |Bestehende Netze `Default`, `Papa`, `Produktiv` |Zusammenführen oder getrennte Rollen festlegen
+|Firmen-Geräte |Eigenes WLAN gewünscht |Eigenes VLAN, Authentisierung und MAC-Filter als Zusatzmaßnahme
+|NAS / Server |`NAS-Managed` besteht; NAS-Dienste noch im Aufbau |VLAN-Zuschnitt und Dienst-zu-Dienst-Freigaben
+|Management |DrayTek-Managementnetz vorhanden |Administrationszugriff nur aus vertrauenswürdigem Netz oder VPN
+|Gast |`Gast Netzwerk` im Hotspot-Bereich |Internet-/Client-Isolation und Fallback-Verhalten definieren
+|Drucker / feste Geräte |Lokale DNS-Einträge gewünscht |VLAN, feste Adressen und benötigte Druckprotokolle festlegen
+|Öffentliche Dienste |Nextcloud und Euro Office sollen von außen erreichbar sein |Veröffentlichungsweg, TLS, Authentisierung und minimale Firewallfreigaben festlegen
+|===
+
+=== Fallback über Mobilfunk
+
+Bei Ausfall von WAN1 soll WAN2 als LTE-Fallback dienen. Im Fallbackbetrieb soll geprüft werden, ob:
+
+* das Gastnetz keinen Internetzugang erhält;
+* Fernseher und weitere bandbreitenintensive Geräte eingeschränkt oder vom Internet getrennt werden können;
+* notwendige Dienste und Verwaltungszugänge weiterhin funktionieren;
+* die gewünschte Einschränkung über Firewall-Regeln, Traffic Management oder eine andere passende UniFi-Funktion umgesetzt werden kann.
+
+Das Verhalten ist noch nicht verifiziert und muss in einem kontrollierten Test geprüft werden.
+
+== Diagramme
+
+=== Vereinfachte physische Topologie
+
+[source,mermaid]
+----
+flowchart LR
+    DSL[O2 DSL]
+    Vigor[DrayTek Vigor 167]
+    UDM[UDM Pro SE]
+    LTE[O2 Mobilfunk<br/>U5G Backup, derzeit LTE]
+    Switch[USW Pro Max 16 PoE]
+    NAS[UGreen NAS<br/>Port 1 am Switch]
+    Devices[Clients und Access Point]
+
+    DSL --> Vigor
+    Vigor -->|Port 9: WAN1 / Internet1| UDM
+    Vigor -->|Port 2: Managementnetz 172.16.0.0/24| UDM
+    LTE -->|UDM Port 1: WAN2 / UniFi 5G A| UDM
+    UDM -->|Uplink, genaue Portzuordnung prüfen| Switch
+    Switch --> NAS
+    Switch --> Devices
+----
+
+=== Zonen und Netze im Bestand
+
+[source,mermaid]
+----
+flowchart TB
+    subgraph Internal
+        D[Default · VLAN 1<br/>192.168.1.0/24]
+        PH[Fritz!Phone · VLAN 5<br/>192.168.5.0/24]
+        PR[Produktiv · VLAN 10<br/>192.168.10.0/24]
+        PA[Papa · VLAN 20<br/>192.168.20.0/24]
+        NASNET[NAS-Managed · VLAN 30<br/>192.168.30.0/24]
+        ALT[Alt · VLAN 178<br/>192.168.178.0/24]
+        DR[DrayTek Management · VLAN 250<br/>172.16.0.0/24]
+    end
+    subgraph Hotspot
+        G[Gast Netzwerk · VLAN 50<br/>192.168.50.0/24]
+    end
+    UDM[UDM Pro SE]
+    UDM --> Internal
+    UDM --> Hotspot
+    PROX[Proxmox VE<br/>192.168.30.2]
+    PBS[PBS<br/>192.168.30.3]
+    NASNET --> PROX
+    NASNET --> PBS
+----
+
+=== Zielzugriff auf Dienste
+
+[source,mermaid]
+----
+flowchart LR
+    Internet[Internet]
+    VPN[VPN]
+    Proxy[Noch festzulegender sicherer<br/>Veröffentlichungsweg]
+    Users[Interne Benutzer]
+    Admin[Administratoren]
+    Nextcloud[Nextcloud]
+    Office[Euro Office]
+    Proxmox[Proxmox VE]
+    PBS[PBS]
+    NAS[Weitere NAS-Dienste<br/>noch offen]
+    Mail[Interner Mailserver<br/>holt Nachrichten bei Providern ab]
+
+    Internet --> Proxy
+    Proxy --> Nextcloud
+    Proxy --> Office
+    Admin --> VPN
+    VPN --> Proxmox
+    VPN --> PBS
+    VPN --> NAS
+    Users --> NAS
+    Mail -->|Abruf ausgehend zu Providern| Internet
+    Users --> Mail
+----
+
+[NOTE]
+====
+Das Diagramm zeigt Anforderungen, keine bereits konfigurierte Firewall- oder Proxy-Architektur. Der konkrete Veröffentlichungsweg für Nextcloud und Euro Office ist noch festzulegen.
+====
+
+== Traffic-Matching-Listen
+
+[cols="2,1,2",options="header"]
+|===
+|Liste |Familie |Status im lokalen Export
+|v64 Blocklist v4 |IPv4 |Leer
+|v64 Blocklist v6 |IPv6 |Leer
+|===
+
+[NOTE]
+====
+Die Ausschlusslisten erscheinen lokal leer, weil sie laut Betreiberangabe täglich von net64.de befüllt werden. Vor Änderungen prüfen, ob die Befüllung aktuell erfolgreich ist.
+====
+
+== Offene Punkte
+
+. Vollständige JSON-Regeln für `firewall-listPolicies1.json` bis `firewall-listPolicies6.json`.
+. Detaillierte Zielregeln für NAS-Dienste, sobald die Software und Dienste feststehen.
+. Klären, welche Geräte und Dienste in welchen künftigen VLANs liegen sollen.
+. Neue Adressplanung festlegen und Überschneidungen mit VPN-/Standortnetzen ausschließen.
+. Veröffentlichung von Nextcloud und Euro Office konkret planen; Produktname und benötigte Ports bestätigen.
+. VPN-Zugriff für Administration und Zugriff auf Proxmox VE/PBS testen und dokumentieren.
+. Mailserver-Anforderungen klären: Provider, Abrufverfahren, Postfächer, interne Suche und gegebenenfalls Versand.
+. Fallback-Verhalten für Gastnetz, Fernseher und andere bandbreitenintensive Geräte testen.
+. IPv6-Zielbild und IPv6-Firewallregeln festlegen.
+. Statische DHCP-Zuordnungen und Reservierungen inventarisieren.
+. Identität der zwei `External`-Netzwerk-IDs bleibt in der GUI ungeklärt; WAN1/WAN2 sind aber über Namen und Ports dokumentiert.
+. `ttlSeconds: 0`-Verhalten in der installierten UniFi-Version prüfen.
+
+== Umsetzungsvorlage
+
+=== Änderungssteckbrief
+
+[cols="1,3",options="header"]
+|===
+|Feld |Eintrag
+|Änderungs-ID |
+|Titel |
+|Verantwortlich |
+|Geplantes Wartungsfenster |
+|Betroffene VLANs / WLANs / Dienste |
+|Ziel und erwarteter Nutzen |
+|Abhängigkeiten |
+|===
+
+=== Kommunikationsmatrix
+
+[cols="1,1,1,1,1,2",options="header"]
+|===
+|Quelle |Ziel |Protokoll |Port(s) |Aktion |Begründung / Dienst
+| | | | | |
+| | | | | |
+| | | | | |
+|===
+
+=== Migrations- und Prüfplan
+
+[cols="1,3,2,2",options="header"]
+|===
+|Schritt |Aktion |Erwartetes Ergebnis |Status
+|1 |Konfigurationsbackup erstellen und Rücksicherungsmöglichkeit prüfen | |
+|2 |Adress- und VLAN-Plan finalisieren | |
+|3 |Firewall- und DNS-Matrix freigeben | |
+|4 |Pilotnetz oder einzelnes VLAN migrieren | |
+|5 |DNS, DHCP, VPN und benötigte Dienstzugriffe testen | |
+|6 |Fallback auf WAN2 kontrolliert testen | |
+|7 |Schrittweise weitere Netze migrieren | |
+|8 |Dokumentation und Inventar aktualisieren | |
+|===
+
+=== Abnahmetests
+
+[cols="2,2,1,2",options="header"]
+|===
+|Test |Erwartung |Ergebnis |Notiz
+|DHCP |Client erhält eine Adresse aus dem richtigen Netz | |
+|Interne DNS-Auflösung |Interne Namen zeigen auf die richtigen Adressen | |
+|Externe DNS-Auflösung |Erlaubte externe Namen funktionieren | |
+|VLAN-Trennung |Nur ausdrücklich erlaubte Verbindungen funktionieren | |
+|VPN |Administration und Proxmox/PBS nur über VPN erreichbar | |
+|Nextcloud / Euro Office |Nur vorgesehene Dienste sind von außen erreichbar | |
+|WAN-Fallback |Definierte Einschränkungen für Gastnetz und Fernseher greifen | |
+|Mailabruf |Interner Abruf und Suche funktionieren wie geplant | |
+|IPv6 |IPv6-Freigaben entsprechen der Kommunikationsmatrix | |
+|===
+
+== Dateiinventar
+
+[cols="1,2",options="header"]
+|===
+|Datei |Inhalt
+|applicationInfo.json |UniFi-Anwendungsversion
+|sites-list.json |Site „Default“
+|networks-list.json |Netze, VLANs, IP-Konfiguration und DHCP
+|trafficMatchingLists-list.json |IPv4- und IPv6-Traffic-Matching-Listen
+|wifiBroadcasts-list.json |WLANs und Einstellungen
+|clients-list.json |Clients
+|devices_listAdopted.json |Adoptierte Geräte und Geräteports
+|dnsPolicies-list.json |Lokale DNS-Policies
+|firewall-listPolicies1.json |Firewall-Regeln, Satz 1
+|firewall-listPolicies2.json |Firewall-Regeln, Satz 2
+|firewall-listPolicies3.json |Firewall-Regeln, Satz 3
+|firewall-listPolicies4.json |Firewall-Regeln, Satz 4
+|firewall-listPolicies5.json |Firewall-Regeln, Satz 5
+|firewall-listPolicies6.json |Firewall-Regeln, Satz 6
+|firewall-listPolicies7.json |Firewall-Regeln, Satz 7
+|firewall-listZones.json |Zonen und Netzwerkzuordnungen
+|===

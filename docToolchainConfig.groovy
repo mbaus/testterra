@@ -7,6 +7,8 @@ inputFiles = [
   //[file: 'doctoolchain_demo.adoc', formats: ['html','pdf','docbook','epub','docx']],
   //[file: 'arc42-template.adoc', formats: ['html','pdf']],
     
+    
+  [file: 'docu/final/mermaidTest.adoc', formats:['html','pdf']],
   [file: 'docu/final/01-aktueller-bestand.adoc', formats:['html','pdf']],
   [file: 'docu/final/02-zielbild.adoc', formats:['html','pdf']],
   [file: 'docu/final/03-projekt-und-zeitplan.adoc', formats:['html','pdf']],
