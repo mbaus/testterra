@@ -2,79 +2,75 @@ outputPath = 'build'
 useAntoraIntegration = false
 inputPath = 'src/docs';
 // rubyExtensions = []
-//pdfThemeDir = './src/docs/pdfTheme'
+pdfThemeDir = './src/docs/pdfTheme'
 inputFiles = [
-  //[file: 'doctoolchain_demo.adoc', formats: ['html','pdf','docbook','epub','docx']],
+    //[file: 'doctoolchain_demo.adoc', formats: ['html','pdf','docbook','epub','docx']],
   //[file: 'arc42-template.adoc', formats: ['html','pdf']],
-  
-  [file: 'index.adoc', formats:['html','pdf']],
-  
-  // Vorlagen für arc42 und req42
+
+    [file: 'index.adoc', formats: ['html', 'pdf']],
+
+// Vorlagen für arc42 und req42
   // [file: 'arc42/arc42.adoc', formats: ['html','pdf']],
-  // [file: 'req42/req42.adoc', formats: ['html','pdf']],
-  /** inputFiles **/
+  // [file: 'req42/req42.adoc', formats: ['html','pdf']]
+
 ]
+
 imageDirs = [
-	'images/.'
+    'images/.'
 ]
+
 plantUMLDir = [
-  'plantuml/.'
+    'plantuml/.'
 ]
+
 failOnMissingImages = true
+
 taskInputsDirs = [
-   "${inputPath}"
+    "${inputPath}"
 ]
+
 taskInputsFiles = []
 customTasks = [
   /** customTasks **/
 ]
-microsite = [:]
+// microsite = [:]
 microsite.with {
-    /** start:microsite **/
     contextPath = '/'
-    //siteFolder = '../site'
-    /** end:microsite **/
-
     //project theme
     //site folder relative to the docs folder
     //see 'copyTheme' for more details
     siteFolder = '../site'
+    title = 'Private Cloud auf Proxmox'
 
-    // the title of the microsite, displayed in the upper left corner
-    title = '##site-title##'
-    // the next items configure some links in the footer
-    //
-    // contact eMail
+    // Nur echte, verwendete Kontakt- und Repository-Werte eintragen.
+    // Nicht verwendete Footer-Links entfernen oder leer lassen.// contact eMail
     // example: mailto:bert@example.com
-    footerMail = '##footer-email##'
+    footerMail = 'mailto:mb@home.dacomb.org'
     //
     // twitter account url
-    footerTwitter = '##twitter-url##'
+    footerTwitter = ''
     //
     // Stackoverflow QA
-    footerSO = '##Stackoverflow-url##'
+    footerSO = ''
     //
     // Github Repository
-    footerGithub = '##Github-url##'
+    footerGithub = ''
     //
     // Slack Channel
-    footerSlack = '##Slack-url##'
-    //
+    footerSlack = ''//
     // Footer Text
     // example: <small class="text-white">built with docToolchain &middot; powered by AsciiDoctor &amp; Bootstrap</small>
     footerText = '<small class="text-white">built with <a href="https://doctoolchain.org">docToolchain</a> &middot; powered by <a href="https://asciidoctor.org">AsciiDoctor</a> &amp; <a href="https://getbootstrap.com/">Bootstrap</a></small>'
     //
-    // site title if no other title is given
-    title = 'docToolchain'
-    //
     // the url to create an issue in github
+
     // Example: https://github.com/docToolchain/docToolchain/issues/new
-    issueUrl = '##issue-url##'
+    issueUrl = ''
     //
     // the base url for code files in github
     // Example: https://github.com/docToolchain/docToolchain/edit/master/src/docs
     branch = System.getenv("DTC_PROJECT_BRANCH")?:'-'
-    gitRepoUrl = '##git-repo-url##'
+    gitRepoUrl = ''
 
     //
     // the location of the landing page
@@ -138,7 +134,6 @@ microsite.with {
     """
     **/
 }
-
 exportChangelog = [:]
 changelog.with {
     dir = 'src/docs'
