@@ -1,14 +1,87 @@
 services:
   kroki:
     image: yuzutech/kroki
-    environment:
-      KROKI_MERMAID_HOST: mermaid
-    ports:
-      - "127.0.0.1:8089:8000"
+    restart: unless-stopped
     depends_on:
       - mermaid
-    restart: unless-stopped
-
+      - bpmn
+      - excalidraw
+      - blockdiag
+      - diagramsnet
+      - wireviz
+    environment:
+      KROKI_SAFE_MODE: unsafe
+      KROKI_MERMAID_HOST: mermaid
+      KROKI_BPMN_HOST: bpmn
+      KROKI_EXCALIDRAW_HOST: excalidraw
+    ports:
+      - "127.0.0.1:8089:8000"
+    # If you do need to explicitly mount /tmp, make sure to include the exec option
+    # tmpfs:
+    #   - /tmp:exec
   mermaid:
+    # Companion server for Kroki that provides Mermaid
     image: yuzutech/kroki-mermaid
     restart: unless-stopped
+    ports:
+      - "8002"
+  bpmn:
+    # Companion server for Kroki that provides BPMN
+    image: yuzutech/kroki-bpmn
+    restart: unless-stopped
+    ports:
+      - "8003"
+  excalidraw:
+    # Companion server for Kroki that provides Excalidraw
+    image: yuzutech/kroki-excalidraw
+    restart: unless-stopped
+    ports:
+      - "8004"
+
+  blockdiag:
+    #Companion server for Kroki that provides BlockDiag, SeqDiag, ActDiag, NwDiag, PacketDiag and RackDia
+    image: yuzutech/kroki-blockdiag
+    restart: unless-stopped
+    ports:
+      - "8001"
+
+  diagramsnet:
+    # Companion server for Kroki that provides diagrams.net (formerly draw.io)
+    image: yuzutech/kroki-diagramsnet
+    restart: unless-stopped
+    ports:
+      - "8005"
+
+  wireviz:
+    # Companion server for Kroki that provides WireViz
+    image: yuzutech/kroki-wireviz
+    restart: unless-stopped
+    ports:
+      - "8006"
+      
+#   builder-erd:
+#     image: yuzutech/kroki-builder-erd
+#     restart: unless-stopped
+#     # ports:
+#     #   - "8004"
+
+#   builder-svgbob:
+#     image: yuzutech/kroki-builder-svgbob
+#     restart: unless-stopped
+#     # ports:
+#     #   - "8004"
+
+#   builder-pikchr:
+#     image: yuzutech/kroki-builder-pikchr
+#     restart: unless-stopped
+#     # ports:
+#     #   - "8004"
+
+#   builder-nomnoml:
+#     image: yuzutech/kroki-builder-nomnoml
+#     restart: unless-stopped
+#     # ports:
+#     #   - "8004"
+
+# # Version of yuzutech/kroki with gnuplot support
+# # berkus/kroki-server
