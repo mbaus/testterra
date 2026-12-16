@@ -1,0 +1,46 @@
+= Sprintplan
+:toc:
+
+[cols="1,1,2,2"]
+|===
+|Sprint |Zeitraum |Schwerpunkt |Ergebnis
+
+|S0
+|16.–18. Dez. 2026
+|MVP festlegen, Risiken und offene Entscheidungen priorisieren
+|Abgestimmter Umfang und Go/No-Go-Kriterien
+
+|S1
+|19.–23. Dez. 2026
+|VLAN, DHCP/DNS, Firewall-Prüfung, PBS-Restore-Test
+|Netzwerktest und Restore-Nachweis
+
+|S2
+|24.–31. Dez. 2026
+|Ubuntu-Cloud-Image, Terraform, Ansible, Traefik und MVP
+|Reproduzierbare Test-VM und abgenommener MVP-Umfang
+
+|S3
+|4.–15. Jan. 2027
+|Priorisierte Daten- und Dienstmigration
+|Migrations- und Funktionstests je Dienst
+
+|S4
+|18.–29. Jan. 2027
+|Stabilisierung, Nutzerabnahme und Wiederherstellungsproben
+|Go/No-Go je Dienst
+
+|S5
+|1.–12. Feb. 2027
+|Altdienste kontrolliert abschalten und Dokumentation abschließen
+|Abschaltfreigaben und Betriebsübergabe
+|===
+
+== Sprint-Abschluss
+
+Ein Sprint gilt erst als abgeschlossen, wenn:
+
+* seine Akzeptanzkriterien geprüft sind
+* Ergebnisse in Git dokumentiert sind
+* Risiken und Abweichungen aktualisiert sind
+* Auswirkungen auf nachfolgende Arbeiten geprüft sind

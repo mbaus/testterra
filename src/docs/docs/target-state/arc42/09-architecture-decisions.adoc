@@ -1,0 +1,53 @@
+= 9. Architekturentscheidungen
+
+== ADR-001: Terraform für VM-Ressourcen
+
+*Status:* Beschlossen
+*Entscheidung:* Terraform verwaltet VM-Ressourcen in Proxmox.
+*Begründung:* Änderungen sollen versioniert und reproduzierbar sein.
+*Folgen:* Terraform-Zustand und Zugangsdaten müssen geschützt und gesichert werden.
+
+== ADR-002: Ansible für OS- und Anwendungskonfiguration
+
+*Status:* Beschlossen
+*Entscheidung:* Ansible konfiguriert Betriebssysteme und Anwendungen.
+*Folgen:* Playbooks sollen nachvollziehbar, wiederholbar und getestet sein.
+
+== ADR-003: Traefik als interner Reverse Proxy
+
+*Status:* Beschlossen
+*Entscheidung:* Traefik wird als interner Reverse Proxy eingesetzt.
+*Folgen:* Routing, Zertifikate und Zugriffsbeschränkungen müssen dokumentiert werden.
+
+== ADR-004: UDM-SE verwaltet DHCP und lokale DNS-A-Records
+
+*Status:* Beschlossen
+*Entscheidung:* DHCP-Reservierungen und lokale DNS-A-Records werden auf der UDM-SE verwaltet.
+*Folgen:* DNS- und IP-Inventar müssen mit der Gateway-Konfiguration abgeglichen werden.
+
+== Offene Architekturentscheidungen
+
+[cols="1,2,1"]
+|===
+|ID |Entscheidung |Status
+
+|ADR-005
+|Wiki und docToolchain-Publikationsweg
+|Offen
+
+|ADR-006
+|Navidrome oder Jellyfin
+|Offen
+
+|ADR-007
+|Öffentliche Immich-URL
+|Offen
+
+|ADR-008
+|UGREEN-NAS-Platzierung: VLAN 1 oder VLAN 80
+|Offen
+
+|ADR-009
+|Asterisk/FreePBX-Anforderungen
+|Offen
+|===

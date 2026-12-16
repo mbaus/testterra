@@ -1,0 +1,79 @@
+= 7. Verteilungssicht
+
+== Physische Systeme
+
+* Proxmox-Host: DXP4800PRO-RING
+* Proxmox-Systemdatenträger: ZFS-Mirror, 2 × 1-TB-M.2-SSDs
+* Datenspeicher: 4 × 8-TB-HDD, ZFS RAIDZ2, Pool `tank`
+* Mini-PC: physisch, Ubuntu Server 26.04.1 LTS
+* UniFi-Gateway: UDM-SE
+* FRITZ!Box 7590: vorübergehend in VLAN 70
+
+== Ziel-VLANs
+
+[cols="1,1,1,2"]
+|===
+|VLAN |Name |Subnetz |Bekannte Zuordnung
+
+|1
+|Management
+|`10.20.10.0/24`
+|Proxmox, PBS
+
+|20
+|Noch festzulegen
+|`10.20.20.0/24`
+|TODO
+
+|30
+|Noch festzulegen
+|`10.20.30.0/24`
+|TODO
+
+|40
+|Noch festzulegen
+|`10.20.40.0/24`
+|TODO
+
+|50
+|Office
+|`10.20.50.0/24`
+|Office-Geräte
+
+|60
+|IoT
+|`10.20.60.0/24`
+|IoT, Toni Box
+
+|70
+|Telephony
+|`10.20.70.0/24`
+|FRITZ!Box 7590, vorübergehend
+
+|80
+|Server
+|`10.20.80.0/24`
+|VMs, Container, Mini-PC
+
+|90
+|Television
+|`10.20.90.0/24`
+|Fernsehgeräte
+
+|100
+|Printer
+|`10.20.100.0/24`
+|Drucker
+
+|150
+|Guest
+|`10.20.150.0/24`
+|Gastgeräte
+|===
+
+== Adressregeln
+
+* Gateway `.1`
+* Honeypot `.2`
+* feste Adressen ab `.5`; in VLAN 1 ab `.10`
+* konkrete IP-Reservierungen: TODO im IP-Inventar ergänzen

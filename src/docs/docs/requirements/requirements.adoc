@@ -1,0 +1,83 @@
+= Anforderungskatalog
+
+== REQ-NET-001: VLAN-Zuordnung von VMs
+
+*Priorität:* Muss
+*Status:* Offen
+
+=== Beschreibung
+VMs müssen dem vorgesehenen VLAN über Proxmox-VLAN-Tags zugeordnet werden.
+
+=== Abnahmekriterien
+* Das VLAN-Tag ist in der VM-Konfiguration nachvollziehbar.
+* Die VM erhält die vorgesehene Netzwerkadresse.
+* Erlaubte Verbindungen funktionieren.
+* Nicht erlaubte Verbindungen werden blockiert und getestet.
+
+== REQ-IAC-001: Terraform für VM-Ressourcen
+
+*Priorität:* Muss
+*Status:* Offen
+
+=== Beschreibung
+VM-Ressourcen müssen im Terraform-Code beschrieben und versioniert werden.
+
+=== Abnahmekriterien
+* Eine Test-VM kann aus dem Repository erstellt werden.
+* Konfiguration und Zustandsverwaltung sind dokumentiert.
+* Ein erneuter Lauf erzeugt keine unerwarteten Änderungen.
+
+== REQ-CFG-001: Ansible für Konfiguration
+
+*Priorität:* Muss
+*Status:* Offen
+
+=== Beschreibung
+Betriebssystem- und Anwendungskonfiguration erfolgt mit Ansible.
+
+=== Abnahmekriterien
+* Die Basiskonfiguration einer Test-VM ist automatisiert.
+* Wiederholte Läufe sind geprüft.
+* Secrets werden nicht ungeschützt im Repository gespeichert.
+
+== REQ-DOC-001: Dokumentation als AsciiDoc
+
+*Priorität:* Muss
+*Status:* Offen
+
+=== Beschreibung
+Die technische Dokumentation wird mit AsciiDoc gepflegt und mit docToolchain
+gebaut.
+
+=== Abnahmekriterien
+* Der lokale Dokumentations-Build läuft erfolgreich.
+* Die Zielstruktur ist über die Einstiegseite erreichbar.
+* Mermaid-Diagramme können über den vorgesehenen lokalen Kroki-Dienst gerendert werden.
+
+== REQ-BACKUP-001: Wiederherstellbarkeit nachweisen
+
+*Priorität:* Muss
+*Status:* Offen
+
+=== Beschreibung
+Backups müssen durch mindestens einen dokumentierten Restore-Test überprüft
+werden.
+
+=== Abnahmekriterien
+* Ein Wiederherstellungspunkt ist ausgewählt.
+* Ein Test-Restore ist erfolgreich oder die Fehler sind als Blocker dokumentiert.
+* Ergebnis und Ablauf sind nachvollziehbar dokumentiert.
+
+== REQ-MIG-001: Altdienste erst nach Freigabe abschalten
+
+*Priorität:* Muss
+*Status:* Offen
+
+=== Beschreibung
+Ein Altdienst darf erst abgeschaltet werden, wenn Migration und Abnahme für
+den jeweiligen Dienst freigegeben wurden.
+
+=== Abnahmekriterien
+* Daten- und Funktionstests sind bestanden.
+* Nutzerfreigabe oder definierte fachliche Abnahme liegt vor.
+* Rückfallweg und Abschaltfreigabe sind dokumentiert.

@@ -1,0 +1,57 @@
+= 5. Bausteinsicht
+
+== Ebene 1: Gesamtsystem
+
+[cols="1,2"]
+|===
+|Baustein |Verantwortung
+
+|Proxmox VE
+|VM- und Infrastruktur-Hosting
+
+|PBS
+|Backup und Wiederherstellung von VMs
+
+|UDM-SE
+|Netzwerkverwaltung, DHCP-Reservierungen und lokale DNS-A-Records
+
+|Terraform
+|Deklarative Verwaltung der VM-Ressourcen
+
+|Ansible
+|Konfiguration von Betriebssystemen und Anwendungen
+
+|Traefik
+|Interner Reverse Proxy
+
+|Step-CA
+|Interne Zertifikatsausstellung
+
+|Mini-PC
+|Internes Ollama und zwei Monitoring-Dienste
+|===
+
+== Ebene 2: Anwendungssysteme
+
+Geplante Kandidaten:
+
+* Nextcloud
+* Euro-Office
+* Immich
+* mailcow mit SOGo-Webmail
+* Paperless-ngx und Paperless-AI/GPT
+* OpenProject
+* Forgejo
+* n8n
+* Asterisk/FreePBX
+* Vaultwarden und OpenBao
+* Step-CA
+* Gotify
+* Navidrome oder Jellyfin
+
+[NOTE]
+====
+Die Zuordnung zu VMs, Containern und VLANs ist je Dienst noch festzulegen.
+Diese Liste ist kein Nachweis, dass jeder Dienst zum ersten Migrationsumfang
+gehört.
+====

@@ -1,0 +1,62 @@
+= Current State
+:toc:
+
+== Zweck
+
+Dieser Bereich beschreibt die vorhandene Infrastruktur und die aktuell
+betriebenen Dienste. Er dokumentiert den Ausgangspunkt der Migration, nicht
+die Zielarchitektur.
+
+== Bekannte Infrastruktur
+
+[cols="1,2"]
+|===
+|Komponente |Bekannter Ist-Zustand
+
+|Proxmox-Host
+|Hardware DXP4800PRO-RING; `proxmox.home.dacomb.org`, `192.168.30.2`
+
+|Proxmox-Systemdatenträger
+|ZFS-Mirror aus 2 × 1-TB-M.2-SSDs
+
+|NAS-Pool
+|4 × 8-TB-HDD, ZFS RAIDZ2, Pool `tank`
+
+|PBS
+|VM 100; 1-TB-Datastore auf `tank`; `pbs.home.dacomb.org`, `192.168.30.3`
+
+|Mini-PC
+|Physisches System mit Ubuntu Server 26.04.1 LTS; internes Ollama und zwei Monitoring-Dienste
+
+|UniFi Network Application
+|Version 11.1.61
+
+|FRITZ!Box
+|FRITZ!Box 7590 für DECT, Anrufbeantworter und Fax; vorübergehend für VLAN 70 vorgesehen
+|===
+
+== Bestehende Netzwerkinformationen
+
+UniFi-Exporte und Firewall-Dateien wurden verarbeitet. Die Firewall-Regeln aus
+`fw1.json` bis `fw10.json` und die Zone-IDs wurden zugeordnet.
+
+Die vorhandenen Geräte umfassen:
+
+* UDM-SE
+* U6+ mit der bekannten Adresse `192.168.1.36`
+* U5G Backup
+* USW Pro Max 16 PoE mit der bekannten Adresse `192.168.1.233`
+
+== Bestehende und geplante Dienste
+
+Die geplante Dienstelandschaft ist unter
+xref:../target-state/services.adoc[Target State – Dienste] aufgeführt.
+Der tatsächliche Ist-Status jedes Dienstes ist noch zu vervollständigen.
+
+== Offene Punkte
+
+* DrayTek Vigor 165: Anschluss, Bridge-Modus und Managementzugang
+* endgültige Kapazitätsplanung für `tank`
+* Auswahl und Konfiguration der Offsite-Backups
+* tatsächlicher Status und Datenumfang der zu migrierenden Dienste
+* `DaCoMB.guest`: vorgesehener Zeitplan für die WLAN-Abschaltung

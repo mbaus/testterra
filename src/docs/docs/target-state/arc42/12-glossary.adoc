@@ -1,0 +1,33 @@
+= 12. Glossar
+
+[cols="1,3"]
+|===
+|Begriff |Bedeutung
+
+|arc42
+|Vorlage und Struktur für Architekturdokumentation.
+
+|PBS
+|Proxmox Backup Server.
+
+|PPSK
+|Private Pre-Shared Key; WLAN-Konzept mit individuellen Schlüsseln und VLAN-Zuordnung.
+
+|VLAN
+|Virtuelles LAN zur logischen Segmentierung des Netzwerks.
+
+|VM
+|Virtuelle Maschine.
+
+|MVP
+|Minimalumfang, der für einen vereinbarten Projektmeilenstein abgenommen wird.
+
+|ADR
+|Architecture Decision Record; dokumentierte Architekturentscheidung.
+
+|REQ
+|Anforderung mit eindeutiger ID und überprüfbarem Abnahmekriterium.
+
+|US
+|User Story; umsetzbarer Arbeitspunkt mit Nutzen und Akzeptanzkriterien.
+|===

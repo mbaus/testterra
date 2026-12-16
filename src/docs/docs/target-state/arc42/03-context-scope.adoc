@@ -1,0 +1,37 @@
+= 3. Kontextabgrenzung
+
+== Fachlicher Kontext
+
+Nutzer greifen intern oder extern auf selbst gehostete Dienste zu. DNS,
+Zertifikate, Netzwerksegmentierung, Authentifizierung und Backup sind
+querschnittliche Abhängigkeiten.
+
+== Systemgrenze
+
+Innerhalb der Zielumgebung:
+
+* Proxmox-Host und virtuelle Maschinen
+* Proxmox Backup Server
+* UniFi-Netzwerk und VLANs
+* Mini-PC für internes Ollama und Monitoring
+* Reverse Proxy, Zertifikatsdienste und Anwendungen
+
+Außerhalb beziehungsweise als externe Abhängigkeiten:
+
+* Let's Encrypt
+* Hetzner-Offsite-Backup, sofern bestätigt
+* externe Mail- und Telefoniedienste
+* Internetzugang und öffentliche DNS-Verwaltung
+
+== DNS-Namen
+
+* Internes Domain-Suffix: `home.dacomb.org`
+* Externe Domain: `dacomb.org`
+* Geplante Nextcloud-URL: `cloud.dacomb.org`
+
+== Noch zu klären
+
+* öffentliche URL für Immich
+* genaue extern erreichbare Dienste
+* benötigte externe Mail-DNS-Einträge
+* Verantwortlichkeit für öffentliche DNS-Einträge

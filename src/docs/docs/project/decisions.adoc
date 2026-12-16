@@ -1,0 +1,52 @@
+= Entscheidungsregister
+:toc:
+
+[cols="1,2,1,2"]
+|===
+|ID |Entscheidung |Status |Nächster Schritt
+
+|ADR-001
+|Terraform für VM-Ressourcen
+|Beschlossen
+|Implementierung und Test dokumentieren
+
+|ADR-002
+|Ansible für OS- und Anwendungskonfiguration
+|Beschlossen
+|Basis-Playbook erstellen und testen
+
+|ADR-003
+|Traefik als interner Reverse Proxy
+|Beschlossen
+|Routing- und Zertifikatskonzept dokumentieren
+
+|ADR-004
+|UDM-SE verwaltet DHCP-Reservierungen und lokale DNS-A-Records
+|Beschlossen
+|Ziel-IP-Inventar abgleichen
+
+|ADR-005
+|Wiki und docToolchain-Publikationsweg
+|Offen
+|Zielgruppe, Zugriffsmodell und Veröffentlichungsort bestimmen
+
+|ADR-006
+|Navidrome oder Jellyfin
+|Offen
+|Funktionsbedarf und Clients vergleichen
+
+|ADR-007
+|Öffentliche Immich-URL
+|Offen
+|Externe Erreichbarkeit und Schutzbedarf festlegen
+
+|ADR-008
+|UGREEN-NAS im VLAN 1 oder VLAN 80
+|Offen
+|Management- und Datenpfade bewerten
+
+|ADR-009
+|Asterisk/FreePBX-Anforderungen
+|Offen
+|Anrufwege, Endgeräte und Übergang von der FRITZ!Box erfassen
+|===

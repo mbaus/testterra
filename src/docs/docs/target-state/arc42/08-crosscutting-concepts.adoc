@@ -1,0 +1,38 @@
+= 8. Querschnittliche Konzepte
+
+== Identitäten und Rechte
+
+* Administrative Konten von normalen Benutzerkonten trennen.
+* Berechtigungen nach tatsächlichem Bedarf vergeben.
+* Verfahren für Konten, Schlüssel und Notfallzugriff dokumentieren.
+* Konkrete Identitätsquelle: TODO.
+
+== Geheimnisse
+
+* Zugangsdaten und Schlüssel nicht in Git speichern.
+* Ablage, Zugriff, Rotation und Wiederherstellung der Secrets dokumentieren.
+* Zuständigkeit von Vaultwarden und OpenBao klar voneinander abgrenzen.
+
+== Netzwerksegmentierung
+
+* Kommunikation zwischen VLANs ist standardmäßig zu prüfen und zu begrenzen.
+* Jede notwendige Verbindung erhält einen dokumentierten Zweck.
+* mDNS, DNS, RADIUS und weitere Sonderfälle werden gezielt geprüft.
+
+== Updates und Wartung
+
+* Updateverantwortung und Wartungsfenster je Komponente festlegen.
+* Änderungen an Proxmox, VMs und Anwendungen dokumentieren.
+* Rückfallverfahren für relevante Updates definieren.
+
+== Backup und Restore
+
+* Backup-Umfang, Aufbewahrung und Schlüsselzugriff dokumentieren.
+* Restore-Tests regelmäßig durchführen.
+* Offsite-Kopien und ihre Wiederherstellung gesondert prüfen.
+
+== Zertifikate und DNS
+
+* Interne Zertifikate über Step-CA.
+* Öffentliche Zertifikate über Let's Encrypt.
+* DNS-Zuständigkeit, Erneuerung und Ablaufüberwachung dokumentieren.

@@ -1,0 +1,38 @@
+= 10. Qualitätsanforderungen
+
+== Qualitätsziele
+
+* Sicherheit hat Vorrang vor Hochverfügbarkeit und geografischer Redundanz.
+* Daten müssen durch Restore-Tests nachweislich wiederherstellbar sein.
+* VM-Erstellung und Konfiguration sollen reproduzierbar sein.
+* Netzwerkzugriffe sollen begründet und überprüfbar sein.
+
+== Qualitätsszenarien
+
+[cols="1,2,2"]
+|===
+|ID |Szenario |Messbarer Nachweis
+
+|QA-SEC-001
+|Ein Gerät in einem VLAN versucht, einen nicht erlaubten Serverdienst zu erreichen.
+|Die Verbindung wird blockiert; Test und Regelreferenz werden dokumentiert.
+
+|QA-OPS-001
+|Eine VM muss nach einem Ausfall wiederhergestellt werden.
+|Restore-Test erfolgreich; Ergebnis und Dauer sind dokumentiert.
+
+|QA-IAC-001
+|Eine Test-VM wird aus dem Repository neu bereitgestellt.
+|Terraform erstellt die VM; Ansible konfiguriert sie; Testprotokoll liegt vor.
+
+|QA-DOC-001
+|Dokumentation wird lokal gebaut.
+|docToolchain-Build läuft erfolgreich; Diagramme werden gerendert.
+|===
+
+== Noch festzulegen
+
+* konkrete Wiederherstellungsziele
+* Aufbewahrungsfristen
+* erwartete Verfügbarkeit je Dienst
+* zulässige Wartungsfenster

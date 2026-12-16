@@ -1,0 +1,38 @@
+= Übergreifende Abnahmekriterien
+
+== Infrastruktur
+
+* Proxmox- und PBS-Zugriff sind dokumentiert.
+* VLAN- und IP-Zuordnung stimmen mit dem freigegebenen Netzplan überein.
+* Eine Test-VM wurde mit Terraform bereitgestellt.
+* Ansible hat die Basis-Konfiguration angewendet.
+
+== Sicherheit
+
+* Zugriffsregeln sind dokumentiert und anhand ausgewählter Tests geprüft.
+* Administrationszugriffe sind nachvollziehbar.
+* Secrets sind nicht ungeschützt im Git-Repository vorhanden.
+
+== Backup
+
+* Ein Backup wurde erfolgreich erstellt.
+* Ein Restore wurde praktisch geprüft.
+* Ergebnis und offene Einschränkungen sind dokumentiert.
+
+== Dienste
+
+Für jeden migrierten Dienst:
+
+* Funktionstest bestanden
+* Datenbestand geprüft
+* DNS und Zertifikat geprüft
+* Berechtigungen geprüft
+* Rückfallweg dokumentiert
+* Freigabe zur Abschaltung des Altdienstes dokumentiert
+
+== Dokumentation
+
+* AsciiDoc-Build erfolgreich
+* Mermaid-Diagramme gerendert
+* offene Punkte und Risiken sichtbar
+* Änderungen in Git versioniert

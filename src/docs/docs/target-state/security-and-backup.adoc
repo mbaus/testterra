@@ -1,0 +1,27 @@
+= Sicherheit und Backup
+:toc:
+
+== Sicherheitsgrundsätze
+
+* Zugriff nur nach dokumentiertem Bedarf erlauben.
+* Managementzugänge vom normalen Nutzerverkehr trennen.
+* VLAN-übergreifende Verbindungen begründen und testen.
+* Secrets nicht in Git oder ungeschützten Konfigurationsdateien ablegen.
+* Administrations- und Benutzerzugänge getrennt behandeln.
+* Änderungen an Firewall, DNS und Zertifikaten dokumentieren.
+
+== Backup
+
+* PBS ist als zentrale Proxmox-Backup-Komponente vorgesehen.
+* Backup-Umfang und Aufbewahrung je VM und Dienst festlegen.
+* Wiederherstellung regelmäßig praktisch testen.
+* Offsite-Backup erst nach Testbackup und Restore als abgenommen markieren.
+
+== Abnahme
+
+Eine produktive Datenmigration ist erst freigegeben, wenn:
+
+. Backup-Umfang festgelegt ist.
+. Ein Restore-Test erfolgreich durchgeführt wurde.
+. Zugriffsrechte und Netzwerkpfade geprüft wurden.
+. Rückfallverfahren dokumentiert ist.

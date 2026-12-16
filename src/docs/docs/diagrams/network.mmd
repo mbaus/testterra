@@ -1,0 +1,22 @@
+flowchart TB
+    Internet --> UDM["UDM-SE<br/>Gateway, DHCP-Reservierungen,<br/>lokale DNS-A-Records"]
+
+    UDM --> M["VLAN 1 · Management<br/>10.20.10.0/24"]
+    UDM --> O["VLAN 50 · Office<br/>10.20.50.0/24"]
+    UDM --> I["VLAN 60 · IoT<br/>10.20.60.0/24"]
+    UDM --> T["VLAN 70 · Telephony<br/>10.20.70.0/24"]
+    UDM --> S["VLAN 80 · Server<br/>10.20.80.0/24"]
+    UDM --> TV["VLAN 90 · Television<br/>10.20.90.0/24"]
+    UDM --> P["VLAN 100 · Printer<br/>10.20.100.0/24"]
+    UDM --> G["VLAN 150 · Guest<br/>10.20.150.0/24"]
+
+    M --> PX["Proxmox<br/>ZFS mirror"]
+    M --> PBS["PBS VM 100<br/>Datastore auf tank"]
+
+    PX --> VM["VMs und Container<br/>Proxmox VLAN-Tags"]
+    VM --> RP["Traefik"]
+    VM --> CA["Step-CA"]
+    VM --> APPS["Geplante Anwendungen"]
+
+    S --> MINI["Mini-PC<br/>Ollama und Monitoring"]
+    T --> FB["FRITZ!Box 7590<br/>Übergangsbetrieb"]

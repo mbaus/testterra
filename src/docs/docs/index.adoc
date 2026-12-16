@@ -1,0 +1,44 @@
+= Private Cloud auf Proxmox
+:toc:
+:toclevels: 3
+:sectanchors:
+:icons: font
+
+== Zweck dieser Dokumentation
+
+Diese Dokumentation beschreibt den Ist-Zustand, die Zielarchitektur und das
+Migrationsprojekt für eine private Cloud auf Proxmox.
+
+Sie dient als:
+
+* Architektur- und Betriebsdokumentation
+* Anforderungskatalog und Nachweis der Abnahmekriterien
+* Projektplan für Migration und Abschaltung der Altdienste
+* zentrale Dokumentation von Risiken und Architekturentscheidungen
+
+== Dokumentationsbereiche
+
+* xref:current-state/index.adoc[Current State]
+* xref:target-state/arc42/01-introduction-goals.adoc[Target State und arc42]
+* xref:requirements/index.adoc[Anforderungen]
+* xref:project/roadmap.adoc[Projekt und Zeitplan]
+
+== Dokumentationsregeln
+
+* Anforderungen erhalten IDs im Format `REQ-...`.
+* User Stories erhalten IDs im Format `US-...`.
+* Architekturentscheidungen erhalten IDs im Format `ADR-...`.
+* Risiken erhalten IDs im Format `RISK-...`.
+* Unbestätigte Informationen werden als `TODO` oder `Zu klären` gekennzeichnet.
+* Änderungen an Architektur, Netzwerk oder Sicherheitsregeln werden nachvollziehbar dokumentiert.
+
+== Projekttermine
+
+* Migrationsziel: 31. Dezember 2026
+* Geplante endgültige Abschaltung alter Dienste: Februar 2027
+
+[NOTE]
+====
+Der Umfang, der bis zum 31. Dezember 2026 tatsächlich migriert und abgenommen
+werden kann, ist im Projektverlauf verbindlich festzulegen.
+====

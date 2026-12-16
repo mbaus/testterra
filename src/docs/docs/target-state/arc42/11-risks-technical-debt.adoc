@@ -1,0 +1,36 @@
+= 11. Risiken und technische Schulden
+
+[cols="1,2,2,1"]
+|===
+|ID |Risiko |Maßnahme |Status
+
+|RISK-001
+|Migrationsumfang ist im Verhältnis zum Termin 31. Dezember sehr groß.
+|MVP und Muss-Umfang verbindlich begrenzen; Go/No-Go-Meilenstein durchführen.
+|Offen
+
+|RISK-002
+|Restore-Fähigkeit von Backups ist nicht durchgängig nachgewiesen.
+|Restore-Tests durchführen und dokumentieren.
+|Offen
+
+|RISK-003
+|Kapazität von `tank` ist noch nicht abschließend geplant.
+|Datenbedarf, Snapshots, Backups und Wachstum ermitteln.
+|Offen
+
+|RISK-004
+|Offsite-Backup und Wiederherstellung bei Hetzner sind noch zu testen.
+|Testbackup und dokumentierten Restore durchführen.
+|Offen
+
+|RISK-005
+|Telefonie ist von FRITZ!Box, Anbieter und Netzwerk abhängig.
+|Anforderungen, Übergangsbetrieb und Rückfallweg festlegen.
+|Offen
+
+|RISK-006
+|Netzwerkänderungen können bestehende Geräte oder Dienste unterbrechen.
+|Änderungsfenster, Export, Testplan und Rückfallplan vorhalten.
+|Offen
+|===

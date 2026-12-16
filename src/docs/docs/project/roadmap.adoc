@@ -1,0 +1,31 @@
+= Roadmap und Meilensteine
+:toc:
+
+== Termine
+
+[cols="1,2,2"]
+|===
+|Termin |Ziel |Abnahmekriterium
+
+|31. Dezember 2026
+|Migrationsziel / vereinbarter MVP
+|Umfang und abgenommene Dienste sind ausdrücklich dokumentiert.
+
+|Februar 2027
+|Endgültige Abschaltung alter Dienste
+|Jeder Altdienst hat eine dokumentierte Abschaltfreigabe oder einen beschlossenen Ausnahmefall.
+|===
+
+== Vorgeschlagene Phasen
+
+* S0: Scope, Prioritäten und Risiken
+* S1: Netzwerk, DHCP/DNS und Backup/Restore
+* S2: VM-Automatisierung und MVP
+* S3: Daten- und Dienstmigration
+* S4: Stabilisierung und Abnahme
+* S5: Abschaltung und Projektabschluss
+
+== Planungsregel
+
+Der Terminplan ist eine Arbeitsannahme. Abhängigkeiten, Feiertage,
+Verfügbarkeit und Testergebnisse sind vor jeder Sprintfreigabe zu prüfen.

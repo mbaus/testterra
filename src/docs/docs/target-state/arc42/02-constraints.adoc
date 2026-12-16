@@ -1,0 +1,57 @@
+= 2. Randbedingungen
+
+== Technische Vorgaben
+
+[cols="1,2"]
+|===
+|Bereich |Vorgabe
+
+|Virtualisierung
+|Proxmox VE
+
+|VM-Betriebssystem
+|Ubuntu Server 24.04 LTS Cloud-Images
+
+|VM-Ressourcen
+|Terraform
+
+|OS- und Anwendungskonfiguration
+|Ansible
+
+|Dokumentation
+|AsciiDoc mit docToolchain
+
+|Diagramme
+|Mermaid; Rendering lokal über Kroki
+
+|VM-Netzwerk
+|Proxmox-VLAN-Tags
+
+|Interner Reverse Proxy
+|Traefik
+
+|Interne Zertifikate
+|Step-CA
+
+|Öffentliche Zertifikate
+|Let's Encrypt
+|===
+
+== Organisatorische Vorgaben
+
+* Migrationsziel: 31. Dezember 2026
+* Abschaltung alter Dienste: Februar 2027
+* Sicherheitspriorität vor Hochverfügbarkeit und geografischer Redundanz
+
+== IP-Adresskonvention
+
+* Gateway: `.1` je VLAN
+* Honeypot: `.2` je VLAN
+* feste Adressen beginnen grundsätzlich bei `.5`
+* VLAN 1: feste Adressen beginnen bei `.10`
+
+[NOTE]
+====
+Die Adressvergabe muss pro VLAN im IP-Plan dokumentiert werden. Reservierungen
+und tatsächlich genutzte Adressen dürfen nicht kollidieren.
+====

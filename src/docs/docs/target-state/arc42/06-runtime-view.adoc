@@ -1,0 +1,24 @@
+= 6. Laufzeitsicht
+
+== VM-Bereitstellung
+
+. Eine VM wird im Terraform-Code beschrieben.
+. Terraform erstellt die VM in Proxmox und weist ihr das vorgesehene VLAN-Tag zu.
+. Die VM erhält die reservierte Netzwerkadresse und DNS-Konfiguration.
+. Ansible richtet Betriebssystem, Benutzer, Sicherheitsbasis und Anwendungen ein.
+. Monitoring und Backup werden geprüft.
+. Ergebnis und Abweichungen werden dokumentiert.
+
+== Webzugriff auf einen internen Dienst
+
+. Der Nutzer verwendet den vorgesehenen DNS-Namen.
+. DNS löst den Namen auf die interne Zieladresse auf.
+. Traefik vermittelt die Anfrage an den vorgesehenen Dienst.
+. Das Zertifikat stammt aus Step-CA oder – bei öffentlich zugänglichen Namen – aus dem festgelegten öffentlichen Zertifikatsprozess.
+
+== Wiederherstellung
+
+. Wiederherstellungspunkt und Zielsystem werden festgelegt.
+. Restore wird nach dem freigegebenen Runbook durchgeführt.
+. Funktion, Daten und Zugriffsrechte werden geprüft.
+. Ergebnis und Dauer werden dokumentiert.

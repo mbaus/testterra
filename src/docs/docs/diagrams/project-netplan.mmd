@@ -1,0 +1,27 @@
+flowchart LR
+    A["S0: Umfang, Prioritäten,<br/>Risiken festlegen"]
+    B["S1: VLAN, DHCP/DNS,<br/>Firewall testen"]
+    C["PBS: Backup und<br/>Restore-Test"]
+    D["S2: Cloud-Image und<br/>Terraform-VM"]
+    E["S2: Ansible, Traefik,<br/>Zertifikate"]
+    F{"MVP-Abnahme<br/>31. Dez."}
+    G["S3: Daten- und<br/>Dienstmigration"]
+    H["S4: Stabilisierung,<br/>Restore, Nutzerabnahme"]
+    I{"Freigabe je<br/>Altdienst"}
+    J["S5: Altdienste abschalten<br/>im Februar"]
+    K["Dokumentation und<br/>Betriebshandbücher"]
+
+    A --> B
+    B --> C
+    B --> D
+    D --> E
+    C --> F
+    E --> F
+    F --> G
+    G --> H
+    C --> H
+    H --> I
+    I --> J
+    K -. "laufend" .-> A
+    K -. "laufend" .-> G
+    K -. "Abschluss" .-> J

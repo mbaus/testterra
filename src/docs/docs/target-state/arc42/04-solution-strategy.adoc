@@ -1,0 +1,32 @@
+= 4. Lösungsstrategie
+
+== Infrastruktur
+
+* Proxmox stellt VMs bereit.
+* VMs verwenden Ubuntu Server 24.04 LTS Cloud-Images.
+* VM-Ressourcen werden in Terraform beschrieben.
+* Betriebssysteme und Anwendungen werden mit Ansible konfiguriert.
+
+== Netzwerk und Zugriff
+
+* VMs erhalten ihr VLAN über Proxmox-VLAN-Tags.
+* UDM-SE verwaltet DHCP-Reservierungen und lokale DNS-A-Records.
+* Firewall-Regeln begrenzen Verbindungen zwischen VLANs auf dokumentierte Zwecke.
+
+== Zugriff auf Webdienste
+
+* Traefik dient als interner Reverse Proxy.
+* Step-CA stellt interne Zertifikate aus.
+* Let's Encrypt wird für öffentliche Zertifikate verwendet.
+
+== Datensicherung
+
+* PBS ist die zentrale Backup-Komponente für Proxmox-VMs.
+* Wiederherstellbarkeit wird durch dokumentierte Restore-Tests überprüft.
+* Offsite-Backup gilt erst nach erfolgreich getesteter Wiederherstellung als abgenommen.
+
+== Dokumentation
+
+* Dokumentation wird in AsciiDoc gepflegt.
+* docToolchain wird für den Dokumentations-Build verwendet.
+* Diagramme werden in Mermaid erstellt und lokal über Kroki gerendert.

@@ -1,0 +1,33 @@
+= Aktueller Backup-Zustand
+:toc:
+
+== Bekannte Konfiguration
+
+* Proxmox Backup Server läuft als VM 100.
+* PBS-DNS: `pbs.home.dacomb.org`
+* PBS-Adresse: `192.168.30.3`
+* Vorgesehener Datastore: 1 TB auf dem ZFS-Pool `tank`.
+
+== Noch zu ermitteln
+
+* tatsächlich gesicherte VMs und Zeitpläne
+* Aufbewahrungsfristen
+* Verschlüsselung und Schlüsselverwahrung
+* Kapazitätsentwicklung und freier Speicher
+* Status des Hetzner-Offsite-Backups
+* Restore-Ergebnisse
+
+== Mindestnachweis für einen Restore-Test
+
+* Datum und getesteter Wiederherstellungspunkt
+* wiederhergestelltes System oder Testdatensatz
+* Ergebnis und gemessene Dauer
+* aufgetretene Probleme
+* Verweis auf das verwendete Runbook
+
+[IMPORTANT]
+====
+Ein erfolgreicher Backup-Job allein gilt nicht als nachgewiesene
+Wiederherstellbarkeit. Vor produktiver Migration muss ein Restore-Test
+durchgeführt und dokumentiert werden.
+====

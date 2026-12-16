@@ -1,0 +1,92 @@
+= Ziel-Dienste
+:toc:
+
+[cols="1,1,1,1"]
+|===
+|Dienst |Ziel / Rolle |Zugriff |Status
+
+|Nextcloud
+|Dateien und Zusammenarbeit
+|Extern: `cloud.dacomb.org`
+|Geplant
+
+|Euro-Office
+|Office-Funktionen
+|Über festzulegende Integration
+|Geplant
+
+|Immich
+|Fotoverwaltung
+|Öffentliche URL offen
+|Geplant
+
+|mailcow / SOGo
+|Mail und Webmail
+|Externe Anforderungen offen
+|Geplant
+
+|Paperless-ngx
+|Dokumentenverwaltung
+|Zugriffspfad festzulegen
+|Geplant
+
+|Paperless-AI/GPT
+|KI-Funktionen für Dokumente
+|Abhängigkeit und Datenfluss zu prüfen
+|Geplant
+
+|OpenProject
+|Projektverwaltung
+|Zugriffspfad festzulegen
+|Geplant
+
+|Forgejo
+|Git-Hosting
+|Entscheidung: Forgejo
+|Beschlossen
+
+|n8n
+|Automatisierung
+|Zugriff und Secrets absichern
+|Geplant
+
+|Asterisk/FreePBX
+|Telefonie
+|Anforderungen offen
+|Offen
+
+|Vaultwarden
+|Passwortverwaltung
+|Zugriffsschutz festlegen
+|Geplant
+
+|OpenBao
+|Secrets-Verwaltung
+|Abgrenzung zu Vaultwarden festlegen
+|Geplant
+
+|Step-CA
+|Interne Zertifikate
+|Intern
+|Beschlossen
+
+|Gotify
+|Benachrichtigungen
+|Zugriffspfad festzulegen
+|Geplant
+
+|Navidrome oder Jellyfin
+|Medienserver
+|Auswahl offen
+|Offen
+|===
+
+== Auswahl- und Migrationsregeln
+
+Jeder Dienst benötigt vor der Migration:
+
+* fachlichen Besitzer und Nutzerkreis
+* Dateninventar und Backup-Plan
+* Abhängigkeiten und Netzfreigaben
+* DNS- und Zertifikatskonzept
+* Abnahmetests und Rückfallplan
