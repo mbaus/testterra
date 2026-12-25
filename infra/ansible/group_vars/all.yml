@@ -1,0 +1,10 @@
+timezone: "Europe/Berlin"
+service_domain: "dacomb.org"
+
+# Pfade an die tatsächlich eingebundenen Datenträger anpassen.
+app_data_root: "/srv/appdata"
+app_data_dirs:
+- "{{ app_data_root }}/nextcloud"
+- "{{ app_data_root }}/paperless"
+- "{{ app_data_root }}/immich"
+- "{{ app_data_root }}/euro-office"

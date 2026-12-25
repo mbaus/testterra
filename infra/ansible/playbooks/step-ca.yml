@@ -1,0 +1,8 @@
+# ansible/playbooks/step-ca.yml
+- name: Configure internal step-ca
+  hosts: step_ca
+  become: true
+  roles:
+  - common
+  - docker_host
+  - step_ca

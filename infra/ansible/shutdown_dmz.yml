@@ -1,0 +1,9 @@
+---
+- name: DMZ-Caddy nach der Konfiguration herunterfahren
+  hosts: caddy_dmz
+  become: true
+  tasks:
+  - name: Fahre DMZ-Caddy-VM sauber herunter
+    community.general.shutdown:
+      delay: 5
+      msg: "DMZ-Caddy bleibt bis zur Sicherheitsfreigabe ausgeschaltet."

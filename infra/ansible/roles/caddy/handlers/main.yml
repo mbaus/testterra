@@ -1,0 +1,12 @@
+---
+- name: Validate and reload Caddy
+  block:
+    - name: Prüfe installierte Caddy-Konfiguration
+      ansible.builtin.command:
+        cmd: caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile
+      changed_when: false
+
+    - name: Lade Caddy neu
+      ansible.builtin.systemd:
+        name: caddy
+        state: reloaded

@@ -1,0 +1,32 @@
+- name: Grundsysteme und Proxy-VMs
+  hosts: proxies
+  become: true
+  roles:
+  - common
+  - caddy
+
+- name: Anwendungs-VMs
+  hosts: app_servers
+  become: true
+  roles:
+  - common
+  - docker_host
+
+- name: Paperless-ngx
+  hosts: paperless
+  become: true
+  roles:
+  - paperless_ngx
+
+- name: Immich
+  hosts: immich
+  become: true
+  roles:
+  - immich
+
+- name: Nextcloud und Euro-Office
+  hosts: nextcloud
+  become: true
+  roles:
+  - nextcloud
+  - euro_office

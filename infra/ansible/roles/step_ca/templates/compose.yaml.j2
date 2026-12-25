@@ -1,0 +1,21 @@
+# ansible/roles/step_ca/templates/compose.yaml.j2
+services:
+  step-ca:
+    image: "{{ step_ca_image }}"
+    container_name: "{{ step_ca_container_name }}"
+    restart: unless-stopped
+    command: ["step-ca", "/home/step/config/ca.json"]
+    ports:
+      - "{{ step_ca_listen_address }}:9000:9000"
+    volumes:
+      - "{{ step_ca_dir }}/config:/home/step/config:ro"
+      - "{{ step_ca_dir }}/certs:/home/step/certs:ro"
+      - "{{ step_ca_dir }}/secrets:/home/step/secrets:ro"
+      - "{{ step_ca_dir }}/db:/home/step/db"
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL

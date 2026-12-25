@@ -1,0 +1,7 @@
+all:
+  children:
+    step_ca:
+      hosts:
+        step-ca:
+          ansible_host: 10.20.10.30
+          ansible_user: ansible

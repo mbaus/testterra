@@ -1,0 +1,59 @@
+# ansible/roles/step_ca/tasks/main.yml
+- name: Install Docker packages
+  ansible.builtin.apt:
+    name:
+    - docker.io
+    - docker-compose-v2
+    state: present
+    update_cache: true
+  become: true
+
+- name: Enable and start Docker
+  ansible.builtin.service:
+    name: docker
+    state: started
+    enabled: true
+  become: true
+
+- name: Create step-ca directories
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: directory
+    owner: root
+    group: root
+    mode: "0700"
+  loop:
+  - "{{ step_ca_dir }}"
+  - "{{ step_ca_dir }}/config"
+  - "{{ step_ca_dir }}/certs"
+  - "{{ step_ca_dir }}/secrets"
+  - "{{ step_ca_dir }}/db"
+  become: true
+
+- name: Check that the CA configuration exists
+  ansible.builtin.stat:
+    path: "{{ step_ca_dir }}/config/ca.json"
+  register: step_ca_config
+  become: true
+
+- name: Stop if CA has not been initialized
+  ansible.builtin.fail:
+    msg: >-
+      Missing {{ step_ca_dir }}/config/ca.json. Initialize step-ca once and securely deploy its config, certificates, and private key before starting the service.
+  when: not step_ca_config.stat.exists
+
+- name: Install Compose file
+  ansible.builtin.template:
+    src: compose.yaml.j2
+    dest: "{{ step_ca_dir }}/compose.yaml"
+    owner: root
+    group: root
+    mode: "0600"
+  notify: Restart step-ca
+  become: true
+
+- name: Start step-ca
+  community.docker.docker_compose_v2:
+    project_src: "{{ step_ca_dir }}"
+    state: present
+  become: true

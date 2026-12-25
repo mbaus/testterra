@@ -1,0 +1,8 @@
+# ansible/roles/step_ca/defaults/main.yml
+step_ca_dir: /opt/step-ca
+step_ca_image: smallstep/step-ca:latest
+step_ca_container_name: step-ca
+step_ca_listen_address: "0.0.0.0:9000"
+
+# Für den vorgesehenen internen DNS-Namen.
+step_ca_dns_name: "step-ca.home.dacomb.org"
