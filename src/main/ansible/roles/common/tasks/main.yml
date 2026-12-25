@@ -1,4 +1,20 @@
----
-- name: Zeitzone setzen
+- name: Installiere Basiswerkzeuge
+  ansible.builtin.package:
+    name:
+    - ca-certificates
+    - curl
+    - vim
+    state: present
+
+- name: Setze Zeitzone
   community.general.timezone:
-    name: "{{ common_timezone }}"
+    name: "{{ timezone }}"
+
+- name: Erstelle Anwendungsdaten-Verzeichnisse
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: directory
+    owner: root
+    group: root
+    mode: "0750"
+  loop: "{{ app_data_dirs }}"
