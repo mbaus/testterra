@@ -4,39 +4,42 @@ module "service_stack" {
   proxmox_node   = var.proxmox_node
   template_vm_id = var.template_vm_id
   datastore_id   = var.datastore_id
-  services       = var.services
-  
-}
 
-module "step_ca" {
-  source = "../../modules/service_stack"
+  services = {
+    step_ca = {
+      vm_id       = 130
+      name        = "step-ca"
+      role        = "step-ca"
+      cores       = 2
+      memory_mb   = 2048
+      disk_gb     = 16
+      mac_address = "02:00:00:00:10:30" # replace if this isn't its actual MAC
+      started     = true
+      # No vlan_id: untagged
+    }
 
-  name        = "step-ca"
-  vmid        = 130
-  description = "Internal Smallstep CA"
+    internal_caddy = {
+      vm_id       = 110
+      name        = "internal-caddy"
+      role        = "caddy"
+      cores       = 2
+      memory_mb   = 2048
+      disk_gb     = 16
+      vlan_id     = 80
+      mac_address = "02:00:00:00:80:10"
+      started     = true
+    }
 
-  # An das Interface deines Moduls anpassen:
-  template_id = var.proxmox_template_id
-  storage     = var.proxmox_storage
-  bridge      = "vmbr0"
-  model       = "virtio"
-
-  # Management-Netz: untagged, kein VLAN-Tag
-  vlan_tag = null
-  cores    = 2
-  memory   = 2048
-  disk_gb  = 16
-
-  # MAC für die DHCP-Reservierung im UDM-SE.
-  # Die VM erhält ihre IP per DHCP; die Reservierung erfolgt außerhalb Terraform.
-  network = {
-    mac_address = "02:00:00:00:10:30"
+    nextcloud = {
+      vm_id       = 120
+      name        = "nextcloud"
+      role        = "nextcloud"
+      cores       = 4
+      memory_mb   = 8192
+      disk_gb     = 80
+      vlan_id     = 80
+      mac_address = "02:00:00:00:80:20"
+      started     = true
+    }
   }
-
-  # Die VM soll zunächst laufen, damit Ansible sie konfigurieren kann.
-  started = true
-}
-
-output "step_ca_mac" {
-  value = "02:00:00:00:10:30"
 }

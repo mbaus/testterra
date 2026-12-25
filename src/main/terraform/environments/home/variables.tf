@@ -34,3 +34,8 @@ variable "proxmox_storage" {
   description = "Proxmox storage name for VM disks"
   type        = string
 }
+
+variable "proxmox_endpoint" {
+  description = "Proxmox API endpoint, e.g. https://10.20.10.2:8006/"
+  type        = string
+}
