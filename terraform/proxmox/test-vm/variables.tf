@@ -1,6 +1,7 @@
 variable "proxmox_endpoint" {
-  description = "Proxmox-API-Endpunkt, z. B. https://192.168.30.2:8006/"
+  description = "Proxmox-API-Endpunkt, z. B. https://10.20.10.75:8006/"
   type        = string
+  default = "https://10.20.10.75:8006/"
 }
 
 variable "proxmox_node_name" {

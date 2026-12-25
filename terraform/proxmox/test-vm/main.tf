@@ -78,7 +78,8 @@ resource "proxmox_virtual_environment_vm" "test_vm" {
   network_device {
     bridge = "vmbr0"
     model  = "virtio"
-    # Kein vlan_id: VM sendet ungetaggten Verkehr.
+    vlan_id = 80
+    # Kein vlan_id: für VM die ins Verwaltungs netz gehören. 
   }
 
   operating_system {
