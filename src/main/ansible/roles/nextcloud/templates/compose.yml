@@ -1,0 +1,83 @@
+services:
+  db:
+    image: "{{ postgres_image }}"
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: "{{ nextcloud_db_name }}"
+      POSTGRES_USER: "{{ nextcloud_db_user }}"
+      POSTGRES_PASSWORD: "${POSTGRES_PASSWORD}"
+    volumes:
+    - db:/var/lib/postgresql/data
+    networks:
+    - backend
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U {{ nextcloud_db_user }} -d {{ nextcloud_db_name }}" ]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: "{{ redis_image }}"
+    restart: unless-stopped
+    networks:
+    - backend
+    healthcheck:
+      test: [ "CMD", "redis-cli", "ping" ]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  app:
+    image: "{{ nextcloud_image }}"
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      POSTGRES_HOST: db
+      POSTGRES_DB: "{{ nextcloud_db_name }}"
+      POSTGRES_USER: "{{ nextcloud_db_user }}"
+      POSTGRES_PASSWORD: "${POSTGRES_PASSWORD}"
+      REDIS_HOST: redis
+
+      NEXTCLOUD_ADMIN_USER: "${NEXTCLOUD_ADMIN_USER}"
+      NEXTCLOUD_ADMIN_PASSWORD: "${NEXTCLOUD_ADMIN_PASSWORD}"
+      NEXTCLOUD_TRUSTED_DOMAINS: "{{ nextcloud_fqdn }} {{ nextcloud_ip }}"
+      NEXTCLOUD_DATA_DIR: /var/www/html/data
+
+      OVERWRITEHOST: "{{ nextcloud_fqdn }}"
+      OVERWRITEPROTOCOL: https
+      OVERWRITECLIURL: "https://{{ nextcloud_fqdn }}"
+      TRUSTED_PROXIES: "{{ nextcloud_ip }}"
+    volumes:
+    - nextcloud:/var/www/html
+    - "{{ nextcloud_data_dir }}:/var/www/html/data"
+    ports:
+    - "127.0.0.1:8080:80"
+    networks:
+    - backend
+
+  tls_proxy:
+    image: caddy:2
+    restart: unless-stopped
+    depends_on:
+    - app
+    ports:
+    - "10.20.80.20:8443:443"
+    volumes:
+    - ./Caddyfile:/etc/caddy/Caddyfile:ro
+    - ./certs:/certs:ro
+    - caddy_data:/data
+    - caddy_config:/config
+
+networks:
+  backend:
+    internal: true
+
+volumes:
+  db:
+  nextcloud:
+  caddy_data:
+  caddy_config:

@@ -1,0 +1,5 @@
+- name: Configure Nextcloud VM
+  hosts: nextcloud
+  become: true
+  roles:
+  - nextcloud

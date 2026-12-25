@@ -1,0 +1,25 @@
+nextcloud_fqdn: "cloud.dacomb.org"
+nextcloud_ip: "10.20.80.20"
+
+# Der Zertifikatsname muss zum Namen passen, den der interne Proxy
+# beim HTTPS-Backend-Zugriff verwendet.
+nextcloud_tls_cert_src: "files/certs/cloud.dacomb.org.crt"
+nextcloud_tls_key_src: "files/certs/cloud.dacomb.org.key"
+
+nextcloud_data_partition: "{{ nextcloud_data_device }}-part1"
+nextcloud_data_dir: "/srv/nextcloud-data"
+nextcloud_data_fstype: "ext4"
+
+# Nur für den ersten Lauf mit einer nachweislich neuen/leeren Disk auf true setzen.
+# Nach erfolgreicher Formatierung wieder auf false setzen.
+nextcloud_allow_initial_format: false
+
+nextcloud_app_dir: "/opt/nextcloud"
+
+# Zum Start eine konkrete Version setzen und Updates bewusst durchführen.
+nextcloud_image: "nextcloud:34.0.7-apache"
+postgres_image: "postgres:16"
+redis_image: "redis:7-alpine"
+
+nextcloud_db_name: "nextcloud"
+nextcloud_db_user: "nextcloud"
