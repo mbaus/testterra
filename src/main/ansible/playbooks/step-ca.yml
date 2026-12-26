@@ -3,6 +3,6 @@
   hosts: step_ca
   become: true
   roles:
-  - common
-  - docker_host
-  - step_ca
+    - common
+    - docker_host
+    - step_ca

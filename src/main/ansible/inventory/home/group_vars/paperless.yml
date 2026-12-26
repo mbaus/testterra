@@ -1,0 +1,9 @@
+storage_volumes:
+  - name: paperless-data
+    serial: paperless-data
+    mountpoint: /srv/paperless-data
+    filesystem: ext4
+    owner: "1000"
+    group: "1000"
+    mode: "0750"
+    

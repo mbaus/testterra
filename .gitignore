@@ -6,3 +6,4 @@
 *.tfplan
 .gradle/
 build/
+src/main/ansible/collections/

@@ -24,29 +24,29 @@ resource "proxmox_virtual_environment_vm" "service" {
     dedicated = each.value.memory_mb
   }
 
-  # Der geklonte Template-Datenträger muss im Template vorbereitet sein.
-  # Dieser Block setzt dessen Größe und M.2-ZFS-Datastore.
+  # OS-Disk auf dem schnellen M.2-ZFS.
   disk {
     datastore_id = var.fast_datastore_id
     interface    = "scsi0"
     size         = each.value.disk_gb
   }
 
-  # Große Nutzdaten auf HDD-ZFS. Bei 0 wird kein zusätzlicher Datenträger erzeugt.
+  # HDD-Daten-Disk nur für Services mit bulk_disk_gb > 0.
+  # Die eindeutige Seriennummer dient Ansible zur Suche im Gast.
   dynamic "disk" {
-  for_each = each.value.bulk_disk_gb > 0 ? [each.value.bulk_disk_gb] : []
+    for_each = each.value.bulk_disk_gb > 0 ? [each.value.bulk_disk_gb] : []
 
-  content {
-    datastore_id = var.bulk_datastore_id
-    interface    = "scsi1"
-    size         = disk.value
-
-    # Eindeutig und höchstens 20 Zeichen; nur sichere Zeichen verwenden.
-    serial = "${each.key}-data"
+    content {
+      datastore_id = var.bulk_datastore_id
+      interface    = "scsi1"
+      size         = disk.value
+      serial       = "${each.key}-data"
+    }
   }
-}
 
   initialization {
+    user_data_file_id = var.user_data_file_id
+
     datastore_id = var.fast_datastore_id
 
     ip_config {

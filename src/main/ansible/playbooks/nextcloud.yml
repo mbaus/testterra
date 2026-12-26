@@ -1,5 +1,6 @@
-- name: Configure Nextcloud VM
+- name: Configure Nextcloud storage
   hosts: nextcloud
   become: true
   roles:
+  - storage
   - nextcloud

@@ -8,13 +8,13 @@ variable "template_vm_id" {
 }
 
 variable "fast_datastore_id" {
-  description = "ZFS-Datastore auf dem M.2-Speicher"
+  description = "Datastore auf dem M.2-ZFS"
   type        = string
   default     = "local-zfs"
 }
 
 variable "bulk_datastore_id" {
-  description = "ZFS-Datastore auf den HDDs"
+  description = "Datastore auf dem HDD-ZFS"
   type        = string
   default     = "Tank"
 }
@@ -22,6 +22,10 @@ variable "bulk_datastore_id" {
 variable "proxmox_endpoint" {
   description = "Proxmox API endpoint"
   type        = string
+}
+
+variable "user_data_file_id" {
+  type = string
 }
 
 variable "services" {

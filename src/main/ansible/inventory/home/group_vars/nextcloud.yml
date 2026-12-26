@@ -6,14 +6,7 @@ nextcloud_ip: "10.20.80.20"
 nextcloud_tls_cert_src: "files/certs/cloud.dacomb.org.crt"
 nextcloud_tls_key_src: "files/certs/cloud.dacomb.org.key"
 
-nextcloud_data_partition: "{{ nextcloud_data_device }}-part1"
 nextcloud_data_dir: "/srv/nextcloud-data"
-nextcloud_data_fstype: "ext4"
-
-# Nur für den ersten Lauf mit einer nachweislich neuen/leeren Disk auf true setzen.
-# Nach erfolgreicher Formatierung wieder auf false setzen.
-nextcloud_allow_initial_format: false
-
 nextcloud_app_dir: "/opt/nextcloud"
 
 # Zum Start eine konkrete Version setzen und Updates bewusst durchführen.
@@ -23,3 +16,12 @@ redis_image: "redis:7-alpine"
 
 nextcloud_db_name: "nextcloud"
 nextcloud_db_user: "nextcloud"
+
+storage_volumes:
+  - name: nextcloud-data
+    serial: nextcloud-data
+    mountpoint: /srv/nextcloud-data
+    filesystem: ext4
+    owner: "33"
+    group: "33"
+    mode: "0750"
