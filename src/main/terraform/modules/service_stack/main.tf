@@ -1,3 +1,21 @@
+resource "proxmox_virtual_environment_file" "user_data" {
+  for_each = var.services
+
+  content_type = "snippets"
+  datastore_id = "local"
+  node_name    = var.proxmox_node
+
+  source_raw {
+    data = templatefile("${path.module}/cloud-init.yaml.tftpl", {
+      hostname = each.key
+      # weitere Template-Werte bei Bedarf ergänzen
+    })
+
+    file_name = "cloud-init-${each.key}.yaml"
+  }
+}
+
+
 resource "proxmox_virtual_environment_vm" "service" {
   for_each = var.services
 
@@ -45,7 +63,7 @@ resource "proxmox_virtual_environment_vm" "service" {
   }
 
   initialization {
-    user_data_file_id = var.user_data_file_id
+    user_data_file_id = proxmox_virtual_environment_file.user_data[each.key].id
 
     datastore_id = var.fast_datastore_id
 

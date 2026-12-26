@@ -24,10 +24,6 @@ variable "proxmox_endpoint" {
   type        = string
 }
 
-variable "user_data_file_id" {
-  type = string
-}
-
 variable "services" {
   type = map(object({
     vm_id        = number

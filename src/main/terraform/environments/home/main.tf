@@ -6,9 +6,6 @@ module "service_stack" {
   fast_datastore_id = var.fast_datastore_id
   bulk_datastore_id = var.bulk_datastore_id
 
-
-  user_data_file_id = "local:snippets/ansible-user.yaml"
-
   services = var.services
 
 }

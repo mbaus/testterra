@@ -61,7 +61,6 @@ resource "proxmox_virtual_environment_vm" "test_vm" {
   initialization {
     # Cloud-Init-Datenträger ebenfalls auf local-zfs ablegen.
     datastore_id = "local-zfs"
-     # user_data_file_id = proxmox_virtual_environment_file.ubuntu_cloud_init.id
 
     user_account {
       username = "ubuntu"
