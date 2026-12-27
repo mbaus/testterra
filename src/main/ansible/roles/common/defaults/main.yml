@@ -1,2 +1,8 @@
 ---
 common_timezone: Europe/Berlin
+timezone: "{{ common_timezone }}"
+app_data_dirs: []
+
+# Step-CA Truststore-Integration
+step_ca_root_cert_src: "/tmp/step_root_ca.crt"
+step_ca_install_root_cert: true

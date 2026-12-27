@@ -1,9 +1,11 @@
+---
 - name: Installiere Basiswerkzeuge
   ansible.builtin.package:
     name:
-    - ca-certificates
-    - curl
-    - vim
+      - ca-certificates
+      - curl
+      - vim
+      - jq
     state: present
 
 - name: Setze Zeitzone
@@ -18,3 +20,28 @@
     group: root
     mode: "0750"
   loop: "{{ app_data_dirs }}"
+  when: app_data_dirs | length > 0
+
+- name: Prüfe ob Step-CA Root-Zertifikat auf dem Controller vorliegt
+  ansible.builtin.stat:
+    path: "{{ step_ca_root_cert_src }}"
+  delegate_to: localhost
+  become: false
+  register: step_root_cert_file
+  when: step_ca_install_root_cert | bool
+
+- name: Installiere Step-CA Root-Zertifikat im System-Truststore
+  ansible.builtin.copy:
+    src: "{{ step_ca_root_cert_src }}"
+    dest: /usr/local/share/ca-certificates/step_root_ca.crt
+    owner: root
+    group: root
+    mode: "0644"
+  register: step_ca_cert_copied
+  when:
+    - step_ca_install_root_cert | bool
+    - step_root_cert_file.stat.exists
+
+- name: Aktualisiere System-CA-Zertifikate
+  ansible.builtin.command: update-ca-certificates
+  when: step_ca_cert_copied is changed
