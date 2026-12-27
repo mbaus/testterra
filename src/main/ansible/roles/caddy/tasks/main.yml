@@ -1,124 +1,64 @@
 ---
-- name: Prüfe Caddy-Rolle
-  ansible.builtin.assert:
-    that:
-    - caddy_role in ["internal", "dmz"]
-    fail_msg: "caddy_role muss 'internal' oder 'dmz' sein."
-
-- name: Installiere benötigte Paketwerkzeuge
+- name: Abhängigkeiten für Caddy APT-Repository installieren
   ansible.builtin.apt:
     name:
-    - ca-certificates
-    - curl
-    - gnupg
+      - debian-keyring
+      - debian-archive-keyring
+      - apt-transport-https
+      - curl
+      - gpg
     state: present
     update_cache: true
-  when: ansible_os_family == "Debian"
 
-- name: Lade Caddy-Repository-Schlüssel herunter
+- name: Caddy GPG-Key herunterladen
   ansible.builtin.get_url:
     url: https://dl.cloudsmith.io/public/caddy/stable/gpg.key
-    dest: /tmp/caddy-stable.asc
+    dest: /usr/share/keyrings/caddy-stable-archive-keyring.asc
     mode: "0644"
-  when: ansible_os_family == "Debian"
 
-- name: Installiere Caddy-Repository-Schlüssel
-  ansible.builtin.command:
-    cmd: >
-      gpg --dearmor --yes --output /usr/share/keyrings/caddy-stable-archive-keyring.gpg /tmp/caddy-stable.asc
-    creates: /usr/share/keyrings/caddy-stable-archive-keyring.gpg
-  when: ansible_os_family == "Debian"
+- name: Caddy APT-Repository hinzufügen
+  ansible.builtin.apt_repository:
+    repo: "deb [signed-by=/usr/share/keyrings/caddy-stable-archive-keyring.asc] https://cloudsmith.io any-version main"
+    filename: caddy-stable
+    state: present
 
-- name: Lade Caddy-APT-Repositorydefinition herunter
-  ansible.builtin.get_url:
-    url: https://dl.cloudsmith.io/public/caddy/stable/debian.deb.txt
-    dest: /etc/apt/sources.list.d/caddy-stable.list
-    mode: "0644"
-  when: ansible_os_family == "Debian"
-
-- name: Stelle Lesbarkeit des Repository-Schlüssels sicher
-  ansible.builtin.file:
-    path: /usr/share/keyrings/caddy-stable-archive-keyring.gpg
-    mode: "0644"
-  when: ansible_os_family == "Debian"
-
-- name: Installiere Caddy
+- name: Caddy installieren
   ansible.builtin.apt:
     name: caddy
     state: present
     update_cache: true
-  when: ansible_os_family == "Debian"
 
-- name: Erstelle Verzeichnis für PKI-Dateien
-  ansible.builtin.file:
-    path: /etc/caddy/pki
-    state: directory
-    owner: root
-    group: caddy
-    mode: "0750"
-
-- name: Prüfe erforderliche interne PKI-Dateien
-  ansible.builtin.stat:
-    path: "{{ item }}"
-  loop:
-  - "{{ caddy_stepca_root }}"
-  - "{{ caddy_internal_cert_file }}"
-  - "{{ caddy_internal_key_file }}"
-  register: caddy_pki_files
-  when: caddy_role == "internal"
-
-- name: Verlange bereitgestellte step-ca-Zertifikate für internen Proxy
-  ansible.builtin.assert:
-    that:
-    - item.stat.exists
-    fail_msg: >-
-      Eine benötigte step-ca-Datei fehlt: {{ item.item }}. Stelle Root-Zertifikat, Zertifikat und privaten Schlüssel bereit, bevor du die interne Caddy-Konfiguration ausrollst.
-  loop: "{{ caddy_pki_files.results }}"
-  when: caddy_role == "internal"
-
-- name: Prüfe step-ca-Root-Zertifikat für DMZ-Proxy
-  ansible.builtin.stat:
-    path: "{{ caddy_stepca_root }}"
-  register: caddy_stepca_root_stat
-  when: caddy_role == "dmz"
-
-- name: Verlange step-ca-Root-Zertifikat auf dem DMZ-Proxy
-  ansible.builtin.assert:
-    that:
-    - caddy_stepca_root_stat.stat.exists
-    fail_msg: "Das step-ca-Root-Zertifikat fehlt auf dem DMZ-Caddy."
-
-- name: Installiere step-ca-Root-Zertifikat auf dem DMZ-Proxy
-  ansible.builtin.file:
-    path: "{{ caddy_stepca_root }}"
-    owner: root
+- name: Step-CA Root-Zertifikat auf Caddy kopieren
+  ansible.builtin.copy:
+    src: "{{ caddy_root_ca_src }}"
+    dest: /etc/caddy/step_root_ca.crt
+    owner: caddy
     group: caddy
     mode: "0644"
-  when: caddy_role == "dmz"
+  notify: Reload caddy
 
-- name: Installiere interne Caddy-Konfiguration
+- name: Step-CA Root-Zertifikat im System-Truststore installieren
+  ansible.builtin.copy:
+    src: "{{ caddy_root_ca_src }}"
+    dest: /usr/local/share/ca-certificates/step_root_ca.crt
+    mode: "0644"
+  register: system_ca_cert
+
+- name: System-Zertifikate aktualisieren
+  ansible.builtin.command: update-ca-certificates
+  when: system_ca_cert.changed
+
+- name: Caddyfile aus Template generieren
   ansible.builtin.template:
-    src: Caddyfile.internal.j2
-    dest: "{{ caddy_config_path }}"
-    owner: root
+    src: Caddyfile.j2
+    dest: /etc/caddy/Caddyfile
+    owner: caddy
     group: caddy
     mode: "0640"
-    validate: "caddy validate --config %s --adapter caddyfile"
-  notify: Validate and reload Caddy
-  when: caddy_role == "internal"
+    validate: "caddy validate --config %s"
+  notify: Reload caddy
 
-- name: Installiere DMZ-Caddy-Konfiguration
-  ansible.builtin.template:
-    src: Caddyfile.dmz.j2
-    dest: "{{ caddy_config_path }}"
-    owner: root
-    group: caddy
-    mode: "0640"
-    validate: "caddy validate --config %s --adapter caddyfile"
-  notify: Validate and reload Caddy
-  when: caddy_role == "dmz"
-
-- name: Stelle sicher, dass Caddy aktiviert und gestartet ist
+- name: Caddy Dienst starten und aktivieren
   ansible.builtin.systemd:
     name: caddy
     enabled: true

@@ -1,42 +1,7 @@
----
-caddy_role: internal
+caddy_role_type: "internal" # "dmz" oder "internal"
+caddy_email: "admin@deinedomain.de"
+caddy_step_ca_acme_url: "https://deinedomain.de"
+caddy_root_ca_src: "/tmp/step_root_ca.crt"
 
-caddy_config_path: /etc/caddy/Caddyfile
-
-# Root-Zertifikat der internen step-ca.
-caddy_stepca_root: /etc/caddy/pki/step-ca-root.crt
-
-# Zertifikat und Schlüssel des internen Caddy.
-# Die Dateien müssen vor dem Anwenden der Rolle aus step-ca stammen.
-caddy_internal_cert_file: /etc/caddy/pki/caddy-internal.crt
-caddy_internal_key_file: /etc/caddy/pki/caddy-internal.key
-
-# Zertifikatname, den der DMZ-Caddy beim internen Proxy verifizieren soll.
-caddy_internal_tls_name: caddy-internal.home.arpa
-caddy_internal_upstream: 10.20.80.10:443
-
-# Interne Caddy-Upstreams. Die Backends müssen HTTPS anbieten und
-# Zertifikate besitzen, denen step-ca vertraut.
-caddy_backends:
-  cloud:
-    upstream: 10.20.80.20:443
-    tls_name: nextcloud.home.arpa
-  office:
-    upstream: 10.20.80.21:443
-    tls_name: euro-office.home.arpa
-  paperless:
-    upstream: 10.20.80.22:443
-    tls_name: paperless.home.arpa
-  immich:
-    upstream: 10.20.80.23:443
-    tls_name: immich.home.arpa
-
-# Öffentliche Hostnamen. Die DMZ-Konfiguration verwendet Caddys
-# automatische Zertifikatsverwaltung; externe Freigabe ist separat.
-caddy_public_sites:
-- cloud.dacomb.org
-- office.dacomb.org
-- paperless.dacomb.org
-- immich.dacomb.org
-
-caddy_email: ""
+# Liste der Dienste (wird in group_vars oder host_vars definiert)
+caddy_services: []

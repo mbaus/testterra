@@ -24,6 +24,24 @@ variable "proxmox_endpoint" {
   type        = string
 }
 
+# --- NEU: UniFi UDM-SE Variablen ---
+variable "unifi_api_url" {
+  description = "URL deiner UDM-SE (z. B. https://10.20.10.1)"
+  type        = string
+}
+
+variable "unifi_api_key" {
+  description = "Lokaler API-Key aus der UDM-SE (Settings -> Control Plane -> Integrations)"
+  type        = string
+  sensitive   = true
+}
+
+variable "domain_name" {
+  description = "Deine Hauptdomain (z. B. dacomb.org)"
+  type        = string
+}
+
+# --- ERWEITERT: Services Map ---
 variable "services" {
   type = map(object({
     vm_id        = number
@@ -36,5 +54,12 @@ variable "services" {
     vlan_id      = optional(number)
     mac_address  = string
     started      = bool
+    # Neue Felder für UniFi DHCP/DNS & Caddy:
+    ip_address      = string                # Feste IP für DHCP-Reservierung
+    subdomain       = optional(string)      # z. B. "nextcloud" -> ergibt nextcloud.<domain_name>
+    backend_port    = optional(number, 443) # Port auf dem Zielserver
+    backend_proto   = optional(string, "https")
+    expose_external = optional(bool, false) # Soll über DMZ-Caddy ins Internet?
+    mtls            = optional(bool, false) # Client-Zertifikat erforderlich?
   }))
 }

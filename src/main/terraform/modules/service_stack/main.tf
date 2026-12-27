@@ -7,7 +7,7 @@ resource "proxmox_virtual_environment_file" "user_data" {
 
   source_raw {
     data = templatefile("${path.module}/cloud-init.yaml.tftpl", {
-      hostname = each.key
+      hostname = each.value.name
       # weitere Template-Werte bei Bedarf ergänzen
     })
 

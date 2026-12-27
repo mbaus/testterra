@@ -4,7 +4,7 @@ services:
     image: "{{ step_ca_image }}"
     container_name: "{{ step_ca_container_name }}"
     restart: unless-stopped
-    command: ["step-ca", "/home/step/config/ca.json"]
+    command: ["step-ca", "/home/step/config/ca.json" "--password-file", "/home/step/secrets/password"]
     ports:
       - "{{ step_ca_listen_address }}:9000:9000"
     volumes:

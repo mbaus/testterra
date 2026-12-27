@@ -1,6 +1,6 @@
 # ansible/roles/step_ca/handlers/main.yml
-- name: Restart step-ca
-  community.docker.docker_compose_v2:
-    project_src: "{{ step_ca_dir }}"
-    state: restarted
-  become: true
+---
+- name: Reload step-ca
+  ansible.builtin.systemd:
+    name: step-ca
+    state: reloaded
