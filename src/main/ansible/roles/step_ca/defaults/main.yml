@@ -1,8 +1,17 @@
 # ansible/roles/step_ca/defaults/main.yml
-step_ca_dir: /opt/step-ca
-step_ca_image: smallstep/step-ca:latest
-step_ca_container_name: step-ca
-step_ca_listen_address: "0.0.0.0:9000"
+step_ca_user: "step"
+step_ca_path: "/etc/step-ca"
+step_ca_dns: "ca.intern.dacomb.org"
+step_ca_address: ":443"
+step_ca_provisioner: "admin@dacomb.org"
+step_ca_password: "{{ vault_step_ca_password }}" # In Ansible Vault speichern!
 
-# Für den vorgesehenen internen DNS-Namen.
-step_ca_dns_name: "step-ca.home.dacomb.org"
+# X.509 Daten für Root & Intermediate
+step_ca_org: "IT-Beratung Martin Baus"
+step_ca_country: "DE"
+step_ca_root_cn: "IT-Beratung Martin Baus Root CA"
+step_ca_intermediate_cn: "IT-Beratung Martin Baus Intermediate CA"
+
+# Laufzeiten (angepasst für mTLS ohne OCSP)
+step_ca_default_duration: "24h"
+step_ca_max_duration: "168h"

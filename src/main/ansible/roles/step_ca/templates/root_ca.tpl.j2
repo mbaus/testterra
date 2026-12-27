@@ -1,0 +1,17 @@
+{
+  "subject": {
+    "country": "{{ step_ca_country }}",
+    "organization": "{{ step_ca_org }}",
+    "commonName": "{{ step_ca_root_cn }}"
+  },
+  "issuer": {
+    "country": "{{ step_ca_country }}",
+    "organization": "{{ step_ca_org }}",
+    "commonName": "{{ step_ca_root_cn }}"
+  },
+  "keyUsage": ["certSign", "crlSign"],
+  "basicConstraints": {
+    "isCA": true,
+    "maxPathLen": 1
+  }
+}

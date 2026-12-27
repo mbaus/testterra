@@ -19,6 +19,7 @@ package_update: true
 packages:
   - qemu-guest-agent
   - ca-certificates
+  - jq
 
 runcmd:
   - systemctl enable --now qemu-guest-agent
