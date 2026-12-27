@@ -1,0 +1,91 @@
+---
+- name: Benötigte Pakete für Mailcow & Step-CLI installieren
+  ansible.builtin.apt:
+    name:
+      - git
+      - curl
+      - jq
+      - openssl
+    state: present
+    update_cache: true
+
+- name: step-cli installieren (für automatische IMAPS/SMTPS-Zertifikate)
+  ansible.builtin.apt:
+    deb: "https://smallstep.com"
+
+- name: Verzeichnisse auf der ZFS-Bulk-Disk anlegen
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+  loop:
+    - "{{ mailcow_data_dir }}"
+    - "{{ mailcow_data_dir }}/vmail"
+    - "{{ mailcow_backup_dir }}"
+
+- name: Mailcow-Repository klonen
+  ansible.builtin.git:
+    repo: "https://github.com"
+    dest: "{{ mailcow_dir }}"
+    version: master
+    update: false
+
+- name: mailcow.conf aus Template erzeugen
+  ansible.builtin.template:
+    src: mailcow.conf.j2
+    dest: "{{ mailcow_dir }}/mailcow.conf"
+    owner: root
+    group: root
+    mode: "0600"
+  notify: Restart mailcow
+
+- name: Step-CA Root-Zertifikat für Mailcow-Postfix/Dovecot bereitstellen
+  ansible.builtin.copy:
+    src: "{{ mailcow_step_ca_root }}"
+    dest: "{{ mailcow_dir }}/data/assets/ssl/ca.pem"
+    remote_src: true
+    mode: "0644"
+
+- name: Initiales TLS-Zertifikat für IMAP/SMTP von Step-CA holen (falls noch nicht vorhanden)
+  ansible.builtin.shell: |
+    step ca certificate "{{ mailcow_hostname }}" \
+      "{{ mailcow_dir }}/data/assets/ssl/cert.pem" \
+      "{{ mailcow_dir }}/data/assets/ssl/key.pem" \
+      --ca-url "{{ mailcow_step_ca_url }}" \
+      --root "{{ mailcow_step_ca_root }}" \
+      --provisioner acme \
+      --not-after 720h \
+      --force
+  args:
+    creates: "{{ mailcow_dir }}/data/assets/ssl/cert.pem"
+  notify: Restart mailcow
+
+- name: Täglichen Cronjob für Zertifikatserneuerung (IMAP/SMTP) einrichten
+  ansible.builtin.cron:
+    name: "Renew Mailcow Step-CA TLS certificate"
+    minute: "15"
+    hour: "3"
+    job: >
+      /usr/bin/step ca renew --force
+      {{ mailcow_dir }}/data/assets/ssl/cert.pem
+      {{ mailcow_dir }}/data/assets/ssl/key.pem
+      --ca-url {{ mailcow_step_ca_url }}
+      --root {{ mailcow_step_ca_root }} &&
+      docker compose -f {{ mailcow_dir }}/docker-compose.yml restart postfix-mailcow dovecot-mailcow nginx-mailcow
+
+- name: Tägliches Langzeit-Backup von Mailcow auf ZFS-Storage einrichten
+  ansible.builtin.cron:
+    name: "Mailcow Daily Backup"
+    minute: "30"
+    hour: "2"
+    job: >
+      MAILCOW_BACKUP_LOCATION={{ mailcow_backup_dir }}
+      {{ mailcow_dir }}/helper-scripts/backup_and_restore.sh backup all --delete-days {{ mailcow_backup_retention_days }} >/dev/null 2>&1
+
+- name: Mailcow Container-Stack pullen und starten
+  community.docker.docker_compose_v2:
+    project_src: "{{ mailcow_dir }}"
+    pull: missing
+    state: present

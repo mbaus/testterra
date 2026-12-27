@@ -61,5 +61,6 @@ variable "services" {
     backend_proto   = optional(string, "https")
     expose_external = optional(bool, false) # Soll über DMZ-Caddy ins Internet?
     mtls            = optional(bool, false) # Client-Zertifikat erforderlich?
+    admin_paths = optional(list(string), []) # Auschluss von Admin oberflächen für extern und nicht admins
   }))
 }

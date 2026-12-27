@@ -20,3 +20,16 @@
     caddy_services: "{{ all_services }}"
   roles:
     - caddy
+
+- name: 4. Mailcow Mailserver
+  hosts: mailserver
+  become: true
+  vars:
+    storage_volumes:
+      - name: mailcow-data
+        serial: "{{ bulk_disk_serial }}"
+        mountpoint: /srv/data
+        fstype: ext4
+  roles:
+    - storage
+    - mailcow

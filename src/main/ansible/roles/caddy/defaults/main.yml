@@ -1,6 +1,6 @@
 caddy_role_type: "internal" # "dmz" oder "internal"
-caddy_email: "admin@deinedomain.de"
-caddy_step_ca_acme_url: "https://deinedomain.de"
+caddy_email: "admin@dacomb.org"
+caddy_step_ca_acme_url: "{{ caddy_step_ca_acme_url | default('https://dacomb.org') }}"
 caddy_root_ca_src: "/tmp/step_root_ca.crt"
 
 # Liste der Dienste (wird in group_vars oder host_vars definiert)

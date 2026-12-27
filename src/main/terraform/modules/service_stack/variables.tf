@@ -33,5 +33,6 @@ variable "services" {
     backend_proto   = optional(string, "https")
     expose_external = optional(bool, false)
     mtls            = optional(bool, false)
+    admin_paths = optional(list(string), [])
   }))
 }
