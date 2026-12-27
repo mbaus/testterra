@@ -1,0 +1,75 @@
+---
+- name: Installiere Docker Engine & Compose Plugin
+  ansible.builtin.apt:
+    name:
+      - docker.io
+      - docker-compose-v2
+      - python3-docker
+    state: present
+    update_cache: true
+
+- name: Aktiviere Docker Dienst
+  ansible.builtin.systemd:
+    name: docker
+    enabled: true
+    state: started
+
+- name: Erstelle gemeinsames Docker-Proxy-Netzwerk
+  community.docker.docker_network:
+    name: proxy_net
+    state: present
+
+- name: Erstelle Verzeichnisse für App-Caddy-Sidecar
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: directory
+    mode: "0755"
+  loop:
+    - /opt/app-proxy
+    - /srv/data/app-proxy
+
+- name: Konfiguriere lokalen Caddy-Sidecar (TLS via Step-CA für Backend-Traffic)
+  when: service_fqdn is defined and app_internal_upstream is defined
+  block:
+    - name: Schreibe Caddyfile für Backend-VM
+      ansible.builtin.copy:
+        dest: /opt/app-proxy/Caddyfile
+        mode: "0644"
+        content: |
+          {
+            admin off
+            acme_ca https://step-ca.dacomb.org
+            acme_ca_root /etc/caddy/step_root_ca.crt
+          }
+          {{ service_fqdn }} {
+            reverse_proxy {{ app_internal_upstream }}
+          }
+      notify: Restart app-proxy
+
+    - name: Schreibe docker-compose.yml für Backend-Caddy
+      ansible.builtin.copy:
+        dest: /opt/app-proxy/docker-compose.yml
+        mode: "0644"
+        content: |
+          services:
+            caddy:
+              image: caddy:2-alpine
+              container_name: app-proxy
+              restart: unless-stopped
+              ports:
+                - "443:443"
+              volumes:
+                - /opt/app-proxy/Caddyfile:/etc/caddy/Caddyfile:ro
+                - /usr/local/share/ca-certificates/step_root_ca.crt:/etc/caddy/step_root_ca.crt:ro
+                - /srv/data/app-proxy:/data
+              networks:
+                - proxy_net
+          networks:
+            proxy_net:
+              external: true
+      notify: Restart app-proxy
+
+    - name: Starte Backend-Caddy-Sidecar
+      community.docker.docker_compose_v2:
+        project_src: /opt/app-proxy
+        state: present

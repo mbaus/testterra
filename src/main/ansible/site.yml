@@ -5,23 +5,14 @@
   roles:
     - step_ca
 
-- name: 2. DMZ Caddy konfigurieren (nur externe Dienste + Let's Encrypt)
-  hosts: caddy-dmz
+- name: 2. Haupt-Proxies konfigurieren (DMZ & Internal Caddy)
+  hosts: proxies
   become: true
-  vars:
-    caddy_services: "{{ all_services | selectattr('expose_external', 'equalto', true) | list }}"
   roles:
+    - common
     - caddy
 
-- name: 3. Internen Caddy konfigurieren (alle Dienste + Step-CA ACME)
-  hosts: caddy-intern
-  become: true
-  vars:
-    caddy_services: "{{ all_services }}"
-  roles:
-    - caddy
-
-- name: 4. Mailcow Mailserver
+- name: 3. Mailserver (Mailcow)
   hosts: mailserver
   become: true
   vars:
@@ -31,5 +22,73 @@
         mountpoint: /srv/data
         fstype: ext4
   roles:
+    - common
     - storage
     - mailcow
+
+- name: 4. Paperless-ngx
+  hosts: paperless
+  become: true
+  vars:
+    app_internal_upstream: "paperless:8000"
+    storage_volumes:
+      - name: paperless
+        serial: "{{ bulk_disk_serial }}"
+        mountpoint: /srv/data
+        fstype: ext4
+  roles:
+    - common
+    - storage
+    - docker_host
+    - paperless_ngx
+
+# Analog für immich (immich-server:2283), 
+- name: 5. Immich
+  hosts: immich
+  become: true
+  vars:
+    app_internal_upstream: "immich:2283"
+    storage_volumes:
+      - name: immich
+        serial: "{{ bulk_disk_serial }}"
+        mountpoint: /srv/data
+        fstype: ext4
+  roles:
+    - common
+    - storage
+    - docker_host
+    - immich
+
+#nextcloud (nextcloud:80) 
+- name: 6. NextCloude
+  hosts: nextcloud
+  become: true
+  vars:
+    app_internal_upstream: "nextcloud:80"
+    storage_volumes:
+      - name: nextcloud
+        serial: "{{ bulk_disk_serial }}"
+        mountpoint: /srv/data
+        fstype: ext4
+  roles:
+    - common
+    - storage
+    - docker_host
+    - nextcloud
+
+# n8n (n8n:5678)
+- name: 7. n8n
+  hosts: n8n
+  become: true
+  vars:
+    app_internal_upstream: "n8n:5678"
+    storage_volumes:
+      - name: n8n
+        serial: "{{ bulk_disk_serial }}"
+        mountpoint: /srv/data
+        fstype: ext4
+  roles:
+    - common
+    - storage
+    - docker_host
+    - n8n
