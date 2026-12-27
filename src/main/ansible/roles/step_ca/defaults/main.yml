@@ -5,15 +5,15 @@ step_ca_container_name: step-ca
 step_ca_listen_address: "0.0.0.0:9000"
 
 # DNS-Name für die CA (passt zu deinem Schema home.dacomb.org)
-step_ca_dns_name: "step-ca.home.dacomb.org"
+step_ca_dns_name: "step-ca.dacomb.org"
 step_ca_provisioner: "admin@dacomb.org"
 step_ca_password: "{{ vault_step_ca_password }}"
 
 # Benutzerdefinierte X.509-Daten für Root & Intermediate
-step_ca_org: "Dacomb Home"
+step_ca_org: "IT-Beratung Martin Baus"
 step_ca_country: "DE"
-step_ca_root_cn: "Dacomb Home Root CA"
-step_ca_intermediate_cn: "Dacomb Home Intermediate CA"
+step_ca_root_cn: "IT-Beratung Martin Baus Root CA"
+step_ca_intermediate_cn: "IT-Beratung Martin Baus Intermediate CA"
 
 # Laufzeiten (für mTLS ohne OCSP)
 step_ca_default_duration: "24h"
