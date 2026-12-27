@@ -1,28 +1,28 @@
 {
-    email {{ caddy_email }}
-{% if caddy_role_type == 'internal' %}
-    acme_ca {{ caddy_step_ca_acme_url }}
-    acme_ca_root /etc/caddy/step_root_ca.crt
+	admin off
+{% if caddy_role == 'internal' %}
+	acme_ca {{ caddy_stepca_acme_url }}
+	acme_ca_root {{ caddy_stepca_root }}
 {% endif %}
 }
 
 {% for service in caddy_services %}
 {{ service.fqdn }} {
 {% if service.mtls | default(false) %}
-    tls {
-        client_auth {
-            mode require_and_verify
-            trust_pool file /etc/caddy/step_root_ca.crt
-        }
-    }
+	tls {
+		client_auth {
+			mode require_and_verify
+			trust_pool file {{ caddy_stepca_root }}
+		}
+	}
 {% endif %}
 
-    reverse_proxy {{ service.backend_url }} {
-{% if service.backend_url.startswith('https://') %}
-        transport http {
-            tls_trusted_ca_certs /etc/caddy/step_root_ca.crt
-        }
-{% endif %}
-    }
+	reverse_proxy {{ service.backend_url }} {
+		transport http {
+			tls_trust_pool file {{ caddy_stepca_root }}
+			tls_server_name {{ service.fqdn }}
+		}
+	}
 }
 {% endfor %}
+
