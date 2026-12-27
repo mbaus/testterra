@@ -1,0 +1,2288 @@
+{
+  "address": "module.service_stack.proxmox_virtual_environment_file.user_data[\"dmz_caddy\"]",
+  "mode": "managed",
+  "type": "proxmox_virtual_environment_file",
+  "name": "user_data",
+  "index": "dmz_caddy",
+  "provider_name": "registry.terraform.io/bpg/proxmox",
+  "schema_version": 0,
+  "values": {
+    "content_type": "snippets",
+    "datastore_id": "local",
+    "file_mode": null,
+    "file_modification_date": null,
+    "file_name": "cloud-init-dmz_caddy.yaml",
+    "file_size": null,
+    "file_tag": null,
+    "id": "local:snippets/cloud-init-dmz_caddy.yaml",
+    "node_name": "proxmox",
+    "overwrite": true,
+    "source_file": [],
+    "source_raw": [
+      {
+        "data": "#cloud-config\npreserve_hostname: false\nhostname: dmz_caddy\nmanage_etc_hosts: true\n\nusers:\n  - name: ansible\n    groups: [sudo]\n    shell: /bin/bash\n    lock_passwd: true\n    sudo: [\"ALL=(ALL) NOPASSWD:ALL\"]\n    ssh_authorized_keys:\n      - ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAILCOu2kn7R2kANGo7L33dpTR6xR9YK/B3rrkpnFZn>\n\nssh_pwauth: false\ndisable_root: true\n\npackage_update: true\npackages:\n  - qemu-guest-agent\n  - ca-certificates\n\nruncmd:\n  - systemctl enable --now qemu-guest-agent\n",
+        "file_name": "cloud-init-dmz_caddy.yaml",
+        "resize": 0
+      }
+    ],
+    "timeout_upload": 1800
+  },
+  "sensitive_values": {
+    "source_file": [],
+    "source_raw": [
+      {}
+    ]
+  }
+}
+{
+  "address": "module.service_stack.proxmox_virtual_environment_file.user_data[\"euro_office\"]",
+  "mode": "managed",
+  "type": "proxmox_virtual_environment_file",
+  "name": "user_data",
+  "index": "euro_office",
+  "provider_name": "registry.terraform.io/bpg/proxmox",
+  "schema_version": 0,
+  "values": {
+    "content_type": "snippets",
+    "datastore_id": "local",
+    "file_mode": null,
+    "file_modification_date": null,
+    "file_name": "cloud-init-euro_office.yaml",
+    "file_size": null,
+    "file_tag": null,
+    "id": "local:snippets/cloud-init-euro_office.yaml",
+    "node_name": "proxmox",
+    "overwrite": true,
+    "source_file": [],
+    "source_raw": [
+      {
+        "data": "#cloud-config\npreserve_hostname: false\nhostname: euro_office\nmanage_etc_hosts: true\n\nusers:\n  - name: ansible\n    groups: [sudo]\n    shell: /bin/bash\n    lock_passwd: true\n    sudo: [\"ALL=(ALL) NOPASSWD:ALL\"]\n    ssh_authorized_keys:\n      - ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAILCOu2kn7R2kANGo7L33dpTR6xR9YK/B3rrkpnFZn>\n\nssh_pwauth: false\ndisable_root: true\n\npackage_update: true\npackages:\n  - qemu-guest-agent\n  - ca-certificates\n\nruncmd:\n  - systemctl enable --now qemu-guest-agent\n",
+        "file_name": "cloud-init-euro_office.yaml",
+        "resize": 0
+      }
+    ],
+    "timeout_upload": 1800
+  },
+  "sensitive_values": {
+    "source_file": [],
+    "source_raw": [
+      {}
+    ]
+  }
+}
+{
+  "address": "module.service_stack.proxmox_virtual_environment_file.user_data[\"immich\"]",
+  "mode": "managed",
+  "type": "proxmox_virtual_environment_file",
+  "name": "user_data",
+  "index": "immich",
+  "provider_name": "registry.terraform.io/bpg/proxmox",
+  "schema_version": 0,
+  "values": {
+    "content_type": "snippets",
+    "datastore_id": "local",
+    "file_mode": null,
+    "file_modification_date": null,
+    "file_name": "cloud-init-immich.yaml",
+    "file_size": null,
+    "file_tag": null,
+    "id": "local:snippets/cloud-init-immich.yaml",
+    "node_name": "proxmox",
+    "overwrite": true,
+    "source_file": [],
+    "source_raw": [
+      {
+        "data": "#cloud-config\npreserve_hostname: false\nhostname: immich\nmanage_etc_hosts: true\n\nusers:\n  - name: ansible\n    groups: [sudo]\n    shell: /bin/bash\n    lock_passwd: true\n    sudo: [\"ALL=(ALL) NOPASSWD:ALL\"]\n    ssh_authorized_keys:\n      - ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAILCOu2kn7R2kANGo7L33dpTR6xR9YK/B3rrkpnFZn>\n\nssh_pwauth: false\ndisable_root: true\n\npackage_update: true\npackages:\n  - qemu-guest-agent\n  - ca-certificates\n\nruncmd:\n  - systemctl enable --now qemu-guest-agent\n",
+        "file_name": "cloud-init-immich.yaml",
+        "resize": 0
+      }
+    ],
+    "timeout_upload": 1800
+  },
+  "sensitive_values": {
+    "source_file": [],
+    "source_raw": [
+      {}
+    ]
+  }
+}
+{
+  "address": "module.service_stack.proxmox_virtual_environment_file.user_data[\"internal_caddy\"]",
+  "mode": "managed",
+  "type": "proxmox_virtual_environment_file",
+  "name": "user_data",
+  "index": "internal_caddy",
+  "provider_name": "registry.terraform.io/bpg/proxmox",
+  "schema_version": 0,
+  "values": {
+    "content_type": "snippets",
+    "datastore_id": "local",
+    "file_mode": null,
+    "file_modification_date": null,
+    "file_name": "cloud-init-internal_caddy.yaml",
+    "file_size": null,
+    "file_tag": null,
+    "id": "local:snippets/cloud-init-internal_caddy.yaml",
+    "node_name": "proxmox",
+    "overwrite": true,
+    "source_file": [],
+    "source_raw": [
+      {
+        "data": "#cloud-config\npreserve_hostname: false\nhostname: internal_caddy\nmanage_etc_hosts: true\n\nusers:\n  - name: ansible\n    groups: [sudo]\n    shell: /bin/bash\n    lock_passwd: true\n    sudo: [\"ALL=(ALL) NOPASSWD:ALL\"]\n    ssh_authorized_keys:\n      - ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAILCOu2kn7R2kANGo7L33dpTR6xR9YK/B3rrkpnFZn>\n\nssh_pwauth: false\ndisable_root: true\n\npackage_update: true\npackages:\n  - qemu-guest-agent\n  - ca-certificates\n\nruncmd:\n  - systemctl enable --now qemu-guest-agent\n",
+        "file_name": "cloud-init-internal_caddy.yaml",
+        "resize": 0
+      }
+    ],
+    "timeout_upload": 1800
+  },
+  "sensitive_values": {
+    "source_file": [],
+    "source_raw": [
+      {}
+    ]
+  }
+}
+{
+  "address": "module.service_stack.proxmox_virtual_environment_file.user_data[\"nextcloud\"]",
+  "mode": "managed",
+  "type": "proxmox_virtual_environment_file",
+  "name": "user_data",
+  "index": "nextcloud",
+  "provider_name": "registry.terraform.io/bpg/proxmox",
+  "schema_version": 0,
+  "values": {
+    "content_type": "snippets",
+    "datastore_id": "local",
+    "file_mode": null,
+    "file_modification_date": null,
+    "file_name": "cloud-init-nextcloud.yaml",
+    "file_size": null,
+    "file_tag": null,
+    "id": "local:snippets/cloud-init-nextcloud.yaml",
+    "node_name": "proxmox",
+    "overwrite": true,
+    "source_file": [],
+    "source_raw": [
+      {
+        "data": "#cloud-config\npreserve_hostname: false\nhostname: nextcloud\nmanage_etc_hosts: true\n\nusers:\n  - name: ansible\n    groups: [sudo]\n    shell: /bin/bash\n    lock_passwd: true\n    sudo: [\"ALL=(ALL) NOPASSWD:ALL\"]\n    ssh_authorized_keys:\n      - ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAILCOu2kn7R2kANGo7L33dpTR6xR9YK/B3rrkpnFZn>\n\nssh_pwauth: false\ndisable_root: true\n\npackage_update: true\npackages:\n  - qemu-guest-agent\n  - ca-certificates\n\nruncmd:\n  - systemctl enable --now qemu-guest-agent\n",
+        "file_name": "cloud-init-nextcloud.yaml",
+        "resize": 0
+      }
+    ],
+    "timeout_upload": 1800
+  },
+  "sensitive_values": {
+    "source_file": [],
+    "source_raw": [
+      {}
+    ]
+  }
+}
+{
+  "address": "module.service_stack.proxmox_virtual_environment_file.user_data[\"paperless\"]",
+  "mode": "managed",
+  "type": "proxmox_virtual_environment_file",
+  "name": "user_data",
+  "index": "paperless",
+  "provider_name": "registry.terraform.io/bpg/proxmox",
+  "schema_version": 0,
+  "values": {
+    "content_type": "snippets",
+    "datastore_id": "local",
+    "file_mode": null,
+    "file_modification_date": null,
+    "file_name": "cloud-init-paperless.yaml",
+    "file_size": null,
+    "file_tag": null,
+    "id": "local:snippets/cloud-init-paperless.yaml",
+    "node_name": "proxmox",
+    "overwrite": true,
+    "source_file": [],
+    "source_raw": [
+      {
+        "data": "#cloud-config\npreserve_hostname: false\nhostname: paperless\nmanage_etc_hosts: true\n\nusers:\n  - name: ansible\n    groups: [sudo]\n    shell: /bin/bash\n    lock_passwd: true\n    sudo: [\"ALL=(ALL) NOPASSWD:ALL\"]\n    ssh_authorized_keys:\n      - ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAILCOu2kn7R2kANGo7L33dpTR6xR9YK/B3rrkpnFZn>\n\nssh_pwauth: false\ndisable_root: true\n\npackage_update: true\npackages:\n  - qemu-guest-agent\n  - ca-certificates\n\nruncmd:\n  - systemctl enable --now qemu-guest-agent\n",
+        "file_name": "cloud-init-paperless.yaml",
+        "resize": 0
+      }
+    ],
+    "timeout_upload": 1800
+  },
+  "sensitive_values": {
+    "source_file": [],
+    "source_raw": [
+      {}
+    ]
+  }
+}
+{
+  "address": "module.service_stack.proxmox_virtual_environment_file.user_data[\"step_ca\"]",
+  "mode": "managed",
+  "type": "proxmox_virtual_environment_file",
+  "name": "user_data",
+  "index": "step_ca",
+  "provider_name": "registry.terraform.io/bpg/proxmox",
+  "schema_version": 0,
+  "values": {
+    "content_type": "snippets",
+    "datastore_id": "local",
+    "file_mode": null,
+    "file_modification_date": null,
+    "file_name": "cloud-init-step_ca.yaml",
+    "file_size": null,
+    "file_tag": null,
+    "id": "local:snippets/cloud-init-step_ca.yaml",
+    "node_name": "proxmox",
+    "overwrite": true,
+    "source_file": [],
+    "source_raw": [
+      {
+        "data": "#cloud-config\npreserve_hostname: false\nhostname: step_ca\nmanage_etc_hosts: true\n\nusers:\n  - name: ansible\n    groups: [sudo]\n    shell: /bin/bash\n    lock_passwd: true\n    sudo: [\"ALL=(ALL) NOPASSWD:ALL\"]\n    ssh_authorized_keys:\n      - ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAILCOu2kn7R2kANGo7L33dpTR6xR9YK/B3rrkpnFZn>\n\nssh_pwauth: false\ndisable_root: true\n\npackage_update: true\npackages:\n  - qemu-guest-agent\n  - ca-certificates\n\nruncmd:\n  - systemctl enable --now qemu-guest-agent\n",
+        "file_name": "cloud-init-step_ca.yaml",
+        "resize": 0
+      }
+    ],
+    "timeout_upload": 1800
+  },
+  "sensitive_values": {
+    "source_file": [],
+    "source_raw": [
+      {}
+    ]
+  }
+}
+{
+  "address": "module.service_stack.proxmox_virtual_environment_vm.service[\"dmz_caddy\"]",
+  "mode": "managed",
+  "type": "proxmox_virtual_environment_vm",
+  "name": "service",
+  "index": "dmz_caddy",
+  "provider_name": "registry.terraform.io/bpg/proxmox",
+  "schema_version": 0,
+  "values": {
+    "acpi": true,
+    "agent": [
+      {
+        "enabled": true,
+        "timeout": "15m",
+        "trim": false,
+        "type": "virtio",
+        "wait_for_ip": []
+      }
+    ],
+    "amd_sev": [],
+    "audio_device": [],
+    "bios": "seabios",
+    "boot_order": [
+      "scsi0"
+    ],
+    "cdrom": [],
+    "clone": [
+      {
+        "datastore_id": "",
+        "full": true,
+        "node_name": "",
+        "retries": 1,
+        "vm_id": 9000
+      }
+    ],
+    "cpu": [
+      {
+        "affinity": "",
+        "architecture": "",
+        "cores": 2,
+        "flags": null,
+        "hotplugged": 0,
+        "limit": 0,
+        "numa": false,
+        "sockets": 1,
+        "type": "qemu64",
+        "units": 0
+      }
+    ],
+    "delete_unreferenced_disks_on_destroy": true,
+    "description": "Terraform-managed service: dmz-proxy",
+    "disk": [
+      {
+        "aio": "io_uring",
+        "backup": true,
+        "cache": "none",
+        "datastore_id": "local-zfs",
+        "discard": "ignore",
+        "file_format": "raw",
+        "file_id": "",
+        "import_from": "",
+        "interface": "scsi0",
+        "iothread": false,
+        "path_in_datastore": "vm-165-disk-0",
+        "replicate": true,
+        "serial": "",
+        "size": 16,
+        "speed": [],
+        "ssd": false
+      }
+    ],
+    "efi_disk": [],
+    "hook_script_file_id": null,
+    "hostpci": [],
+    "hotplug": null,
+    "id": "165",
+    "initialization": [
+      {
+        "datastore_id": "local-zfs",
+        "dns": [],
+        "file_format": "",
+        "interface": "ide2",
+        "ip_config": [
+          {
+            "ipv4": [
+              {
+                "address": "dhcp",
+                "gateway": ""
+              }
+            ],
+            "ipv6": []
+          }
+        ],
+        "meta_data_file_id": "",
+        "network_data_file_id": "",
+        "type": "",
+        "user_account": [],
+        "user_data_file_id": "local:snippets/cloud-init-dmz_caddy.yaml",
+        "vendor_data_file_id": ""
+      }
+    ],
+    "ipv4_addresses": [],
+    "ipv6_addresses": [],
+    "keyboard_layout": "en-us",
+    "kvm_arguments": null,
+    "mac_addresses": [
+      "02:00:00:00:85:10"
+    ],
+    "machine": null,
+    "memory": [
+      {
+        "dedicated": 2048,
+        "floating": 0,
+        "hugepages": "",
+        "keep_hugepages": false,
+        "shared": 0
+      }
+    ],
+    "migrate": false,
+    "name": "dmz-caddy",
+    "network_device": [
+      {
+        "bridge": "vmbr0",
+        "disconnected": false,
+        "enabled": true,
+        "firewall": false,
+        "mac_address": "02:00:00:00:85:10",
+        "model": "virtio",
+        "mtu": 0,
+        "queues": 0,
+        "rate_limit": 0,
+        "trunks": "",
+        "vlan_id": 85
+      }
+    ],
+    "network_interface_names": [],
+    "node_name": "proxmox",
+    "numa": [],
+    "on_boot": true,
+    "operating_system": [
+      {
+        "type": "l26"
+      }
+    ],
+    "pool_id": "",
+    "protection": false,
+    "purge_on_destroy": true,
+    "reboot": false,
+    "reboot_after_update": true,
+    "rng": [],
+    "scsi_hardware": "virtio-scsi-pci",
+    "serial_device": [],
+    "smbios": [],
+    "started": false,
+    "startup": [],
+    "stop_on_destroy": false,
+    "tablet_device": true,
+    "tags": null,
+    "template": false,
+    "timeout_clone": 1800,
+    "timeout_create": 1800,
+    "timeout_migrate": 1800,
+    "timeout_move_disk": 1800,
+    "timeout_reboot": 1800,
+    "timeout_shutdown_vm": 1800,
+    "timeout_start_vm": 1800,
+    "timeout_stop_vm": 300,
+    "tpm_state": [],
+    "usb": [],
+    "vga": [
+      {
+        "clipboard": "",
+        "memory": 16,
+        "type": "serial0"
+      }
+    ],
+    "virtiofs": [],
+    "vm_id": 165,
+    "watchdog": []
+  },
+  "sensitive_values": {
+    "agent": [
+      {
+        "wait_for_ip": []
+      }
+    ],
+    "amd_sev": [],
+    "audio_device": [],
+    "boot_order": [
+      false
+    ],
+    "cdrom": [],
+    "clone": [
+      {}
+    ],
+    "cpu": [
+      {}
+    ],
+    "disk": [
+      {
+        "speed": []
+      }
+    ],
+    "efi_disk": [],
+    "hostpci": [],
+    "initialization": [
+      {
+        "dns": [],
+        "ip_config": [
+          {
+            "ipv4": [
+              {}
+            ],
+            "ipv6": []
+          }
+        ],
+        "user_account": []
+      }
+    ],
+    "ipv4_addresses": [],
+    "ipv6_addresses": [],
+    "mac_addresses": [
+      false
+    ],
+    "memory": [
+      {}
+    ],
+    "network_device": [
+      {}
+    ],
+    "network_interface_names": [],
+    "numa": [],
+    "operating_system": [
+      {}
+    ],
+    "rng": [],
+    "serial_device": [],
+    "smbios": [],
+    "startup": [],
+    "tpm_state": [],
+    "usb": [],
+    "vga": [
+      {}
+    ],
+    "virtiofs": [],
+    "watchdog": []
+  },
+  "depends_on": [
+    "module.service_stack.proxmox_virtual_environment_file.user_data"
+  ]
+}
+{
+  "address": "module.service_stack.proxmox_virtual_environment_vm.service[\"euro_office\"]",
+  "mode": "managed",
+  "type": "proxmox_virtual_environment_vm",
+  "name": "service",
+  "index": "euro_office",
+  "provider_name": "registry.terraform.io/bpg/proxmox",
+  "schema_version": 0,
+  "values": {
+    "acpi": true,
+    "agent": [
+      {
+        "enabled": true,
+        "timeout": "15m",
+        "trim": false,
+        "type": "virtio",
+        "wait_for_ip": []
+      }
+    ],
+    "amd_sev": [],
+    "audio_device": [],
+    "bios": "seabios",
+    "boot_order": [
+      "scsi0"
+    ],
+    "cdrom": [],
+    "clone": [
+      {
+        "datastore_id": "",
+        "full": true,
+        "node_name": "",
+        "retries": 1,
+        "vm_id": 9000
+      }
+    ],
+    "cpu": [
+      {
+        "affinity": "",
+        "architecture": "",
+        "cores": 4,
+        "flags": null,
+        "hotplugged": 0,
+        "limit": 0,
+        "numa": false,
+        "sockets": 1,
+        "type": "qemu64",
+        "units": 0
+      }
+    ],
+    "delete_unreferenced_disks_on_destroy": true,
+    "description": "Terraform-managed service: euro-office",
+    "disk": [
+      {
+        "aio": "io_uring",
+        "backup": true,
+        "cache": "none",
+        "datastore_id": "local-zfs",
+        "discard": "ignore",
+        "file_format": "raw",
+        "file_id": "",
+        "import_from": "",
+        "interface": "scsi0",
+        "iothread": false,
+        "path_in_datastore": "vm-201-disk-0",
+        "replicate": true,
+        "serial": "",
+        "size": 40,
+        "speed": [],
+        "ssd": false
+      }
+    ],
+    "efi_disk": [],
+    "hook_script_file_id": null,
+    "hostpci": [],
+    "hotplug": null,
+    "id": "201",
+    "initialization": [
+      {
+        "datastore_id": "local-zfs",
+        "dns": [],
+        "file_format": "",
+        "interface": "ide2",
+        "ip_config": [
+          {
+            "ipv4": [
+              {
+                "address": "dhcp",
+                "gateway": ""
+              }
+            ],
+            "ipv6": []
+          }
+        ],
+        "meta_data_file_id": "",
+        "network_data_file_id": "",
+        "type": "",
+        "user_account": [],
+        "user_data_file_id": "local:snippets/cloud-init-euro_office.yaml",
+        "vendor_data_file_id": ""
+      }
+    ],
+    "ipv4_addresses": [
+      [
+        "127.0.0.1"
+      ],
+      [
+        "10.20.80.216"
+      ]
+    ],
+    "ipv6_addresses": [
+      [
+        "::1"
+      ],
+      [
+        "fe80::ff:fe00:8021"
+      ]
+    ],
+    "keyboard_layout": "en-us",
+    "kvm_arguments": null,
+    "mac_addresses": [
+      "00:00:00:00:00:00",
+      "02:00:00:00:80:21"
+    ],
+    "machine": null,
+    "memory": [
+      {
+        "dedicated": 8192,
+        "floating": 0,
+        "hugepages": "",
+        "keep_hugepages": false,
+        "shared": 0
+      }
+    ],
+    "migrate": false,
+    "name": "euro-office",
+    "network_device": [
+      {
+        "bridge": "vmbr0",
+        "disconnected": false,
+        "enabled": true,
+        "firewall": false,
+        "mac_address": "02:00:00:00:80:21",
+        "model": "virtio",
+        "mtu": 0,
+        "queues": 0,
+        "rate_limit": 0,
+        "trunks": "",
+        "vlan_id": 80
+      }
+    ],
+    "network_interface_names": [
+      "lo",
+      "eth0"
+    ],
+    "node_name": "proxmox",
+    "numa": [],
+    "on_boot": true,
+    "operating_system": [
+      {
+        "type": "l26"
+      }
+    ],
+    "pool_id": "",
+    "protection": false,
+    "purge_on_destroy": true,
+    "reboot": false,
+    "reboot_after_update": true,
+    "rng": [],
+    "scsi_hardware": "virtio-scsi-pci",
+    "serial_device": [],
+    "smbios": [],
+    "started": true,
+    "startup": [],
+    "stop_on_destroy": false,
+    "tablet_device": true,
+    "tags": null,
+    "template": false,
+    "timeout_clone": 1800,
+    "timeout_create": 1800,
+    "timeout_migrate": 1800,
+    "timeout_move_disk": 1800,
+    "timeout_reboot": 1800,
+    "timeout_shutdown_vm": 1800,
+    "timeout_start_vm": 1800,
+    "timeout_stop_vm": 300,
+    "tpm_state": [],
+    "usb": [],
+    "vga": [
+      {
+        "clipboard": "",
+        "memory": 16,
+        "type": "serial0"
+      }
+    ],
+    "virtiofs": [],
+    "vm_id": 201,
+    "watchdog": []
+  },
+  "sensitive_values": {
+    "agent": [
+      {
+        "wait_for_ip": []
+      }
+    ],
+    "amd_sev": [],
+    "audio_device": [],
+    "boot_order": [
+      false
+    ],
+    "cdrom": [],
+    "clone": [
+      {}
+    ],
+    "cpu": [
+      {}
+    ],
+    "disk": [
+      {
+        "speed": []
+      }
+    ],
+    "efi_disk": [],
+    "hostpci": [],
+    "initialization": [
+      {
+        "dns": [],
+        "ip_config": [
+          {
+            "ipv4": [
+              {}
+            ],
+            "ipv6": []
+          }
+        ],
+        "user_account": []
+      }
+    ],
+    "ipv4_addresses": [
+      [
+        false
+      ],
+      [
+        false
+      ]
+    ],
+    "ipv6_addresses": [
+      [
+        false
+      ],
+      [
+        false
+      ]
+    ],
+    "mac_addresses": [
+      false,
+      false
+    ],
+    "memory": [
+      {}
+    ],
+    "network_device": [
+      {}
+    ],
+    "network_interface_names": [
+      false,
+      false
+    ],
+    "numa": [],
+    "operating_system": [
+      {}
+    ],
+    "rng": [],
+    "serial_device": [],
+    "smbios": [],
+    "startup": [],
+    "tpm_state": [],
+    "usb": [],
+    "vga": [
+      {}
+    ],
+    "virtiofs": [],
+    "watchdog": []
+  },
+  "depends_on": [
+    "module.service_stack.proxmox_virtual_environment_file.user_data"
+  ]
+}
+{
+  "address": "module.service_stack.proxmox_virtual_environment_vm.service[\"immich\"]",
+  "mode": "managed",
+  "type": "proxmox_virtual_environment_vm",
+  "name": "service",
+  "index": "immich",
+  "provider_name": "registry.terraform.io/bpg/proxmox",
+  "schema_version": 0,
+  "values": {
+    "acpi": true,
+    "agent": [
+      {
+        "enabled": true,
+        "timeout": "15m",
+        "trim": false,
+        "type": "virtio",
+        "wait_for_ip": []
+      }
+    ],
+    "amd_sev": [],
+    "audio_device": [],
+    "bios": "seabios",
+    "boot_order": [
+      "scsi0"
+    ],
+    "cdrom": [],
+    "clone": [
+      {
+        "datastore_id": "",
+        "full": true,
+        "node_name": "",
+        "retries": 1,
+        "vm_id": 9000
+      }
+    ],
+    "cpu": [
+      {
+        "affinity": "",
+        "architecture": "",
+        "cores": 4,
+        "flags": null,
+        "hotplugged": 0,
+        "limit": 0,
+        "numa": false,
+        "sockets": 1,
+        "type": "qemu64",
+        "units": 0
+      }
+    ],
+    "delete_unreferenced_disks_on_destroy": true,
+    "description": "Terraform-managed service: immich",
+    "disk": [
+      {
+        "aio": "io_uring",
+        "backup": true,
+        "cache": "none",
+        "datastore_id": "local-zfs",
+        "discard": "ignore",
+        "file_format": "raw",
+        "file_id": "",
+        "import_from": "",
+        "interface": "scsi0",
+        "iothread": false,
+        "path_in_datastore": "vm-203-disk-0",
+        "replicate": true,
+        "serial": "",
+        "size": 40,
+        "speed": [],
+        "ssd": false
+      },
+      {
+        "aio": "io_uring",
+        "backup": true,
+        "cache": "none",
+        "datastore_id": "Tank",
+        "discard": "ignore",
+        "file_format": "raw",
+        "file_id": "",
+        "import_from": "",
+        "interface": "scsi1",
+        "iothread": false,
+        "path_in_datastore": "vm-203-disk-0",
+        "replicate": true,
+        "serial": "immich-data",
+        "size": 1000,
+        "speed": [],
+        "ssd": false
+      }
+    ],
+    "efi_disk": [],
+    "hook_script_file_id": null,
+    "hostpci": [],
+    "hotplug": null,
+    "id": "203",
+    "initialization": [
+      {
+        "datastore_id": "local-zfs",
+        "dns": [],
+        "file_format": "",
+        "interface": "ide2",
+        "ip_config": [
+          {
+            "ipv4": [
+              {
+                "address": "dhcp",
+                "gateway": ""
+              }
+            ],
+            "ipv6": []
+          }
+        ],
+        "meta_data_file_id": "",
+        "network_data_file_id": "",
+        "type": "",
+        "user_account": [],
+        "user_data_file_id": "local:snippets/cloud-init-immich.yaml",
+        "vendor_data_file_id": ""
+      }
+    ],
+    "ipv4_addresses": [
+      [
+        "127.0.0.1"
+      ],
+      [
+        "10.20.80.217"
+      ]
+    ],
+    "ipv6_addresses": [
+      [
+        "::1"
+      ],
+      [
+        "fe80::ff:fe00:8023"
+      ]
+    ],
+    "keyboard_layout": "en-us",
+    "kvm_arguments": null,
+    "mac_addresses": [
+      "00:00:00:00:00:00",
+      "02:00:00:00:80:23"
+    ],
+    "machine": null,
+    "memory": [
+      {
+        "dedicated": 8192,
+        "floating": 0,
+        "hugepages": "",
+        "keep_hugepages": false,
+        "shared": 0
+      }
+    ],
+    "migrate": false,
+    "name": "immich",
+    "network_device": [
+      {
+        "bridge": "vmbr0",
+        "disconnected": false,
+        "enabled": true,
+        "firewall": false,
+        "mac_address": "02:00:00:00:80:23",
+        "model": "virtio",
+        "mtu": 0,
+        "queues": 0,
+        "rate_limit": 0,
+        "trunks": "",
+        "vlan_id": 80
+      }
+    ],
+    "network_interface_names": [
+      "lo",
+      "eth0"
+    ],
+    "node_name": "proxmox",
+    "numa": [],
+    "on_boot": true,
+    "operating_system": [
+      {
+        "type": "l26"
+      }
+    ],
+    "pool_id": "",
+    "protection": false,
+    "purge_on_destroy": true,
+    "reboot": false,
+    "reboot_after_update": true,
+    "rng": [],
+    "scsi_hardware": "virtio-scsi-pci",
+    "serial_device": [],
+    "smbios": [],
+    "started": true,
+    "startup": [],
+    "stop_on_destroy": false,
+    "tablet_device": true,
+    "tags": null,
+    "template": false,
+    "timeout_clone": 1800,
+    "timeout_create": 1800,
+    "timeout_migrate": 1800,
+    "timeout_move_disk": 1800,
+    "timeout_reboot": 1800,
+    "timeout_shutdown_vm": 1800,
+    "timeout_start_vm": 1800,
+    "timeout_stop_vm": 300,
+    "tpm_state": [],
+    "usb": [],
+    "vga": [
+      {
+        "clipboard": "",
+        "memory": 16,
+        "type": "serial0"
+      }
+    ],
+    "virtiofs": [],
+    "vm_id": 203,
+    "watchdog": []
+  },
+  "sensitive_values": {
+    "agent": [
+      {
+        "wait_for_ip": []
+      }
+    ],
+    "amd_sev": [],
+    "audio_device": [],
+    "boot_order": [
+      false
+    ],
+    "cdrom": [],
+    "clone": [
+      {}
+    ],
+    "cpu": [
+      {}
+    ],
+    "disk": [
+      {
+        "speed": []
+      },
+      {
+        "speed": []
+      }
+    ],
+    "efi_disk": [],
+    "hostpci": [],
+    "initialization": [
+      {
+        "dns": [],
+        "ip_config": [
+          {
+            "ipv4": [
+              {}
+            ],
+            "ipv6": []
+          }
+        ],
+        "user_account": []
+      }
+    ],
+    "ipv4_addresses": [
+      [
+        false
+      ],
+      [
+        false
+      ]
+    ],
+    "ipv6_addresses": [
+      [
+        false
+      ],
+      [
+        false
+      ]
+    ],
+    "mac_addresses": [
+      false,
+      false
+    ],
+    "memory": [
+      {}
+    ],
+    "network_device": [
+      {}
+    ],
+    "network_interface_names": [
+      false,
+      false
+    ],
+    "numa": [],
+    "operating_system": [
+      {}
+    ],
+    "rng": [],
+    "serial_device": [],
+    "smbios": [],
+    "startup": [],
+    "tpm_state": [],
+    "usb": [],
+    "vga": [
+      {}
+    ],
+    "virtiofs": [],
+    "watchdog": []
+  },
+  "depends_on": [
+    "module.service_stack.proxmox_virtual_environment_file.user_data"
+  ]
+}
+{
+  "address": "module.service_stack.proxmox_virtual_environment_vm.service[\"internal_caddy\"]",
+  "mode": "managed",
+  "type": "proxmox_virtual_environment_vm",
+  "name": "service",
+  "index": "internal_caddy",
+  "provider_name": "registry.terraform.io/bpg/proxmox",
+  "schema_version": 0,
+  "values": {
+    "acpi": true,
+    "agent": [
+      {
+        "enabled": true,
+        "timeout": "15m",
+        "trim": false,
+        "type": "virtio",
+        "wait_for_ip": []
+      }
+    ],
+    "amd_sev": [],
+    "audio_device": [],
+    "bios": "seabios",
+    "boot_order": [
+      "scsi0"
+    ],
+    "cdrom": [],
+    "clone": [
+      {
+        "datastore_id": "",
+        "full": true,
+        "node_name": "",
+        "retries": 1,
+        "vm_id": 9000
+      }
+    ],
+    "cpu": [
+      {
+        "affinity": "",
+        "architecture": "",
+        "cores": 2,
+        "flags": null,
+        "hotplugged": 0,
+        "limit": 0,
+        "numa": false,
+        "sockets": 1,
+        "type": "qemu64",
+        "units": 0
+      }
+    ],
+    "delete_unreferenced_disks_on_destroy": true,
+    "description": "Terraform-managed service: internal-proxy",
+    "disk": [
+      {
+        "aio": "io_uring",
+        "backup": true,
+        "cache": "none",
+        "datastore_id": "local-zfs",
+        "discard": "ignore",
+        "file_format": "raw",
+        "file_id": "",
+        "import_from": "",
+        "interface": "scsi0",
+        "iothread": false,
+        "path_in_datastore": "vm-160-disk-0",
+        "replicate": true,
+        "serial": "",
+        "size": 16,
+        "speed": [],
+        "ssd": false
+      }
+    ],
+    "efi_disk": [],
+    "hook_script_file_id": null,
+    "hostpci": [],
+    "hotplug": null,
+    "id": "160",
+    "initialization": [
+      {
+        "datastore_id": "local-zfs",
+        "dns": [],
+        "file_format": "",
+        "interface": "ide2",
+        "ip_config": [
+          {
+            "ipv4": [
+              {
+                "address": "dhcp",
+                "gateway": ""
+              }
+            ],
+            "ipv6": []
+          }
+        ],
+        "meta_data_file_id": "",
+        "network_data_file_id": "",
+        "type": "",
+        "user_account": [],
+        "user_data_file_id": "local:snippets/cloud-init-internal_caddy.yaml",
+        "vendor_data_file_id": ""
+      }
+    ],
+    "ipv4_addresses": [
+      [
+        "127.0.0.1"
+      ],
+      [
+        "10.20.80.10"
+      ]
+    ],
+    "ipv6_addresses": [
+      [
+        "::1"
+      ],
+      [
+        "fe80::ff:fe00:8010"
+      ]
+    ],
+    "keyboard_layout": "en-us",
+    "kvm_arguments": null,
+    "mac_addresses": [
+      "00:00:00:00:00:00",
+      "02:00:00:00:80:10"
+    ],
+    "machine": null,
+    "memory": [
+      {
+        "dedicated": 2048,
+        "floating": 0,
+        "hugepages": "",
+        "keep_hugepages": false,
+        "shared": 0
+      }
+    ],
+    "migrate": false,
+    "name": "internal-caddy",
+    "network_device": [
+      {
+        "bridge": "vmbr0",
+        "disconnected": false,
+        "enabled": true,
+        "firewall": false,
+        "mac_address": "02:00:00:00:80:10",
+        "model": "virtio",
+        "mtu": 0,
+        "queues": 0,
+        "rate_limit": 0,
+        "trunks": "",
+        "vlan_id": 80
+      }
+    ],
+    "network_interface_names": [
+      "lo",
+      "eth0"
+    ],
+    "node_name": "proxmox",
+    "numa": [],
+    "on_boot": true,
+    "operating_system": [
+      {
+        "type": "l26"
+      }
+    ],
+    "pool_id": "",
+    "protection": false,
+    "purge_on_destroy": true,
+    "reboot": false,
+    "reboot_after_update": true,
+    "rng": [],
+    "scsi_hardware": "virtio-scsi-pci",
+    "serial_device": [],
+    "smbios": [],
+    "started": true,
+    "startup": [],
+    "stop_on_destroy": false,
+    "tablet_device": true,
+    "tags": null,
+    "template": false,
+    "timeout_clone": 1800,
+    "timeout_create": 1800,
+    "timeout_migrate": 1800,
+    "timeout_move_disk": 1800,
+    "timeout_reboot": 1800,
+    "timeout_shutdown_vm": 1800,
+    "timeout_start_vm": 1800,
+    "timeout_stop_vm": 300,
+    "tpm_state": [],
+    "usb": [],
+    "vga": [
+      {
+        "clipboard": "",
+        "memory": 16,
+        "type": "serial0"
+      }
+    ],
+    "virtiofs": [],
+    "vm_id": 160,
+    "watchdog": []
+  },
+  "sensitive_values": {
+    "agent": [
+      {
+        "wait_for_ip": []
+      }
+    ],
+    "amd_sev": [],
+    "audio_device": [],
+    "boot_order": [
+      false
+    ],
+    "cdrom": [],
+    "clone": [
+      {}
+    ],
+    "cpu": [
+      {}
+    ],
+    "disk": [
+      {
+        "speed": []
+      }
+    ],
+    "efi_disk": [],
+    "hostpci": [],
+    "initialization": [
+      {
+        "dns": [],
+        "ip_config": [
+          {
+            "ipv4": [
+              {}
+            ],
+            "ipv6": []
+          }
+        ],
+        "user_account": []
+      }
+    ],
+    "ipv4_addresses": [
+      [
+        false
+      ],
+      [
+        false
+      ]
+    ],
+    "ipv6_addresses": [
+      [
+        false
+      ],
+      [
+        false
+      ]
+    ],
+    "mac_addresses": [
+      false,
+      false
+    ],
+    "memory": [
+      {}
+    ],
+    "network_device": [
+      {}
+    ],
+    "network_interface_names": [
+      false,
+      false
+    ],
+    "numa": [],
+    "operating_system": [
+      {}
+    ],
+    "rng": [],
+    "serial_device": [],
+    "smbios": [],
+    "startup": [],
+    "tpm_state": [],
+    "usb": [],
+    "vga": [
+      {}
+    ],
+    "virtiofs": [],
+    "watchdog": []
+  },
+  "depends_on": [
+    "module.service_stack.proxmox_virtual_environment_file.user_data"
+  ]
+}
+{
+  "address": "module.service_stack.proxmox_virtual_environment_vm.service[\"nextcloud\"]",
+  "mode": "managed",
+  "type": "proxmox_virtual_environment_vm",
+  "name": "service",
+  "index": "nextcloud",
+  "provider_name": "registry.terraform.io/bpg/proxmox",
+  "schema_version": 0,
+  "values": {
+    "acpi": true,
+    "agent": [
+      {
+        "enabled": true,
+        "timeout": "15m",
+        "trim": false,
+        "type": "virtio",
+        "wait_for_ip": []
+      }
+    ],
+    "amd_sev": [],
+    "audio_device": [],
+    "bios": "seabios",
+    "boot_order": [
+      "scsi0"
+    ],
+    "cdrom": [],
+    "clone": [
+      {
+        "datastore_id": "",
+        "full": true,
+        "node_name": "",
+        "retries": 1,
+        "vm_id": 9000
+      }
+    ],
+    "cpu": [
+      {
+        "affinity": "",
+        "architecture": "",
+        "cores": 4,
+        "flags": null,
+        "hotplugged": 0,
+        "limit": 0,
+        "numa": false,
+        "sockets": 1,
+        "type": "qemu64",
+        "units": 0
+      }
+    ],
+    "delete_unreferenced_disks_on_destroy": true,
+    "description": "Terraform-managed service: nextcloud",
+    "disk": [
+      {
+        "aio": "io_uring",
+        "backup": true,
+        "cache": "none",
+        "datastore_id": "local-zfs",
+        "discard": "ignore",
+        "file_format": "raw",
+        "file_id": "",
+        "import_from": "",
+        "interface": "scsi0",
+        "iothread": false,
+        "path_in_datastore": "vm-200-disk-0",
+        "replicate": true,
+        "serial": "",
+        "size": 40,
+        "speed": [],
+        "ssd": false
+      },
+      {
+        "aio": "io_uring",
+        "backup": true,
+        "cache": "none",
+        "datastore_id": "Tank",
+        "discard": "ignore",
+        "file_format": "raw",
+        "file_id": "",
+        "import_from": "",
+        "interface": "scsi1",
+        "iothread": false,
+        "path_in_datastore": "vm-200-disk-0",
+        "replicate": true,
+        "serial": "nextcloud-data",
+        "size": 500,
+        "speed": [],
+        "ssd": false
+      }
+    ],
+    "efi_disk": [],
+    "hook_script_file_id": null,
+    "hostpci": [],
+    "hotplug": null,
+    "id": "200",
+    "initialization": [
+      {
+        "datastore_id": "local-zfs",
+        "dns": [],
+        "file_format": "",
+        "interface": "ide2",
+        "ip_config": [
+          {
+            "ipv4": [
+              {
+                "address": "dhcp",
+                "gateway": ""
+              }
+            ],
+            "ipv6": []
+          }
+        ],
+        "meta_data_file_id": "",
+        "network_data_file_id": "",
+        "type": "",
+        "user_account": [],
+        "user_data_file_id": "local:snippets/cloud-init-nextcloud.yaml",
+        "vendor_data_file_id": ""
+      }
+    ],
+    "ipv4_addresses": [
+      [
+        "127.0.0.1"
+      ],
+      [
+        "10.20.80.214"
+      ]
+    ],
+    "ipv6_addresses": [
+      [
+        "::1"
+      ],
+      [
+        "fe80::ff:fe00:8020"
+      ]
+    ],
+    "keyboard_layout": "en-us",
+    "kvm_arguments": null,
+    "mac_addresses": [
+      "00:00:00:00:00:00",
+      "02:00:00:00:80:20"
+    ],
+    "machine": null,
+    "memory": [
+      {
+        "dedicated": 8192,
+        "floating": 0,
+        "hugepages": "",
+        "keep_hugepages": false,
+        "shared": 0
+      }
+    ],
+    "migrate": false,
+    "name": "nextcloud",
+    "network_device": [
+      {
+        "bridge": "vmbr0",
+        "disconnected": false,
+        "enabled": true,
+        "firewall": false,
+        "mac_address": "02:00:00:00:80:20",
+        "model": "virtio",
+        "mtu": 0,
+        "queues": 0,
+        "rate_limit": 0,
+        "trunks": "",
+        "vlan_id": 80
+      }
+    ],
+    "network_interface_names": [
+      "lo",
+      "eth0"
+    ],
+    "node_name": "proxmox",
+    "numa": [],
+    "on_boot": true,
+    "operating_system": [
+      {
+        "type": "l26"
+      }
+    ],
+    "pool_id": "",
+    "protection": false,
+    "purge_on_destroy": true,
+    "reboot": false,
+    "reboot_after_update": true,
+    "rng": [],
+    "scsi_hardware": "virtio-scsi-pci",
+    "serial_device": [],
+    "smbios": [],
+    "started": true,
+    "startup": [],
+    "stop_on_destroy": false,
+    "tablet_device": true,
+    "tags": null,
+    "template": false,
+    "timeout_clone": 1800,
+    "timeout_create": 1800,
+    "timeout_migrate": 1800,
+    "timeout_move_disk": 1800,
+    "timeout_reboot": 1800,
+    "timeout_shutdown_vm": 1800,
+    "timeout_start_vm": 1800,
+    "timeout_stop_vm": 300,
+    "tpm_state": [],
+    "usb": [],
+    "vga": [
+      {
+        "clipboard": "",
+        "memory": 16,
+        "type": "serial0"
+      }
+    ],
+    "virtiofs": [],
+    "vm_id": 200,
+    "watchdog": []
+  },
+  "sensitive_values": {
+    "agent": [
+      {
+        "wait_for_ip": []
+      }
+    ],
+    "amd_sev": [],
+    "audio_device": [],
+    "boot_order": [
+      false
+    ],
+    "cdrom": [],
+    "clone": [
+      {}
+    ],
+    "cpu": [
+      {}
+    ],
+    "disk": [
+      {
+        "speed": []
+      },
+      {
+        "speed": []
+      }
+    ],
+    "efi_disk": [],
+    "hostpci": [],
+    "initialization": [
+      {
+        "dns": [],
+        "ip_config": [
+          {
+            "ipv4": [
+              {}
+            ],
+            "ipv6": []
+          }
+        ],
+        "user_account": []
+      }
+    ],
+    "ipv4_addresses": [
+      [
+        false
+      ],
+      [
+        false
+      ]
+    ],
+    "ipv6_addresses": [
+      [
+        false
+      ],
+      [
+        false
+      ]
+    ],
+    "mac_addresses": [
+      false,
+      false
+    ],
+    "memory": [
+      {}
+    ],
+    "network_device": [
+      {}
+    ],
+    "network_interface_names": [
+      false,
+      false
+    ],
+    "numa": [],
+    "operating_system": [
+      {}
+    ],
+    "rng": [],
+    "serial_device": [],
+    "smbios": [],
+    "startup": [],
+    "tpm_state": [],
+    "usb": [],
+    "vga": [
+      {}
+    ],
+    "virtiofs": [],
+    "watchdog": []
+  },
+  "depends_on": [
+    "module.service_stack.proxmox_virtual_environment_file.user_data"
+  ]
+}
+{
+  "address": "module.service_stack.proxmox_virtual_environment_vm.service[\"paperless\"]",
+  "mode": "managed",
+  "type": "proxmox_virtual_environment_vm",
+  "name": "service",
+  "index": "paperless",
+  "provider_name": "registry.terraform.io/bpg/proxmox",
+  "schema_version": 0,
+  "values": {
+    "acpi": true,
+    "agent": [
+      {
+        "enabled": true,
+        "timeout": "15m",
+        "trim": false,
+        "type": "virtio",
+        "wait_for_ip": []
+      }
+    ],
+    "amd_sev": [],
+    "audio_device": [],
+    "bios": "seabios",
+    "boot_order": [
+      "scsi0"
+    ],
+    "cdrom": [],
+    "clone": [
+      {
+        "datastore_id": "",
+        "full": true,
+        "node_name": "",
+        "retries": 1,
+        "vm_id": 9000
+      }
+    ],
+    "cpu": [
+      {
+        "affinity": "",
+        "architecture": "",
+        "cores": 4,
+        "flags": null,
+        "hotplugged": 0,
+        "limit": 0,
+        "numa": false,
+        "sockets": 1,
+        "type": "qemu64",
+        "units": 0
+      }
+    ],
+    "delete_unreferenced_disks_on_destroy": true,
+    "description": "Terraform-managed service: paperless",
+    "disk": [
+      {
+        "aio": "io_uring",
+        "backup": true,
+        "cache": "none",
+        "datastore_id": "local-zfs",
+        "discard": "ignore",
+        "file_format": "raw",
+        "file_id": "",
+        "import_from": "",
+        "interface": "scsi0",
+        "iothread": false,
+        "path_in_datastore": "vm-202-disk-0",
+        "replicate": true,
+        "serial": "",
+        "size": 40,
+        "speed": [],
+        "ssd": false
+      },
+      {
+        "aio": "io_uring",
+        "backup": true,
+        "cache": "none",
+        "datastore_id": "Tank",
+        "discard": "ignore",
+        "file_format": "raw",
+        "file_id": "",
+        "import_from": "",
+        "interface": "scsi1",
+        "iothread": false,
+        "path_in_datastore": "vm-202-disk-0",
+        "replicate": true,
+        "serial": "paperless-data",
+        "size": 500,
+        "speed": [],
+        "ssd": false
+      }
+    ],
+    "efi_disk": [],
+    "hook_script_file_id": null,
+    "hostpci": [],
+    "hotplug": null,
+    "id": "202",
+    "initialization": [
+      {
+        "datastore_id": "local-zfs",
+        "dns": [],
+        "file_format": "",
+        "interface": "ide2",
+        "ip_config": [
+          {
+            "ipv4": [
+              {
+                "address": "dhcp",
+                "gateway": ""
+              }
+            ],
+            "ipv6": []
+          }
+        ],
+        "meta_data_file_id": "",
+        "network_data_file_id": "",
+        "type": "",
+        "user_account": [],
+        "user_data_file_id": "local:snippets/cloud-init-paperless.yaml",
+        "vendor_data_file_id": ""
+      }
+    ],
+    "ipv4_addresses": [
+      [
+        "127.0.0.1"
+      ],
+      [
+        "10.20.80.215"
+      ]
+    ],
+    "ipv6_addresses": [
+      [
+        "::1"
+      ],
+      [
+        "fe80::ff:fe00:8022"
+      ]
+    ],
+    "keyboard_layout": "en-us",
+    "kvm_arguments": null,
+    "mac_addresses": [
+      "00:00:00:00:00:00",
+      "02:00:00:00:80:22"
+    ],
+    "machine": null,
+    "memory": [
+      {
+        "dedicated": 8192,
+        "floating": 0,
+        "hugepages": "",
+        "keep_hugepages": false,
+        "shared": 0
+      }
+    ],
+    "migrate": false,
+    "name": "paperless-ngx",
+    "network_device": [
+      {
+        "bridge": "vmbr0",
+        "disconnected": false,
+        "enabled": true,
+        "firewall": false,
+        "mac_address": "02:00:00:00:80:22",
+        "model": "virtio",
+        "mtu": 0,
+        "queues": 0,
+        "rate_limit": 0,
+        "trunks": "",
+        "vlan_id": 80
+      }
+    ],
+    "network_interface_names": [
+      "lo",
+      "eth0"
+    ],
+    "node_name": "proxmox",
+    "numa": [],
+    "on_boot": true,
+    "operating_system": [
+      {
+        "type": "l26"
+      }
+    ],
+    "pool_id": "",
+    "protection": false,
+    "purge_on_destroy": true,
+    "reboot": false,
+    "reboot_after_update": true,
+    "rng": [],
+    "scsi_hardware": "virtio-scsi-pci",
+    "serial_device": [],
+    "smbios": [],
+    "started": true,
+    "startup": [],
+    "stop_on_destroy": false,
+    "tablet_device": true,
+    "tags": null,
+    "template": false,
+    "timeout_clone": 1800,
+    "timeout_create": 1800,
+    "timeout_migrate": 1800,
+    "timeout_move_disk": 1800,
+    "timeout_reboot": 1800,
+    "timeout_shutdown_vm": 1800,
+    "timeout_start_vm": 1800,
+    "timeout_stop_vm": 300,
+    "tpm_state": [],
+    "usb": [],
+    "vga": [
+      {
+        "clipboard": "",
+        "memory": 16,
+        "type": "serial0"
+      }
+    ],
+    "virtiofs": [],
+    "vm_id": 202,
+    "watchdog": []
+  },
+  "sensitive_values": {
+    "agent": [
+      {
+        "wait_for_ip": []
+      }
+    ],
+    "amd_sev": [],
+    "audio_device": [],
+    "boot_order": [
+      false
+    ],
+    "cdrom": [],
+    "clone": [
+      {}
+    ],
+    "cpu": [
+      {}
+    ],
+    "disk": [
+      {
+        "speed": []
+      },
+      {
+        "speed": []
+      }
+    ],
+    "efi_disk": [],
+    "hostpci": [],
+    "initialization": [
+      {
+        "dns": [],
+        "ip_config": [
+          {
+            "ipv4": [
+              {}
+            ],
+            "ipv6": []
+          }
+        ],
+        "user_account": []
+      }
+    ],
+    "ipv4_addresses": [
+      [
+        false
+      ],
+      [
+        false
+      ]
+    ],
+    "ipv6_addresses": [
+      [
+        false
+      ],
+      [
+        false
+      ]
+    ],
+    "mac_addresses": [
+      false,
+      false
+    ],
+    "memory": [
+      {}
+    ],
+    "network_device": [
+      {}
+    ],
+    "network_interface_names": [
+      false,
+      false
+    ],
+    "numa": [],
+    "operating_system": [
+      {}
+    ],
+    "rng": [],
+    "serial_device": [],
+    "smbios": [],
+    "startup": [],
+    "tpm_state": [],
+    "usb": [],
+    "vga": [
+      {}
+    ],
+    "virtiofs": [],
+    "watchdog": []
+  },
+  "depends_on": [
+    "module.service_stack.proxmox_virtual_environment_file.user_data"
+  ]
+}
+{
+  "address": "module.service_stack.proxmox_virtual_environment_vm.service[\"step_ca\"]",
+  "mode": "managed",
+  "type": "proxmox_virtual_environment_vm",
+  "name": "service",
+  "index": "step_ca",
+  "provider_name": "registry.terraform.io/bpg/proxmox",
+  "schema_version": 0,
+  "values": {
+    "acpi": true,
+    "agent": [
+      {
+        "enabled": true,
+        "timeout": "15m",
+        "trim": false,
+        "type": "virtio",
+        "wait_for_ip": []
+      }
+    ],
+    "amd_sev": [],
+    "audio_device": [],
+    "bios": "seabios",
+    "boot_order": [
+      "scsi0"
+    ],
+    "cdrom": [],
+    "clone": [
+      {
+        "datastore_id": "",
+        "full": true,
+        "node_name": "",
+        "retries": 1,
+        "vm_id": 9000
+      }
+    ],
+    "cpu": [
+      {
+        "affinity": "",
+        "architecture": "",
+        "cores": 2,
+        "flags": null,
+        "hotplugged": 0,
+        "limit": 0,
+        "numa": false,
+        "sockets": 1,
+        "type": "qemu64",
+        "units": 0
+      }
+    ],
+    "delete_unreferenced_disks_on_destroy": true,
+    "description": "Terraform-managed service: step-ca",
+    "disk": [
+      {
+        "aio": "io_uring",
+        "backup": true,
+        "cache": "none",
+        "datastore_id": "local-zfs",
+        "discard": "ignore",
+        "file_format": "raw",
+        "file_id": "",
+        "import_from": "",
+        "interface": "scsi0",
+        "iothread": false,
+        "path_in_datastore": "vm-150-disk-0",
+        "replicate": true,
+        "serial": "",
+        "size": 16,
+        "speed": [],
+        "ssd": false
+      }
+    ],
+    "efi_disk": [],
+    "hook_script_file_id": null,
+    "hostpci": [],
+    "hotplug": null,
+    "id": "150",
+    "initialization": [
+      {
+        "datastore_id": "local-zfs",
+        "dns": [],
+        "file_format": "",
+        "interface": "ide2",
+        "ip_config": [
+          {
+            "ipv4": [
+              {
+                "address": "dhcp",
+                "gateway": ""
+              }
+            ],
+            "ipv6": []
+          }
+        ],
+        "meta_data_file_id": "",
+        "network_data_file_id": "",
+        "type": "",
+        "user_account": [],
+        "user_data_file_id": "local:snippets/cloud-init-step_ca.yaml",
+        "vendor_data_file_id": ""
+      }
+    ],
+    "ipv4_addresses": [
+      [
+        "127.0.0.1"
+      ],
+      [
+        "10.20.10.30"
+      ]
+    ],
+    "ipv6_addresses": [
+      [
+        "::1"
+      ],
+      [
+        "fe80::ff:fe00:1030"
+      ]
+    ],
+    "keyboard_layout": "en-us",
+    "kvm_arguments": null,
+    "mac_addresses": [
+      "00:00:00:00:00:00",
+      "02:00:00:00:10:30"
+    ],
+    "machine": null,
+    "memory": [
+      {
+        "dedicated": 2048,
+        "floating": 0,
+        "hugepages": "",
+        "keep_hugepages": false,
+        "shared": 0
+      }
+    ],
+    "migrate": false,
+    "name": "step-ca",
+    "network_device": [
+      {
+        "bridge": "vmbr0",
+        "disconnected": false,
+        "enabled": true,
+        "firewall": false,
+        "mac_address": "02:00:00:00:10:30",
+        "model": "virtio",
+        "mtu": 0,
+        "queues": 0,
+        "rate_limit": 0,
+        "trunks": "",
+        "vlan_id": 0
+      }
+    ],
+    "network_interface_names": [
+      "lo",
+      "eth0"
+    ],
+    "node_name": "proxmox",
+    "numa": [],
+    "on_boot": true,
+    "operating_system": [
+      {
+        "type": "l26"
+      }
+    ],
+    "pool_id": "",
+    "protection": false,
+    "purge_on_destroy": true,
+    "reboot": false,
+    "reboot_after_update": true,
+    "rng": [],
+    "scsi_hardware": "virtio-scsi-pci",
+    "serial_device": [],
+    "smbios": [],
+    "started": true,
+    "startup": [],
+    "stop_on_destroy": false,
+    "tablet_device": true,
+    "tags": null,
+    "template": false,
+    "timeout_clone": 1800,
+    "timeout_create": 1800,
+    "timeout_migrate": 1800,
+    "timeout_move_disk": 1800,
+    "timeout_reboot": 1800,
+    "timeout_shutdown_vm": 1800,
+    "timeout_start_vm": 1800,
+    "timeout_stop_vm": 300,
+    "tpm_state": [],
+    "usb": [],
+    "vga": [
+      {
+        "clipboard": "",
+        "memory": 16,
+        "type": "serial0"
+      }
+    ],
+    "virtiofs": [],
+    "vm_id": 150,
+    "watchdog": []
+  },
+  "sensitive_values": {
+    "agent": [
+      {
+        "wait_for_ip": []
+      }
+    ],
+    "amd_sev": [],
+    "audio_device": [],
+    "boot_order": [
+      false
+    ],
+    "cdrom": [],
+    "clone": [
+      {}
+    ],
+    "cpu": [
+      {}
+    ],
+    "disk": [
+      {
+        "speed": []
+      }
+    ],
+    "efi_disk": [],
+    "hostpci": [],
+    "initialization": [
+      {
+        "dns": [],
+        "ip_config": [
+          {
+            "ipv4": [
+              {}
+            ],
+            "ipv6": []
+          }
+        ],
+        "user_account": []
+      }
+    ],
+    "ipv4_addresses": [
+      [
+        false
+      ],
+      [
+        false
+      ]
+    ],
+    "ipv6_addresses": [
+      [
+        false
+      ],
+      [
+        false
+      ]
+    ],
+    "mac_addresses": [
+      false,
+      false
+    ],
+    "memory": [
+      {}
+    ],
+    "network_device": [
+      {}
+    ],
+    "network_interface_names": [
+      false,
+      false
+    ],
+    "numa": [],
+    "operating_system": [
+      {}
+    ],
+    "rng": [],
+    "serial_device": [],
+    "smbios": [],
+    "startup": [],
+    "tpm_state": [],
+    "usb": [],
+    "vga": [
+      {}
+    ],
+    "virtiofs": [],
+    "watchdog": []
+  },
+  "depends_on": [
+    "module.service_stack.proxmox_virtual_environment_file.user_data"
+  ]
+}
