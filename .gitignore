@@ -7,3 +7,4 @@
 .gradle/
 build/
 src/main/ansible/collections/
+.DS_Store

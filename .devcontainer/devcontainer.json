@@ -1,11 +1,8 @@
 {
   "name": "Homelab IaC Control Node",
   "build": {
-    "dockerfile": "Dockerfile.control",
-    "context": ".."
+    "dockerfile": "Dockerfile.control"
   },
-  "workspaceFolder": "/workspace",
-  "workspaceMount": "source=${localWorkspaceFolder},target=/workspace,type=bind",
   "customizations": {
     "vscode": {
       "extensions": ["hashicorp.terraform", "redhat.ansible", "asciidoctor.asciidoctor-vscode"]
