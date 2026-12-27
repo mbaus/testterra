@@ -1,123 +1,135 @@
 ---
-- name: Systembenutzer für step-ca anlegen
-  ansible.builtin.user:
-    name: "{{ step_ca_user }}"
-    system: true
-    home: "{{ step_ca_path }}"
-    shell: /usr/sbin/nologin
+- name: Install Docker & jq packages
+  ansible.builtin.apt:
+    name:
+      - docker.io
+      - docker-compose-v2
+      - jq
+    state: present
+    update_cache: true
+    lock_timeout: 300
+  become: true
 
-- name: Verzeichnisse anlegen
+- name: Enable and start Docker
+  ansible.builtin.service:
+    name: docker
+    state: started
+    enabled: true
+  become: true
+
+- name: Create step-ca directories (UID 1000 für Container-User step)
   ansible.builtin.file:
     path: "{{ item }}"
     state: directory
-    owner: "{{ step_ca_user }}"
-    group: "{{ step_ca_user }}"
-    mode: "0750"
+    owner: "1000"
+    group: "1000"
+    mode: "0700"
   loop:
-    - "{{ step_ca_path }}"
-    - "{{ step_ca_path }}/certs"
-    - "{{ step_ca_path }}/secrets"
-    - "{{ step_ca_path }}/templates"
+    - "{{ step_ca_dir }}"
+    - "{{ step_ca_dir }}/config"
+    - "{{ step_ca_dir }}/certs"
+    - "{{ step_ca_dir }}/secrets"
+    - "{{ step_ca_dir }}/db"
+  become: true
 
-- name: step-cli und step-ca Pakete herunterladen & installieren
-  ansible.builtin.apt:
-    deb: "{{ item }}"
-  loop:
-    - "https://dl.smallstep.com/cli/docs-ca-install/latest/step-cli_amd64.deb"
-    - "https://dl.smallstep.com/certificates/docs-ca-install/latest/step-ca_amd64.deb"
-
-- name: Passwortdatei für CA anlegen
+- name: Write CA password file
   ansible.builtin.copy:
     content: "{{ step_ca_password }}"
-    dest: "{{ step_ca_path }}/secrets/password.txt"
-    owner: "{{ step_ca_user }}"
-    group: "{{ step_ca_user }}"
+    dest: "{{ step_ca_dir }}/secrets/password"
+    owner: "1000"
+    group: "1000"
     mode: "0600"
   no_log: true
+  become: true
 
-- name: Zertifikats-Templates kopieren
-  ansible.builtin.template:
-    src: "{{ item.src }}"
-    dest: "{{ step_ca_path }}/templates/{{ item.dest }}"
-    owner: "{{ step_ca_user }}"
-    group: "{{ step_ca_user }}"
-    mode: "0640"
-  loop:
-    - { src: "root_ca.tpl.j2", dest: "root_ca.tpl" }
-    - { src: "intermediate_ca.tpl.j2", dest: "intermediate_ca.tpl" }
+- name: Check if CA is already initialized
+  ansible.builtin.stat:
+    path: "{{ step_ca_dir }}/config/ca.json"
+  register: step_ca_config
+  become: true
 
-- name: Root-CA Zertifikat mit eigenem CN erzeugen (einmalig)
-  ansible.builtin.command: >
-    step certificate create "{{ step_ca_root_cn }}"
-    {{ step_ca_path }}/certs/root_ca.crt
-    {{ step_ca_path }}/secrets/root_ca_key
-    --template {{ step_ca_path }}/templates/root_ca.tpl
-    --kty EC --crv P-256
-    --not-after 87600h
-    --password-file {{ step_ca_path }}/secrets/password.txt
-  args:
-    creates: "{{ step_ca_path }}/certs/root_ca.crt"
+- name: Initialize Root & Intermediate CA with custom CNs via step-cli container
+  when: not step_ca_config.stat.exists
+  become: true
+  block:
+    - name: Write Root & Intermediate JSON templates
+      ansible.builtin.copy:
+        dest: "{{ item.dest }}"
+        owner: "1000"
+        group: "1000"
+        mode: "0600"
+        content: "{{ item.content | to_nice_json }}"
+      loop:
+        - dest: "{{ step_ca_dir }}/config/root_ca.tpl"
+          content:
+            subject:
+              country: "{{ step_ca_country }}"
+              organization: "{{ step_ca_org }}"
+              commonName: "{{ step_ca_root_cn }}"
+            issuer:
+              country: "{{ step_ca_country }}"
+              organization: "{{ step_ca_org }}"
+              commonName: "{{ step_ca_root_cn }}"
+            keyUsage: ["certSign", "crlSign"]
+            basicConstraints:
+              isCA: true
+              maxPathLen: 1
+        - dest: "{{ step_ca_dir }}/config/intermediate_ca.tpl"
+          content:
+            subject:
+              country: "{{ step_ca_country }}"
+              organization: "{{ step_ca_org }}"
+              commonName: "{{ step_ca_intermediate_cn }}"
+            keyUsage: ["certSign", "crlSign"]
+            basicConstraints:
+              isCA: true
+              maxPathLen: 0
 
-- name: step-ca mit dem erzeugten Root-Zertifikat initialisieren
-  ansible.builtin.command: >
-    step ca init
-    --name "{{ step_ca_org }}"
-    --dns "{{ step_ca_dns }}"
-    --address "{{ step_ca_address }}"
-    --provisioner "{{ step_ca_provisioner }}"
-    --deployment-type standalone
-    --root {{ step_ca_path }}/certs/root_ca.crt
-    --key {{ step_ca_path }}/secrets/root_ca_key
-    --password-file {{ step_ca_path }}/secrets/password.txt
-    --provisioner-password-file {{ step_ca_path }}/secrets/password.txt
-  environment:
-    STEPPATH: "{{ step_ca_path }}"
-  args:
-    creates: "{{ step_ca_path }}/config/ca.json"
+    - name: Bootstrap CA, custom Root/Intermediate & ACME provisioner
+      ansible.builtin.shell: |
+        docker run --rm --user 1000:1000 \
+          -v "{{ step_ca_dir }}:/home/step" \
+          -e STEPPATH=/home/step \
+          "{{ step_ca_cli_image }}" sh -c '
+            step certificate create "{{ step_ca_root_cn }}" /home/step/certs/root_ca.crt /home/step/secrets/root_ca_key \
+              --template /home/step/config/root_ca.tpl --kty EC --crv P-256 --not-after 87600h \
+              --password-file /home/step/secrets/password && \
+            step ca init --name "{{ step_ca_org }}" --dns "{{ step_ca_dns_name }}" --address ":9000" \
+              --provisioner "{{ step_ca_provisioner }}" --deployment-type standalone \
+              --root /home/step/certs/root_ca.crt --key /home/step/secrets/root_ca_key \
+              --password-file /home/step/secrets/password --provisioner-password-file /home/step/secrets/password && \
+            step certificate create "{{ step_ca_intermediate_cn }}" /home/step/certs/intermediate_ca.crt /home/step/secrets/intermediate_ca_key \
+              --template /home/step/config/intermediate_ca.tpl \
+              --ca /home/step/certs/root_ca.crt --ca-key /home/step/secrets/root_ca_key \
+              --ca-password-file /home/step/secrets/password --password-file /home/step/secrets/password \
+              --not-after 43800h --force && \
+            step ca provisioner add acme --type ACME --ca-config /home/step/config/ca.json
+          '
+        jq '.authority.claims.defaultTLSCertDuration = "{{ step_ca_default_duration }}" | .authority.claims.maxTLSCertDuration = "{{ step_ca_max_duration }}"' \
+          "{{ step_ca_dir }}/config/ca.json" > "{{ step_ca_dir }}/config/ca.json.tmp" && \
+          mv "{{ step_ca_dir }}/config/ca.json.tmp" "{{ step_ca_dir }}/config/ca.json"
+        chown 1000:1000 "{{ step_ca_dir }}/config/ca.json"
+        chmod 0600 "{{ step_ca_dir }}/config/ca.json"
 
-- name: Intermediate-CA mit eigenem CN neu signieren (überschreibt Standard-Intermediate)
-  ansible.builtin.command: >
-    step certificate create "{{ step_ca_intermediate_cn }}"
-    {{ step_ca_path }}/certs/intermediate_ca.crt
-    {{ step_ca_path }}/secrets/intermediate_ca_key
-    --template {{ step_ca_path }}/templates/intermediate_ca.tpl
-    --ca {{ step_ca_path }}/certs/root_ca.crt
-    --ca-key {{ step_ca_path }}/secrets/root_ca_key
-    --ca-password-file {{ step_ca_path }}/secrets/password.txt
-    --password-file {{ step_ca_path }}/secrets/password.txt
-    --not-after 43800h
-    --force
-  args:
-    creates: "{{ step_ca_path }}/.intermediate_customized"
-
-- name: Marker setzen & ACME-Provisioner + Laufzeiten in ca.json aktivieren
-  ansible.builtin.shell: |
-    touch {{ step_ca_path }}/.intermediate_customized
-    step ca provisioner add acme --type ACME --ca-config {{ step_ca_path }}/config/ca.json
-    jq '.authority.claims.defaultTLSCertDuration = "{{ step_ca_default_duration }}" | .authority.claims.maxTLSCertDuration = "{{ step_ca_max_duration }}"' \
-      {{ step_ca_path }}/config/ca.json > {{ step_ca_path }}/config/ca.json.tmp && \
-      mv {{ step_ca_path }}/config/ca.json.tmp {{ step_ca_path }}/config/ca.json
-    chown -R {{ step_ca_user }}:{{ step_ca_user }} {{ step_ca_path }}
-  args:
-    creates: "{{ step_ca_path }}/.acme_configured"
-  notify: Restart step-ca
-
-- name: Root-CA Zertifikat auf den Ansible-Controller holen (für Caddy & Clients)
+- name: Fetch Root-CA certificate to Ansible controller for Caddy & Common roles
   ansible.builtin.fetch:
-    src: "{{ step_ca_path }}/certs/root_ca.crt"
+    src: "{{ step_ca_dir }}/certs/root_ca.crt"
     dest: "/tmp/step_root_ca.crt"
     flat: true
+  become: true
 
-- name: Systemd Unit einrichten und starten
+- name: Install Compose file
   ansible.builtin.template:
-    src: step-ca.service.j2
-    dest: /etc/systemd/system/step-ca.service
-    mode: "0644"
+    src: compose.yaml.j2
+    dest: "{{ step_ca_dir }}/compose.yaml"
+    owner: root
+    group: root
+    mode: "0600"
   notify: Restart step-ca
+  become: true
 
-- name: step-ca Dienst aktivieren
-  ansible.builtin.systemd:
-    name: step-ca
-    enabled: true
-    state: started
-    daemon_reload: true
+- name: Start step-ca
+  community.docker.docker_compose_v2:
+    project_src: "{{ step_ca_dir }}"
+    state: present
+  become: true

@@ -1,12 +1,11 @@
-# ansible/roles/step_ca/templates/compose.yaml.j2
 services:
   step-ca:
     image: "{{ step_ca_image }}"
     container_name: "{{ step_ca_container_name }}"
     restart: unless-stopped
-    command: ["step-ca", "/home/step/config/ca.json" "--password-file", "/home/step/secrets/password"]
+    command: ["step-ca", "/home/step/config/ca.json", "--password-file", "/home/step/secrets/password"]
     ports:
-      - "{{ step_ca_listen_address }}:9000:9000"
+      - "{{ step_ca_listen_address }}:9000"
     volumes:
       - "{{ step_ca_dir }}/config:/home/step/config:ro"
       - "{{ step_ca_dir }}/certs:/home/step/certs:ro"
