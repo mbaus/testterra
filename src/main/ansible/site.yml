@@ -1,18 +1,19 @@
 ---
-- name: 1. Step-CA aufsetzen und Root-Zertifikat exportieren
+- name: 1. Step-CA aufsetzen und Root-Zertifikat auf Control-Node holen
   hosts: ca_servers
   become: true
   roles:
+    - common
     - step_ca
 
-- name: 2. Haupt-Proxies konfigurieren (DMZ & Internal Caddy)
+- name: 2. Haupt-Proxies (Internal-Caddy & DMZ-Caddy)
   hosts: proxies
   become: true
   roles:
     - common
     - caddy
 
-- name: 3. Mailserver (Mailcow)
+- name: 3. Mailcow Mailserver (dacomb.org, dacomb.de, gmx.de, web.de)
   hosts: mailserver
   become: true
   vars:
@@ -26,47 +27,13 @@
     - storage
     - mailcow
 
-- name: 4. Paperless-ngx
-  hosts: paperless
-  become: true
-  vars:
-    app_internal_upstream: "paperless:8000"
-    storage_volumes:
-      - name: paperless
-        serial: "{{ bulk_disk_serial }}"
-        mountpoint: /srv/data
-        fstype: ext4
-  roles:
-    - common
-    - storage
-    - docker_host
-    - paperless_ngx
-
-# Analog für immich (immich-server:2283), 
-- name: 5. Immich
-  hosts: immich
-  become: true
-  vars:
-    app_internal_upstream: "immich:2283"
-    storage_volumes:
-      - name: immich
-        serial: "{{ bulk_disk_serial }}"
-        mountpoint: /srv/data
-        fstype: ext4
-  roles:
-    - common
-    - storage
-    - docker_host
-    - immich
-
-#nextcloud (nextcloud:80) 
-- name: 6. NextCloude
+- name: 4. Nextcloud + Euro-Office (Collabora CODE)
   hosts: nextcloud
   become: true
   vars:
     app_internal_upstream: "nextcloud:80"
     storage_volumes:
-      - name: nextcloud
+      - name: nextcloud-data
         serial: "{{ bulk_disk_serial }}"
         mountpoint: /srv/data
         fstype: ext4
@@ -76,14 +43,45 @@
     - docker_host
     - nextcloud
 
-# n8n (n8n:5678)
-- name: 7. n8n
+- name: 5. Paperless-ngx (Dokumentenmanagement + Mail-Consumer)
+  hosts: paperless
+  become: true
+  vars:
+    app_internal_upstream: "paperless:8000"
+    storage_volumes:
+      - name: paperless-data
+        serial: "{{ bulk_disk_serial }}"
+        mountpoint: /srv/data
+        fstype: ext4
+  roles:
+    - common
+    - storage
+    - docker_host
+    - paperless_ngx
+
+- name: 6. Immich (Fotoverwaltung + Machine Learning)
+  hosts: immich
+  become: true
+  vars:
+    app_internal_upstream: "immich-server:2283"
+    storage_volumes:
+      - name: immich-data
+        serial: "{{ bulk_disk_serial }}"
+        mountpoint: /srv/data
+        fstype: ext4
+  roles:
+    - common
+    - storage
+    - docker_host
+    - immich
+
+- name: 7. n8n (Workflow-Automatisierung & KI-Integration)
   hosts: n8n
   become: true
   vars:
     app_internal_upstream: "n8n:5678"
     storage_volumes:
-      - name: n8n
+      - name: n8n-data
         serial: "{{ bulk_disk_serial }}"
         mountpoint: /srv/data
         fstype: ext4
@@ -92,3 +90,60 @@
     - storage
     - docker_host
     - n8n
+
+- name: 8. Forgejo (Git-Server & IaC-Repositories)
+  hosts: forgejo
+  become: true
+  vars:
+    app_internal_upstream: "forgejo:3000"
+    storage_volumes:
+      - name: forgejo-data
+        serial: "{{ bulk_disk_serial }}"
+        mountpoint: /srv/data
+        fstype: ext4
+  roles:
+    - common
+    - storage
+    - docker_host
+    - forgejo
+
+- name: 9. Vaultwarden (Passwort-Tresor)
+  hosts: vaultwarden
+  become: true
+  vars:
+    app_internal_upstream: "vaultwarden:80"
+    storage_volumes:
+      - name: vaultwarden-data
+        serial: "{{ bulk_disk_serial }}"
+        mountpoint: /srv/data
+        fstype: ext4
+  roles:
+    - common
+    - storage
+    - docker_host
+    - vaultwarden
+
+- name: 10. Jenkins (CI/CD-Controller)
+  hosts: jenkins
+  become: true
+  vars:
+    app_internal_upstream: "jenkins:8080"
+    storage_volumes:
+      - name: jenkins-data
+        serial: "{{ bulk_disk_serial }}"
+        mountpoint: /srv/data
+        fstype: ext4
+  roles:
+    - common
+    - storage
+    - docker_host
+    - jenkins
+
+- name: 11. Externer Mini-PC (Lokale KI Ollama/OpenWebUI & Proxmox-Monitoring)
+  hosts: ai_monitoring_host
+  become: true
+  roles:
+    - common
+    - docker_host
+    - ai_node
+    - monitoring
