@@ -1,6 +1,0 @@
-- name: Configure Nextcloud storage
-  hosts: nextcloud
-  become: true
-  roles:
-  - storage
-  - nextcloud

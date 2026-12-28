@@ -1,5 +1,6 @@
 locals {
   internal_caddy_ip = var.services["internal_caddy"].ip_address
+  nextcloud_vm_ip   = var.services["nextcloud"].ip_address
   mini_pc_ip        = "10.20.10.80"  # Ubuntu 26.04 Mini-PC (KI & Monitoring)
   pbs_vm_ip         = "10.20.10.76" # Proxmox Backup Server (VM 100)
 
@@ -76,7 +77,7 @@ resource "unifi_dns_record" "grafana_dns" {
   ttl    = 300
 }
 
-# 5. Interner MX-Record für Mailcow (interne System-Mails an @dacomb.org)
+# 5. Interner MX-Record für Mailcow (damit interne System-Mails an @dacomb.org zugestellt werden)
 resource "unifi_dns_record" "internal_mx" {
   name     = var.domain_name
   type     = "MX"

@@ -1,11 +1,21 @@
 # Git ignore
-.terraform/
+.gradle/
+build/
+.DS_Store
+
+# Terraform
+**/.terraform/
 *.tfstate
 *.tfstate.*
 *.tfvars
+!*.tfvars.example
 *.tfplan
-.gradle/
-build/
-src/main/ansible/collections/
-.DS_Store
+
+# Ansible
+src/main/ansible/.vault-pass
+src/main/ansible/inventory/home/hosts.yml
+src/main/ansible/inventory/home/group_vars/all.yml
+*.retry
+
+# Asciidoc
 src/docs/generated/
