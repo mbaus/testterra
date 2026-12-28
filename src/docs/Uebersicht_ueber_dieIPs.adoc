@@ -1,52 +1,133 @@
-.Übersicht über die IPs
-[cols="1,1,1,1"]
+= IP- und Infrastruktur-Übersicht
+:toc:
+
+.Übersicht über die festen IPs, VM-IDs und FQDNs
+[cols="1,2,1,1,1,2"]
 |===
-|Netz
-|Gerät
-|Vorschlags-IP
-|VLAN
 
-|Apps
-|Interner Proxy
-|10.20.80.10
+|Netz / Zone |Gerät / Dienst |VM-ID / Typ |IP-Adresse |VLAN |Split-Horizon FQDN
+
+|Management
+|UDM-SE (Gateway & DNS)
+|Hardware
+|`10.20.10.1`
+|1
+|–
+
+|Management
+|step-ca (Interne PKI)
+|VM 150
+|`10.20.10.30`
+|1
+|`step-ca.dacomb.org:9000` (nur intern)
+
+|Management
+|Proxmox VE Host
+|Hardware
+|`10.20.10.75`
+|1
+|–
+
+|Management
+|Proxmox Backup Server (PBS)
+|VM 100
+|`10.20.10.100`
+|1
+|`pbs.dacomb.org` (nur intern)
+
+|Server (Apps)
+|Interner Proxy (`internal-caddy`)
+|VM 160
+|`10.20.80.10`
 |80
+|Ziel für alle internen `*.dacomb.org`
 
-|Apps
-|Nextcloud
-|10.20.80.20
+|Server (Apps)
+|Nextcloud + Euro-Office (Collabora)
+|VM 200
+|`10.20.80.20`
 |80
+|`cloud.dacomb.org` / `office.dacomb.org`
 
-|Apps
-|Euro-Office
-|10.20.80.21
+|Server (Apps)
+|n8n (Automatisierung)
+|VM 201
+|`10.20.80.21`
 |80
+|`n8n.dacomb.org` (nur intern)
 
-|Apps	
+|Server (Apps)
 |Paperless-ngx
-|10.20.80.22
+|VM 202
+|`10.20.80.22`
 |80
+|`paperless.dacomb.org` (intern, mTLS)
 
-|Apps
-|Immich
-|10.20.80.23
+|Server (Apps)
+|Immich (Fotos)
+|VM 203
+|`10.20.80.23`
 |80
+|`immich.dacomb.org`
+
+|Server (Apps)
+|Mailcow / SOGo (Mailserver)
+|VM 204
+|`10.20.80.24`
+|80
+|`mail.dacomb.org` (nur intern)
+
+|Server (Apps)
+|Forgejo (Git-Server)
+|VM 205
+|`10.20.80.25`
+|80
+|`git.dacomb.org` (nur intern, SSH:2222)
+
+|Server (Apps)
+|Vaultwarden (Passwort-Tresor)
+|VM 206
+|`10.20.80.26`
+|80
+|`vault.dacomb.org` (mTLS Pflicht)
+
+|Server (Apps)
+|Jenkins (CI/CD-Controller)
+|VM 207
+|`10.20.80.27`
+|80
+|`jenkins.dacomb.org` (nur intern)
+
+|Server (Apps)
+|Mini-PC (Ollama, Open WebUI, Grafana)
+|Hardware (Ubuntu 26.04)
+|`10.20.80.50`
+|80
+|`ai.dacomb.org` / `grafana.dacomb.org`
 
 |DMZ
-|Externer Proxy
-|10.20.85.10
+|Externer Proxy (`dmz-caddy`)
+|VM 165
+|`10.20.85.10`
 |85
+|Ziel für alle externen `*.dacomb.org`
 |===
 
+== TLS- & Traffic-Fluss (End-to-End-Verschlüsselung)
 
-
-
+[mermaid]
+----
 flowchart LR
-    A["Internet-Client"] 
-    B["Caddy DMZ"]
-    C["Caddy intern"]
-    D["Anwendung"]
-    A--"TLS: öffentliches Let's Encrypt-Zertifikat"-->B
-    B--"neue TLS-Verbindung: Zertifikat von step-ca"-->C
-    C--"neue TLS-Verbindung: step-ca-Zertifikat, sofern Backend TLS unterstützt"-->D
+    Ext["Internet-Client"]
+    Int["Interner Client (VLAN 50)"]
+    DMZ["Caddy DMZ (VLAN 85)"]
+    IC["Caddy Intern (VLAN 80)"]
+    Sidecar["App-Caddy-Sidecar (VM 200-207)"]
+    App["App-Container (Docker proxy_net)"]
 
-
+    Ext -- "HTTPS (Let's Encrypt + opt. mTLS)" --> DMZ
+    Int -- "HTTPS (Step-CA + opt. mTLS)" --> IC
+    DMZ -- "HTTPS (Step-CA ACME)" --> Sidecar
+    IC -- "HTTPS (Step-CA ACME)" --> Sidecar
+    Sidecar -- "HTTP (isoliertes Docker-Netz)" --> App
+----

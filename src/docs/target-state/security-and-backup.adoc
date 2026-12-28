@@ -3,25 +3,49 @@
 
 == Sicherheitsgrundsätze
 
-* Zugriff nur nach dokumentiertem Bedarf erlauben.
-* Managementzugänge vom normalen Nutzerverkehr trennen.
-* VLAN-übergreifende Verbindungen begründen und testen.
-* Secrets nicht in Git oder ungeschützten Konfigurationsdateien ablegen.
-* Administrations- und Benutzerzugänge getrennt behandeln.
-* Änderungen an Firewall, DNS und Zertifikaten dokumentieren.
+* **Zero-Trust & Minimalprinzip:** Zugriff nur nach dokumentiertem Bedarf und über definierte Reverse-Proxy-Pfade erlauben.
+* **Netzwerksegmentierung:** Managementzugänge (VLAN 1), Applikationsserver (VLAN 80) und exponierte Proxies (VLAN 85 DMZ) sind strikt getrennt.
+* **Controlled DMZ Activation:** Der `dmz-caddy` (VM 165) bleibt nach der Provisionierung durch Terraform (`started = false`) und Ansible (`shutdown_dmz.yml`) ausgeschaltet, bis die UDM-SE-Firewall-Regeln (nur Ziel-IPs `10.20.80.20–26` auf Port `443`, Blockade aller übrigen RFC1918-Netze) verifiziert sind.
+* **Secrets Management:** Keine Klartext-Secrets im Git-Repository. Maschinen-Secrets werden ausschließlich verschlüsselt über **Ansible Vault** (`vault.yml`) und die `.gitignore`-geschützte `terraform.tfvars` verwaltet; Benutzerpasswörter liegen in **Vaultwarden**.
+* **Container-Härtung:** Datenbank-Container (PostgreSQL 16, Redis/Valkey) laufen in isolierten Docker-Netzwerken (`internal: true`) ohne offene Host-Ports. Alle Container nutzen `no-new-privileges:true`; sicherheitskritische Dienste (`step-ca`) laufen mit `read_only: true` und `cap_drop: ALL`.
 
-== Backup
+== Kryptografie, PKI & Transportverschlüsselung
 
-* PBS ist als zentrale Proxmox-Backup-Komponente vorgesehen.
-* Backup-Umfang und Aufbewahrung je VM und Dienst festlegen.
-* Wiederherstellung regelmäßig praktisch testen.
-* Offsite-Backup erst nach Testbackup und Restore als abgenommen markieren.
+* **Interne PKI (`step-ca`):** Zweistufige Zertifizierungshierarchie bestehend aus der offline gesicherten `Dacomb Root CA` (Private Key nach Initialisierung vom Server entfernt) und der aktiven `Dacomb Intermediate CA` auf VM 150 (`step-ca.dacomb.org:9000`).
+* **Kurzlebige Zertifikate statt OCSP:** Da die Open-Source-Version von `step-ca` keinen Echtzeit-OCSP-Responder bietet, sind Zertifikatslaufzeiten auf **24 Stunden bis maximal 7 Tage** begrenzt und werden vollautomatisch über ACME erneuert. Kompromittierte Zertifikate laufen nach Sperrung (`step ca revoke`) kurzfristig ab.
+* **End-to-End-TLS:** Jeder Backend-Host betreibt einen lokalen Caddy-Sidecar, der Zertifikate von `step-ca` bezieht. Der gesamte interne Proxy-zu-Backend-Verkehr im VLAN 80 ist durchgehend TLS-verschlüsselt.
+* **mTLS (Client-Zertifikate):** Kritische Dienste (`vault.dacomb.org`, `paperless.dacomb.org`) erzwingen gegenseitige Authentifizierung (`require_and_verify`) gegen das Root-Zertifikat der `step-ca`.
 
-== Abnahme
+== Mehrstufiges Backup- & Archivierungskonzept
 
-Eine produktive Datenmigration ist erst freigegeben, wenn:
+Um inkonsistente Datenbankzustände bei VM-Snapshots auszuschließen, greift ein dreistufiges Sicherungsverfahren:
 
-. Backup-Umfang festgelegt ist.
-. Ein Restore-Test erfolgreich durchgeführt wurde.
-. Zugriffsrechte und Netzwerkpfade geprüft wurden.
-. Rückfallverfahren dokumentiert ist.
+[cols="1,2,2,2"]
+|===
+
+|Stufe |Mechanismus |Umfang & Ziel |RPO / Aufbewahrung
+
+|1. App-Konsistenz (Lokal)
+|Nächtliche Cronjobs auf den App-VMs (`01:30–03:45 Uhr`)
+|Konsistente `pg_dump -Fc` Dumps (Nextcloud inkl. Maintenance Mode, Immich, n8n, Vaultwarden), Paperless `document_exporter`, Forgejo `dump`, Mailcow `backup_and_restore.sh` nach `/srv/backups`
+|24 Stunden (14–30 Tage lokal auf ZFS)
+
+|2. VM-Sicherung (Zentral)
+|Proxmox Backup Server (PBS, VM 100)
+|Deduplizierte Voll-Backups aller Proxmox-VMs inklusive OS-Disk (`local-zfs`) und Daten-Disk (`Tank` `/srv/data` & `/srv/backups`)
+|24 Stunden (GFS-Aufbewahrung: täglich, wöchentlich, monatlich)
+
+|3. Archiv & Offsite
+|Maildir-Standard & verschlüsselter Offsite-Export
+|E-Mails im offenen RFC-5322 Maildir-Format (plus optionales BCC-Archivpostfach); verschlüsselte Sicherung von Vaultwarden-Backups & Offline-`root_ca_key`
+|Monatlich / Bei Änderungen (Langzeitarchiv > 10 Jahre)
+|===
+
+== Abnahmekriterien vor Produktivbetrieb
+
+Eine produktive Datenmigration oder externe Freischaltung eines Dienstes ist erst freigegeben, wenn:
+
+. **Backup-Umfang & Cronjobs** eingerichtet sind und ein erster konsistenter Dump unter `/srv/backups` vorliegt.
+. **Ein praktischer Restore-Test** (Datenbank-Wiederherstellung oder PBS-VM-Restore) erfolgreich durchgeführt wurde.
+. **Firewall-Zonenregeln & mTLS-Pfade** (einschließlich Negativtest ohne Client-Zertifikat) geprüft wurden.
+. **Das Rückfallverfahren** (Rollback auf vorherigen PBS-Snapshot / Terraform-State) dokumentiert ist.

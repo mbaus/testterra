@@ -3,97 +3,113 @@
 
 == Adressraum
 
-Der Zieladressraum ist `10.20.0.0/16`.
+Der Zieladressraum ist `10.20.0.0/16`. Die zentrale Routing-, Firewall- und DNS-Instanz ist eine **UniFi Dream Machine SE (UDM-SE)**.
 
 == VLAN-Plan
 
-[cols="1,1,1,1,1"]
+[cols="1,1,1,1,2"]
 |===
+
 |VLAN |Name |Subnetz |Gateway |Hinweise
 
-|1
+|1 (untagged)
 |Management
 |`10.20.10.0/24`
 |`10.20.10.1`
-|Feste Adressen beginnen bei `.10`; Proxmox und PBS
+|Feste Adressen ab `.10`; UDM-SE, Switches/APs, Proxmox (`10.20.10.75`), PBS (`10.20.10.100`), `step-ca` (`10.20.10.30`)
 
 |20
 |TODO
 |`10.20.20.0/24`
 |`10.20.20.1`
-|Zweck offen
+|Zweck offen (Reserviert)
 
 |30
 |TODO
 |`10.20.30.0/24`
 |`10.20.30.1`
-|Zweck offen
+|Zweck offen (Reserviert)
 
 |40
 |TODO
 |`10.20.40.0/24`
 |`10.20.40.1`
-|Zweck offen
+|Zweck offen (Reserviert)
 
 |50
 |Office
 |`10.20.50.0/24`
 |`10.20.50.1`
-|Office-Geräte
+|Office-Geräte (Laptops, Workstations, Smartphones mit Client-Zertifikaten)
 
 |60
 |IoT
 |`10.20.60.0/24`
 |`10.20.60.1`
-|Toni Box
+|Smart-Home & IoT-Geräte (z. B. Toniebox), isoliert ohne Zugriff auf Server-VLAN
 
 |70
 |Telephony
 |`10.20.70.0/24`
 |`10.20.70.1`
-|FRITZ!Box vorübergehend
+|FRITZ!Box (vorübergehend als DECT-/Telefonie-Gateway)
 
 |80
 |Server
 |`10.20.80.0/24`
 |`10.20.80.1`
-|VMs, Container, Mini-PC
+|Interne VMs (`internal-caddy`, App-Server, Mailcow) und externer Ubuntu-Mini-PC (KI & Monitoring)
+
+|85
+|DMZ
+|`10.20.85.0/24`
+|`10.20.85.1`
+|Exponierte Dienste aus dem Internet (`dmz-caddy` auf `10.20.85.10`), strikt vom restlichen Netz isoliert
 
 |90
 |Television
 |`10.20.90.0/24`
 |`10.20.90.1`
-|TV-Geräte
+|TV- und Streaming-Geräte
 
 |100
 |Printer
 |`10.20.100.0/24`
 |`10.20.100.1`
-|Drucker
+|Netzwerkdrucker und Scanner
 
 |150
 |Guest
 |`10.20.150.0/24`
 |`10.20.150.1`
-|Gastgeräte
+|Gastgeräte (reiner Internetzugang, Client-Isolation aktiv)
 |===
 
 == Adresskonvention
 
-* `.1`: Gateway
-* `.2`: Honeypot
-* ab `.5`: feste Adressen
-* VLAN 1: feste Adressen ab `.10`
+* `.1`: Gateway (UDM-SE)
+* `.2`: Honeypot (UDM-SE Intrusion Detection)
+* ab `.5`: Feste Adressen (via DHCP-Reservierung in der UDM-SE, verwaltet durch Terraform)
+* VLAN 1: Feste Adressen ab `.10`
+
+== DNS-Architektur (Split-Horizon DNS)
+
+Die UDM-SE agiert als autoritativer lokaler DNS-Server für alle VLANs und setzt **Split-Horizon DNS** für die Infrastruktur-Domain `dacomb.org` um:
+
+* **Interne Clients (`*.dacomb.org`):** Werden lokal auf den `internal-caddy` (`10.20.80.10`) aufgelöst. Der Traffic verlässt das lokale Netz nicht.
+* **Externe Clients (`*.dacomb.org`):** Werden über öffentliches DNS auf die WAN-IP der UDM-SE aufgelöst und per Portweiterleitung (`80/443`) an den `dmz-caddy` (`10.20.85.10`) geleitet.
+* **Interne Infrastruktur:** `step-ca.dacomb.org` (`10.20.10.30`), `pbs.dacomb.org` (`10.20.10.100`), `ai.dacomb.org` und `grafana.dacomb.org` sind ausschließlich intern auflösbar.
+* **E-Mail-Routing:** Ein interner `MX`-Record verweist für `dacomb.org` auf `mail.dacomb.org` (`10.20.80.24`).
 
 == WLAN
 
-* Zwei SSIDs
-* VLAN-Zuordnung über PPSK
-* WPA2
+* Zwei SSIDs (`DaCoMB` für interne Netze und `DaCoMB.guest` für Gäste)
+* Dynamische VLAN-Zuordnung (Office, IoT, TV) über **PPSK (Private Pre-Shared Keys)**
+* Verschlüsselung: WPA2 (technische Voraussetzung für UniFi PPSK)
 
 == Offene Punkte
 
 * Zweck und Name für VLAN 20, 30 und 40 festlegen.
 * `DaCoMB.guest`-Blackout-Zeitplan bestätigen.
-* Port- und Trunk-Zuordnungen dokumentieren.
-* Kommunikation zwischen VLANs als Regelmatrix erfassen.
+* Port- und Trunk-Zuordnungen der Switches dokumentieren.
+* Kommunikation zwischen VLANs als Firewall-Zonenmatrix erfassen (siehe `firewall.adoc`).
