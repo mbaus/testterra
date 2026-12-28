@@ -1,20 +1,13 @@
 services:
   step-ca:
-    image: "{{ step_ca_image }}"
-    container_name: "{{ step_ca_container_name }}"
+    image: smallstep/step-ca:latest
+    container_name: step-ca
     restart: unless-stopped
-    command: ["step-ca", "/home/step/config/ca.json", "--password-file", "/home/step/secrets/password"]
+    user: "1000:1000"
     ports:
-      - "{{ step_ca_listen_address }}:9000"
+      - "9000:9000"
+    environment:
+      - STEPPATH=/home/step
     volumes:
-      - "{{ step_ca_dir }}/config:/home/step/config:ro"
-      - "{{ step_ca_dir }}/certs:/home/step/certs:ro"
-      - "{{ step_ca_dir }}/secrets:/home/step/secrets:ro"
-      - "{{ step_ca_dir }}/db:/home/step/db"
-    read_only: true
-    tmpfs:
-      - /tmp
-    security_opt:
-      - no-new-privileges:true
-    cap_drop:
-      - ALL
+      - {{ step_ca_dir }}:/home/step
+    command: ["step-ca", "/home/step/config/ca.json", "--password-file", "/home/step/secrets/password"]

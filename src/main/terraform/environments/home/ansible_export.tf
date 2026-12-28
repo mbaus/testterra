@@ -23,6 +23,7 @@ locals {
 resource "local_file" "ansible_inventory" {
   # Exakter Pfad aus deiner ansible.cfg!
   filename = "${path.module}/../../../ansible/inventory/home/hosts.yml"
+  file_permission = "0644"
   content = yamlencode({
     all = {
       vars = {
@@ -90,7 +91,8 @@ resource "local_file" "ansible_inventory" {
 }
 
 resource "local_file" "ansible_services_vars" {
-  filename = "${path.module}/../../../ansible/inventory/home/group_vars/all.yml"
+  filename = "${path.module}/../../../ansible/inventory/home/group_vars/all/vars.yml"
+  file_permission = "0644"
   content = yamlencode({
     domain_name            = var.domain_name
     caddy_step_ca_acme_url = "https://step-ca.${var.domain_name}:9000/acme/acme/directory"

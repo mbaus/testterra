@@ -1,3 +1,6 @@
+---
+# step_ca_user: "step"
+# step_ca_group: "step"
 step_ca_dir: /opt/step-ca
 step_ca_image: smallstep/step-ca:latest
 step_ca_cli_image: smallstep/step-cli:latest
@@ -10,6 +13,7 @@ step_ca_provisioner: "admin@dacomb.org"
 step_ca_password: "{{ vault_step_ca_password }}"
 
 # Benutzerdefinierte X.509-Daten für Root & Intermediate
+step_ca_name: "IT-Beratung Martin Baus"
 step_ca_org: "IT-Beratung Martin Baus"
 step_ca_country: "DE"
 step_ca_root_cn: "IT-Beratung Martin Baus Root CA"
