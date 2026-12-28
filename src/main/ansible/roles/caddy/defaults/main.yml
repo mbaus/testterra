@@ -1,7 +1,17 @@
-caddy_role_type: "internal" # "dmz" oder "internal"
-caddy_email: "admin@dacomb.org"
-caddy_step_ca_acme_url: "{{ caddy_step_ca_acme_url | default('https://dacomb.org') }}"
+---
+caddy_role: internal
+caddy_config_path: /etc/caddy/Caddyfile
+caddy_stepca_root: /etc/caddy/step_root_ca.crt
 caddy_root_ca_src: "/tmp/step_root_ca.crt"
 
-# Liste der Dienste (wird in group_vars oder host_vars definiert)
-caddy_services: []
+# Verknüpft die von Terraform erzeugte Variable aus vars.yml sauber mit dem Template
+caddy_stepca_acme_url: "{{ caddy_step_ca_acme_url | default('https://' + step_ca_dns_name + ':9000/acme/acme/directory') }}"
+step_ca_dns_name: "step-ca.dacomb.org"
+
+all_services: []
+caddy_admin_allowed_ips:
+  - "10.20.10.0/24"
+  - "10.20.30.5/32"
+  - "10.20.50.0/24"
+
+caddy_services: "{{ all_services if caddy_role == 'internal' else (all_services | selectattr('expose_external', 'equalto', true) | list) }}"

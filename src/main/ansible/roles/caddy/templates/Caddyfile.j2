@@ -12,17 +12,38 @@
 	tls {
 		client_auth {
 			mode require_and_verify
-			trust_pool file {{ caddy_stepca_root }}
+			trusted_ca_cert_file {{ caddy_stepca_root }}
 		}
 	}
 {% endif %}
 
+{% if service.admin_paths | default([]) | length > 0 %}
+	@admin_paths path {{ service.admin_paths | join(' ') }}
+	handle @admin_paths {
+{% if caddy_role == 'dmz' %}
+		respond "Admin access from external network is forbidden" 403
+{% else %}
+		@not_admin_ip not remote_ip {{ caddy_admin_allowed_ips | join(' ') }}
+		respond @not_admin_ip "Admin access restricted to Management Network" 403
+		reverse_proxy {{ service.backend_url }} {
+{% if service.backend_url.startswith('https://') %}
+			transport http {
+				tls_trusted_ca_certs {{ caddy_stepca_root }}
+				tls_server_name {{ service.fqdn }}
+			}
+{% endif %}
+		}
+{% endif %}
+	}
+{% endif %}
+
 	reverse_proxy {{ service.backend_url }} {
+{% if service.backend_url.startswith('https://') %}
 		transport http {
-			tls_trust_pool file {{ caddy_stepca_root }}
+			tls_trusted_ca_certs {{ caddy_stepca_root }}
 			tls_server_name {{ service.fqdn }}
 		}
+{% endif %}
 	}
 }
 {% endfor %}
-

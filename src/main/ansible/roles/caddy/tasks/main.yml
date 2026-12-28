@@ -16,17 +16,12 @@
     dest: /usr/share/keyrings/caddy-stable-archive-keyring.asc
     mode: "0644"
 
-- name: Caddy APT-Repository hinzufügen
-  ansible.builtin.apt_repository:
-    repo: "deb [signed-by=/usr/share/keyrings/caddy-stable-archive-keyring.asc] https://cloudsmith.io any-version main"
-    filename: caddy-stable
-    state: present
-
-- name: Caddy installieren
+- name: Installiere Caddy aus dem offiziellen Ubuntu-Repository
   ansible.builtin.apt:
     name: caddy
     state: present
     update_cache: true
+  when: ansible_os_family == "Debian"
 
 - name: Step-CA Root-Zertifikat auf Caddy kopieren
   ansible.builtin.copy:
@@ -51,12 +46,12 @@
 - name: Caddyfile aus Template generieren
   ansible.builtin.template:
     src: Caddyfile.j2
-    dest: /etc/caddy/Caddyfile
-    owner: caddy
+    dest: "{{ caddy_config_path }}"
+    owner: root
     group: caddy
     mode: "0640"
-    validate: "caddy validate --config %s"
-  notify: Reload caddy
+    validate: "caddy validate --config %s --adapter caddyfile"
+  notify: Validate and reload Caddy
 
 - name: Caddy Dienst starten und aktivieren
   ansible.builtin.systemd:
