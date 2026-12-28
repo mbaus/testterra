@@ -32,6 +32,9 @@
   become: true
   vars:
     app_internal_upstream: "nextcloud:80"
+    app_extra_upstreams:
+      - fqdn: "office.dacomb.org"
+        upstream: "collabora:9980"
     storage_volumes:
       - name: nextcloud-data
         serial: "{{ bulk_disk_serial }}"

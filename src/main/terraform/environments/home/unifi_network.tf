@@ -1,7 +1,7 @@
 locals {
   internal_caddy_ip = var.services["internal_caddy"].ip_address
-  mini_pc_ip        = "10.20.80.50"  # Ubuntu 26.04 Mini-PC (KI & Monitoring)
-  pbs_vm_ip         = "10.20.10.100" # Proxmox Backup Server (VM 100)
+  mini_pc_ip        = "10.20.10.80"  # Ubuntu 26.04 Mini-PC (KI & Monitoring)
+  pbs_vm_ip         = "10.20.10.76" # Proxmox Backup Server (VM 100)
 
   # Alle Dienste aus var.services, die eine Subdomain haben
   proxied_services = {
