@@ -1,0 +1,65 @@
+services:
+  immich-server:
+    image: ghcr.io/immich-app/immich-server:{{ immich_version }}
+    container_name: immich-server
+    restart: unless-stopped
+    environment:
+      DB_HOSTNAME: database
+      DB_USERNAME: postgres
+      DB_PASSWORD: "{{ immich_db_password }}"
+      DB_DATABASE_NAME: immich
+      REDIS_HOSTNAME: redis
+      TZ: Europe/Berlin
+    volumes:
+      - "{{ immich_data_dir }}/library:/usr/src/app/upload"
+      - /etc/localtime:/etc/localtime:ro
+    depends_on:
+      - redis
+      - database
+    networks:
+      - proxy_net
+      - immich_backend
+    security_opt:
+      - no-new-privileges:true
+
+  immich-machine-learning:
+    image: ghcr.io/immich-app/immich-machine-learning:{{ immich_version }}
+    container_name: immich-machine-learning
+    restart: unless-stopped
+    volumes:
+      - "{{ immich_data_dir }}/ml-cache:/cache"
+    networks:
+      - immich_backend
+    security_opt:
+      - no-new-privileges:true
+
+  redis:
+    image: docker.io/valkey/valkey:8-bookworm
+    container_name: immich-redis
+    restart: unless-stopped
+    networks:
+      - immich_backend
+    security_opt:
+      - no-new-privileges:true
+
+  database:
+    image: ghcr.io/immich-app/postgres:16-vectorchord0.3.0-pgvectors0.3.0
+    container_name: immich-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_PASSWORD: "{{ immich_db_password }}"
+      POSTGRES_USER: postgres
+      POSTGRES_DB: immich
+      POSTGRES_INITDB_ARGS: "--data-checksums"
+    volumes:
+      - "{{ immich_data_dir }}/pgdata:/var/lib/postgresql/data"
+    networks:
+      - immich_backend
+    security_opt:
+      - no-new-privileges:true
+
+networks:
+  proxy_net:
+    external: true
+  immich_backend:
+    internal: true
