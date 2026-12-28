@@ -1,24 +1,28 @@
 = 6. Laufzeitsicht
+:toc:
 
-== VM-Bereitstellung
+== 1. Provisionierung & Deployment (IaC-Pipeline)
 
-. Eine VM wird im Terraform-Code beschrieben.
-. Terraform erstellt die VM in Proxmox und weist ihr das vorgesehene VLAN-Tag zu.
-. Die VM erhält die reservierte Netzwerkadresse und DNS-Konfiguration.
-. Ansible richtet Betriebssystem, Benutzer, Sicherheitsbasis und Anwendungen ein.
-. Monitoring und Backup werden geprüft.
-. Ergebnis und Abweichungen werden dokumentiert.
+. Eine neue VM oder ein Dienst wird zentral in `terraform.tfvars` definiert.
+. Terraform reserviert per `filipowm/unifi` zuerst die feste IP (DHCP) und legt die Split-Horizon-DNS-Records in der UDM-SE an.
+. Terraform erstellt die VM in Proxmox (`bpg/proxmox`), weist das VLAN-Tag zu und schreibt das aktuelle Ansible-Inventory (`hosts.yml`) sowie die IP-Tabelle (`ip_table.adoc`).
+. Ansible richtet aus dem VS Code DevContainer (`Dockerfile.control`) das Betriebssystem, das Step-CA Root-Zertifikat, den ZFS-Bulk-Storage (`/srv/data`), den lokalen Caddy-Sidecar und den Docker-Compose-Stack (PostgreSQL 16) ein.
+. Prometheus/Grafana auf dem Mini-PC erfasst Metriken; PBS (VM 100) übernimmt die tägliche Sicherung.
 
-== Webzugriff auf einen internen Dienst
+== 2. Webzugriff (Intern & Extern mit Split-Horizon DNS & mTLS)
 
-. Der Nutzer verwendet den vorgesehenen DNS-Namen.
-. DNS löst den Namen auf die interne Zieladresse auf.
-. Traefik vermittelt die Anfrage an den vorgesehenen Dienst.
-. Das Zertifikat stammt aus Step-CA oder – bei öffentlich zugänglichen Namen – aus dem festgelegten öffentlichen Zertifikatsprozess.
+. Der Client ruft `https://<dienst>.dacomb.org` auf.
+. **Interner Client (VLAN 50):** Die UDM-SE löst den Namen per Split-Horizon DNS auf `10.20.80.10` (`internal-caddy`) auf. `internal-caddy` prüft bei mTLS-Diensten das Client-Zertifikat und leitet die Anfrage TLS-verschlüsselt (Step-CA ACME) an den Caddy-Sidecar der Ziel-VM (`10.20.80.20–27`) weiter.
+. **Externer Client (Internet):** Öffentliches DNS löst auf die WAN-IP der UDM-SE auf; Portweiterleitung (`80/443`) führt zu `dmz-caddy` (`10.20.85.10` im VLAN 85). `dmz-caddy` terminiert Let's Encrypt, prüft bei `vault.dacomb.org` zwingend das Step-CA-Client-Zertifikat (`mTLS`) und leitet ausschließlich freigegebene Ziel-IPs/Ports an den App-Sidecar weiter.
 
-== Wiederherstellung
+== 3. E-Mail-Verarbeitung, Beleg-Import & KI-RAG-Workflow
 
-. Wiederherstellungspunkt und Zielsystem werden festgelegt.
-. Restore wird nach dem freigegebenen Runbook durchgeführt.
-. Funktion, Daten und Zugriffsrechte werden geprüft.
-. Ergebnis und Dauer werden dokumentiert.
+. **Mail-Abruf:** Mailcow (VM 204) ruft eingehende E-Mails von `dacomb.de`, `gmx.de` und `web.de` per IMAP-Sync ab und archiviert sie nativ im Maildir-Format.
+. **Dokumenten-Import:** Rechnungen und Belege (z. B. an `belege@dacomb.org` oder per Sieve-Filter) werden von Paperless-ngx (VM 202) per IMAPS abgeholt, per OCR/Tika indiziert und archiviert.
+. **KI-RAG-Abfrage:** Neue Wissensdokumente in Nextcloud (`cloud.dacomb.org`) werden von Open WebUI (Mini-PC `ai.dacomb.org`) über WebDAV (HTTPS mit Step-CA-Trust) eingelesen und stehen lokalen Ollama-Modellen sowie `n8n`-Workflows (VM 201) als Kontext zur Verfügung.
+
+== 4. Wiederherstellung (Disaster Recovery)
+
+. Wiederherstellungspunkt (konsistenter `pg_dump` aus `/srv/backups` oder VM-Snapshot aus PBS VM 100) und Zielsystem werden festgelegt.
+. Restore wird nach dem Runbook durchgeführt (bei Vollverlust: Neuprovisionierung der VM via Terraform + Ansible, anschließend Einspielen des Dumps/PBS-Backups).
+. Funktion, Datenbankintegrität, Zertifikatserneuerung und Zugriffsrechte werden geprüft und dokumentiert.

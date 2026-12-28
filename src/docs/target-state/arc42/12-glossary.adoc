@@ -1,33 +1,60 @@
 = 12. Glossar
+:toc:
 
 [cols="1,3"]
 |===
+
 |Begriff |Bedeutung
 
-|arc42
-|Vorlage und Struktur für Architekturdokumentation.
-
-|PBS
-|Proxmox Backup Server.
-
-|PPSK
-|Private Pre-Shared Key; WLAN-Konzept mit individuellen Schlüsseln und VLAN-Zuordnung.
-
-|VLAN
-|Virtuelles LAN zur logischen Segmentierung des Netzwerks.
-
-|VM
-|Virtuelle Maschine.
-
-|MVP
-|Minimalumfang, der für einen vereinbarten Projektmeilenstein abgenommen wird.
+|ACME
+|Automated Certificate Management Environment; Protokoll zur automatischen Ausstellung und Erneuerung von TLS-Zertifikaten (genutzt für Let's Encrypt und `step-ca`).
 
 |ADR
-|Architecture Decision Record; dokumentierte Architekturentscheidung.
+|Architecture Decision Record; dokumentierte Architekturentscheidung inklusive Begründung und Folgen.
 
-|REQ
-|Anforderung mit eindeutiger ID und überprüfbarem Abnahmekriterium.
+|arc42
+|Standardisierte Vorlage und Struktur für Software- und Systemarchitekturdokumentation.
 
-|US
-|User Story; umsetzbarer Arbeitspunkt mit Nutzen und Akzeptanzkriterien.
+|Caddy
+|Moderner Webserver und Reverse Proxy mit nativer ACME- und mTLS-Unterstützung.
+
+|DevContainer
+|Reproduzierbare Docker-basierte Entwicklungsumgebung (`Dockerfile.control`) für VS Code mit vorinstalliertem Terraform, Ansible und `step-cli`.
+
+|IaC
+|Infrastructure as Code; deklarative Verwaltung von Infrastruktur (Terraform) und Konfiguration (Ansible) in Git.
+
+|Kroki
+|Diagramm-Server, der textbasierte Diagrammbeschreibungen (z. B. Mermaid) lokal in Grafiken umwandelt.
+
+|Maildir
+|Offenes Dateiformat zur Speicherung von E-Mails (eine Datei pro Nachricht nach RFC 5322) für langzeitstabile Archivierung.
+
+|mTLS
+|Mutual TLS; gegenseitige kryptografische Authentifizierung, bei der sich sowohl Server als auch Client per Zertifikat ausweisen.
+
+|MVP
+|Minimum Viable Product; abgestimmter Mindestumfang für den ersten produktiven Meilenstein (31. Dezember 2026).
+
+|PBS
+|Proxmox Backup Server; deduplizierte Backup-Lösung für Proxmox-VMs und -Container.
+
+|PKI
+|Public Key Infrastructure; Infrastruktur zum Ausstellen, Verwalten und Sperren digitaler Zertifikate (`step-ca`).
+
+|PPSK
+|Private Pre-Shared Key; WLAN-Verfahren zur dynamischen VLAN-Zuordnung anhand individueller WLAN-Passwörter.
+
+|RAG
+|Retrieval-Augmented Generation; Anreicherung lokaler KI-Modelle (Ollama) mit eigenen Dokumenten (z. B. aus Nextcloud via Open WebUI).
+
+|REQ / US
+|Requirement (Anforderung) bzw. User Story mit eindeutiger ID und überprüfbaren Akzeptanzkriterien.
+
+|Split-Horizon DNS
+|DNS-Konzept, bei dem derselbe Domainname (`*.dacomb.org`) intern auf die lokale Proxy-IP (`10.20.80.10`) und extern auf die öffentliche IP aufgelöst wird.
+
+|VLAN
+|Virtual Local Area Network; logische Segmentierung eines physischen Netzwerks auf Layer 2.
 |===
+

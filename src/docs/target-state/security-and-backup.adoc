@@ -8,6 +8,9 @@
 * **Controlled DMZ Activation:** Der `dmz-caddy` (VM 165) bleibt nach der Provisionierung durch Terraform (`started = false`) und Ansible (`shutdown_dmz.yml`) ausgeschaltet, bis die UDM-SE-Firewall-Regeln (nur Ziel-IPs `10.20.80.20–26` auf Port `443`, Blockade aller übrigen RFC1918-Netze) verifiziert sind.
 * **Secrets Management:** Keine Klartext-Secrets im Git-Repository. Maschinen-Secrets werden ausschließlich verschlüsselt über **Ansible Vault** (`vault.yml`) und die `.gitignore`-geschützte `terraform.tfvars` verwaltet; Benutzerpasswörter liegen in **Vaultwarden**.
 * **Container-Härtung:** Datenbank-Container (PostgreSQL 16, Redis/Valkey) laufen in isolierten Docker-Netzwerken (`internal: true`) ohne offene Host-Ports. Alle Container nutzen `no-new-privileges:true`; sicherheitskritische Dienste (`step-ca`) laufen mit `read_only: true` und `cap_drop: ALL`.
+* **Granulare Zonen-Isolation:** Jedes VLAN ist einer eigenen UDM-SE-Firewall-Zone zugeordnet; Traffic-Matching-Listen (Blocklisten) blockieren bekannte Schad-IPs auf IPv4- und IPv6-Ebene.
+* **Gastnetz-Sicherheit:** Das Gast-WLAN (`DaCoMB.guest`) nutzt ein passwortgeschütztes Captive Portal (`Hotspot`-Zone) mit Client-Isolation. Aufgrund der unverschlüsselten Luftschnittstelle (Open SSID) wird im Gastnetz ausschließlich verschlüsselter Transport (HTTPS/TLS) vorausgesetzt.
+
 
 == Kryptografie, PKI & Transportverschlüsselung
 

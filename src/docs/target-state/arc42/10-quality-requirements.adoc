@@ -1,38 +1,49 @@
 = 10. Qualitätsanforderungen
+:toc:
 
 == Qualitätsziele
 
-* Sicherheit hat Vorrang vor Hochverfügbarkeit und geografischer Redundanz.
-* Daten müssen durch Restore-Tests nachweislich wiederherstellbar sein.
-* VM-Erstellung und Konfiguration sollen reproduzierbar sein.
-* Netzwerkzugriffe sollen begründet und überprüfbar sein.
+* Sicherheit und Vertraulichkeit haben Vorrang vor Hochverfügbarkeit und geografischer Redundanz.
+* Daten müssen durch konsistente Dumps und regelmäßige Restore-Tests nachweislich wiederherstellbar sein.
+* VM-Erstellung, Netzwerk-DNS/DHCP und Anwendungskonfiguration sind durch Terraform und Ansible reproduzierbar.
+* Netzwerkzugriffe sind über VLANs, Zone-Based Firewall und mTLS begründet und überprüfbar.
 
 == Qualitätsszenarien
 
 [cols="1,2,2"]
 |===
+
 |ID |Szenario |Messbarer Nachweis
 
 |QA-SEC-001
-|Ein Gerät in einem VLAN versucht, einen nicht erlaubten Serverdienst zu erreichen.
-|Die Verbindung wird blockiert; Test und Regelreferenz werden dokumentiert.
+|Ein Gerät in einem isolierten VLAN (z. B. IoT oder DMZ) versucht, einen nicht erlaubten Serverdienst im VLAN 80 zu erreichen.
+|Die UDM-SE-Firewall blockiert die Verbindung; Test und Regelreferenz sind dokumentiert.
+
+|QA-SEC-002
+|Ein externer Client versucht, `vault.dacomb.org` ohne gültiges `step-ca`-Client-Zertifikat aufzurufen.
+|Der `dmz-caddy` bricht den TLS-Handshake (`require_and_verify`) vor der Weiterleitung ans Backend ab.
+
+|QA-SEC-003
+|Ein Client-Zertifikat wird über `step ca revoke` gesperrt.
+|`step-ca` verweigert die Erneuerung; nach Ablauf der Kurzzeit-Frist (24h–168h) ist kein Zugriff mehr möglich.
 
 |QA-OPS-001
-|Eine VM muss nach einem Ausfall wiederhergestellt werden.
-|Restore-Test erfolgreich; Ergebnis und Dauer sind dokumentiert.
+|Eine VM oder Datenbank muss nach einem Ausfall wiederhergestellt werden.
+|Restore aus `/srv/backups` (`pg_dump`) oder PBS (VM 100) ist erfolgreich; Ergebnis und RTO sind dokumentiert.
 
 |QA-IAC-001
-|Eine Test-VM wird aus dem Repository neu bereitgestellt.
-|Terraform erstellt die VM; Ansible konfiguriert sie; Testprotokoll liegt vor.
+|Eine VM wird aus dem Git-Repository neu bereitgestellt.
+|Terraform provisioniert VM + DHCP/DNS; Ansible konfiguriert OS + Stack aus dem DevContainer; Testprotokoll liegt vor.
 
 |QA-DOC-001
-|Dokumentation wird lokal gebaut.
-|docToolchain-Build läuft erfolgreich; Diagramme werden gerendert.
+|Die Gesamtdokumentation wird lokal gebaut.
+|docToolchain-Build läuft fehlerfrei; Mermaid-Diagramme werden lokal über Kroki gerendert und `ip_table.adoc` ist eingebunden.
 |===
 
-== Noch festzulegen
+== Festgelegte Betriebs- und Wiederherstellungsziele
 
-* konkrete Wiederherstellungsziele
-* Aufbewahrungsfristen
-* erwartete Verfügbarkeit je Dienst
-* zulässige Wartungsfenster
+* **RPO (Recovery Point Objective):** Maximal 24 Stunden (nächtliche konsistente DB-Dumps `01:30–03:45 Uhr` + tägliche PBS-Sicherung).
+* **RTO (Recovery Time Objective):** < 2 Stunden für Kerninfrastruktur (`step-ca`, `Caddy`, `Mailcow`, `Vaultwarden`) via Terraform/Ansible + PBS-Restore.
+* **Lokale Aufbewahrungsfristen:** 14 Tage für Datenbank-Dumps (`Nextcloud`, `Paperless`, `Immich`, `n8n`, `Forgejo`, `Jenkins`), 30 Tage für `Vaultwarden` und `Mailcow`, GFS-Schema im PBS (VM 100).
+* **Wartungsfenster:** Sonntags `02:00–05:00 Uhr` (außerhalb der nächtlichen Backup-Läufe).
+

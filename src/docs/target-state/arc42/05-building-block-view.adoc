@@ -1,57 +1,92 @@
 = 5. Bausteinsicht
+:toc:
 
 == Ebene 1: Gesamtsystem
 
 [cols="1,2"]
 |===
+
 |Baustein |Verantwortung
 
-|Proxmox VE
-|VM- und Infrastruktur-Hosting
+|Proxmox VE (`10.20.10.75`)
+|Hypervisor für alle Infrastruktur- und Applikations-VMs (ZFS `local-zfs` & `Tank`)
 
-|PBS
-|Backup und Wiederherstellung von VMs
+|Proxmox Backup Server (`VM 100`)
+|Zentrales, dedupliziertes VM-Backup und Desaster-Recovery (`10.20.10.100`)
 
-|UDM-SE
-|Netzwerkverwaltung, DHCP-Reservierungen und lokale DNS-A-Records
+|UDM-SE (`10.20.10.1`)
+|Routing, Zone-Based Firewall, DHCP-Reservierungen, Split-Horizon DNS und Dual-WAN-Failover
 
-|Terraform
-|Deklarative Verwaltung der VM-Ressourcen
+|Terraform (`Proxmox` + `UniFi`)
+|Deklarative Verwaltung von VMs, DHCP, DNS sowie Export von Ansible-Inventory und IP-Dokumentation
 
-|Ansible
-|Konfiguration von Betriebssystemen und Anwendungen
+|Ansible & DevContainer
+|Idempotente OS-Härtung, Storage-Mounts, Zertifikatsverteilung und Docker-Stack-Deployment
 
-|Traefik
-|Interner Reverse Proxy
+|Step-CA (`VM 150`)
+|Interne PKI (`Dacomb Root CA` + `Intermediate CA`) mit ACME-Endpunkt (`10.20.10.30:9000`)
 
-|Step-CA
-|Interne Zertifikatsausstellung
+|Caddy Proxies (`VM 160` & `VM 165`)
+|Zweistufige TLS-Terminierung (`internal-caddy` im VLAN 80, `dmz-caddy` im VLAN 85) + mTLS-Prüfung
 
-|Mini-PC
-|Internes Ollama und zwei Monitoring-Dienste
+|Mini-PC (`10.20.80.50`)
+|Physischer Ubuntu-26.04-Host für lokale KI (`Ollama` + `Open WebUI`) und unabhängiges Monitoring (`Prometheus` + `Grafana` + `PVE-Exporter`)
 |===
 
-== Ebene 2: Anwendungssysteme
+== Ebene 2: Anwendungssysteme & VM-Zuordnung
 
-Geplante Kandidaten:
+=== Welle 1 & 2 (Verbindlich in Terraform & Ansible definiert)
 
-* Nextcloud
-* Euro-Office
-* Immich
-* mailcow mit SOGo-Webmail
-* Paperless-ngx und Paperless-AI/GPT
-* OpenProject
-* Forgejo
-* n8n
-* Asterisk/FreePBX
-* Vaultwarden und OpenBao
-* Step-CA
-* Gotify
-* Navidrome oder Jellyfin
+[cols="1,1,2,2"]
+|===
 
-[NOTE]
-====
-Die Zuordnung zu VMs, Containern und VLANs ist je Dienst noch festzulegen.
-Diese Liste ist kein Nachweis, dass jeder Dienst zum ersten Migrationsumfang
-gehört.
-====
+|VM-ID |Host / IP |Anwendung(en) |Datenbank & Besonderheiten
+
+|VM 200
+|`nextcloud` (`10.20.80.20`)
+|Nextcloud + Euro-Office (Collabora CODE co-hosted)
+|PostgreSQL 16 + Redis; WebDAV-RAG-Quelle für Open WebUI
+
+|VM 201
+|`n8n` (`10.20.80.21`)
+|n8n Workflow-Automatisierung
+|PostgreSQL 16; verbindet Paperless, Mailcow, Nextcloud und Ollama
+
+|VM 202
+|`paperless-ngx` (`10.20.80.22`)
+|Paperless-ngx + Gotenberg + Tika
+|PostgreSQL 16 + Redis; automatischer Belegimport per IMAPS aus Mailcow; mTLS
+
+|VM 203
+|`immich` (`10.20.80.23`)
+|Immich Server + Machine Learning
+|PostgreSQL 16 (`pgvecto.rs`) + Valkey; extern erreichbar
+
+|VM 204
+|`mailserver` (`10.20.80.24`)
+|Mailcow + SOGo Webmail
+|MariaDB; IMAP-Sync & SMTP-Relay für `dacomb.de`, `gmx.de`, `web.de`; Maildir-Archiv
+
+|VM 205
+|`forgejo` (`10.20.80.25`)
+|Forgejo Git-Server
+|PostgreSQL 16; hostet IaC- & Doku-Repositories; SSH auf Port 2222
+
+|VM 206
+|`vaultwarden` (`10.20.80.26`)
+|Vaultwarden Passwort-Tresor
+|PostgreSQL 16; extern erreichbar mit strikter mTLS-Pflicht
+
+|VM 207
+|`jenkins` (`10.20.80.27`)
+|Jenkins CI/CD-Controller
+|Custom Image inkl. Terraform, Ansible & Step-CA-Trust
+|===
+
+=== Phase 2 & 3 (Geplante Erweiterungen)
+
+* **OpenProject:** Projektverwaltung (VLAN 80)
+* **OpenBao:** Dediziertes Secrets-Management als Ergänzung zu Ansible Vault
+* **Gotify:** Push-Benachrichtigungen für Grafana-Alerts und n8n-Workflows
+* **Asterisk / FreePBX:** Ablösung der FRITZ!Box-Telefonie (VLAN 70/80)
+* **Navidrome / Jellyfin:** Medienserver (VLAN 80/90)

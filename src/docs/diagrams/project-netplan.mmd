@@ -1,15 +1,15 @@
 flowchart LR
-    A["S0: Umfang, Prioritäten,<br/>Risiken festlegen"]
-    B["S1: VLAN, DHCP/DNS,<br/>Firewall testen"]
-    C["PBS: Backup und<br/>Restore-Test"]
-    D["S2: Cloud-Image und<br/>Terraform-VM"]
-    E["S2: Ansible, Traefik,<br/>Zertifikate"]
-    F{"MVP-Abnahme<br/>31. Dez."}
-    G["S3: Daten- und<br/>Dienstmigration"]
-    H["S4: Stabilisierung,<br/>Restore, Nutzerabnahme"]
+    A["S0: Umfang, Prioritäten,<br/>Risiken festlegen (ab 20. Nov.)"]
+    B["S1: VLANs, DHCP/DNS,<br/>Firewall-Zonen testen"]
+    C["PBS: Backup und<br/>Restore-Test (VM 100)"]
+    D["S2: Cloud-Image, Terraform<br/>(Proxmox + UniFi Provider)"]
+    E["S2: DevContainer, Ansible,<br/>Step-CA & Caddy-Proxies"]
+    F{"MVP-Abnahme<br/>31. Dez. 2026"}
+    G["S3: App-Rollout & Datenmigration<br/>(Nextcloud, Mailcow, Paperless, Immich)"]
+    H["S4: Stabilisierung, KI-RAG,<br/>Restore & Nutzerabnahme"]
     I{"Freigabe je<br/>Altdienst"}
-    J["S5: Altdienste abschalten<br/>im Februar"]
-    K["Dokumentation und<br/>Betriebshandbücher"]
+    J["S5: Altdienste abschalten<br/>im Februar 2027"]
+    K["Dokumentation (docToolchain)<br/>und Betriebshandbücher"]
 
     A --> B
     B --> C

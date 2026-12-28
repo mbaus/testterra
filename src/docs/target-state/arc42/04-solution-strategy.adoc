@@ -1,32 +1,24 @@
 = 4. Lösungsstrategie
+:toc:
 
-== Infrastruktur
+== Infrastruktur & Provisioning
 
-* Proxmox stellt VMs bereit.
-* VMs verwenden Ubuntu Server 24.04 LTS Cloud-Images.
-* VM-Ressourcen werden in Terraform beschrieben.
-* Betriebssysteme und Anwendungen werden mit Ansible konfiguriert.
+* **Virtualisierung:** Proxmox VE stellt VMs auf ZFS (`local-zfs` für OS, `Tank` für persistente `/srv/data`-Volumes) bereit.
+* **IaC-Provisioning:** Terraform (`bpg/proxmox` + `filipowm/unifi`) verwaltet VMs, UDM-SE DHCP-Reservierungen und Split-Horizon-DNS-Records aus einer zentralen `terraform.tfvars` und exportiert das Ansible-Inventory sowie die AsciiDoc-IP-Tabelle automatisch.
+* **Configuration Management:** Ansible richtet Betriebssysteme (`Ubuntu 24.04 LTS` / `26.04 LTS`) und Docker-Compose-Stacks reproduzierbar aus einem VS Code DevContainer (`Dockerfile.control`) ein.
 
-== Netzwerk und Zugriff
+== Netzwerk & Zugriffssicherheit
 
-* VMs erhalten ihr VLAN über Proxmox-VLAN-Tags.
-* UDM-SE verwaltet DHCP-Reservierungen und lokale DNS-A-Records.
-* Firewall-Regeln begrenzen Verbindungen zwischen VLANs auf dokumentierte Zwecke.
+* **Segmentierung:** Strikte Trennung in Management (`VLAN 1`), Office (`VLAN 50`), IoT (`VLAN 60`), Telefonie (`VLAN 70`), Server (`VLAN 80`), DMZ (`VLAN 85`), TV (`VLAN 90`), Drucker (`VLAN 100`) und Gäste (`VLAN 150`).
+* **Zweistufiges Reverse-Proxy-Konzept:** `dmz-caddy` (VLAN 85, Let's Encrypt) bedient externe Anfragen; `internal-caddy` (VLAN 80, Step-CA ACME) bedient interne Anfragen.
+* **End-to-End-TLS & mTLS:** Jede App-VM betreibt einen lokalen Caddy-Sidecar (Step-CA ACME), sodass kein unverschlüsseltes HTTP das Host-Netzwerk verlässt. Sensible Dienste (`vault.dacomb.org`, `paperless.dacomb.org`) erzwingen Client-Zertifikate (`mTLS`).
 
-== Zugriff auf Webdienste
+== Datenplattform & Sicherung
 
-* Traefik dient als interner Reverse Proxy.
-* Step-CA stellt interne Zertifikate aus.
-* Let's Encrypt wird für öffentliche Zertifikate verwendet.
-
-== Datensicherung
-
-* PBS ist die zentrale Backup-Komponente für Proxmox-VMs.
-* Wiederherstellbarkeit wird durch dokumentierte Restore-Tests überprüft.
-* Offsite-Backup gilt erst nach erfolgreich getesteter Wiederherstellung als abgenommen.
+* **Einheitliche Datenbank:** Alle Applikationen (mit Ausnahme von Mailcow/MariaDB) nutzen **PostgreSQL 16** in isolierten internen Docker-Netzwerken.
+* **Mehrstufiges Backup:** Nächtliche Cronjobs erzeugen konsistente Datenbank-Dumps (`pg_dump -Fc`) und App-Exporte unter `/srv/backups`, bevor Proxmox Backup Server (PBS, VM 100) die gesamten VMs sichert. E-Mails werden langzeitstabil im offenen Maildir-Format gespeichert.
 
 == Dokumentation
 
-* Dokumentation wird in AsciiDoc gepflegt.
-* docToolchain wird für den Dokumentations-Build verwendet.
-* Diagramme werden in Mermaid erstellt und lokal über Kroki gerendert.
+* Architektur- und Betriebsdokumentation wird als Code in **AsciiDoc** gepflegt und mit **docToolchain** gebaut.
+* Diagramme werden in **Mermaid** beschrieben und lokal über einen eigenen **Kroki**-Stack gerendert.

@@ -1,57 +1,60 @@
 = 2. Randbedingungen
+:toc:
 
 == Technische Vorgaben
 
 [cols="1,2"]
 |===
+
 |Bereich |Vorgabe
 
-|Virtualisierung
-|Proxmox VE
+|Virtualisierung & Backup
+|Proxmox VE (ZFS `local-zfs` & `Tank`) und Proxmox Backup Server (PBS, VM 100)
 
-|VM-Betriebssystem
-|Ubuntu Server 24.04 LTS Cloud-Images
+|VM- & Host-Betriebssysteme
+|Ubuntu Server 24.04 LTS Cloud-Images (Proxmox-VMs); Ubuntu 26.04 LTS (externer KI-/Monitoring-Mini-PC)
 
-|VM-Ressourcen
-|Terraform
+|Infrastructure as Code (Provisioning)
+|Terraform (`bpg/proxmox` für VMs, `filipowm/unifi` für DHCP/Split-Horizon-DNS, `local` für Ansible- & Doku-Export)
 
-|OS- und Anwendungskonfiguration
-|Ansible
+|Configuration Management
+|Ansible & Ansible Vault (ausgeführt im reproduzierbaren VS Code DevContainer `Dockerfile.control`)
 
-|Dokumentation
-|AsciiDoc mit docToolchain
+|Container & Datenbanken
+|Docker Engine / Compose v2; **PostgreSQL 16** als Einheitsdatenbank (Ausnahme: Mailcow mit MariaDB)
 
-|Diagramme
-|Mermaid; Rendering lokal über Kroki
+|Dokumentation & Diagramme
+|AsciiDoc mit docToolchain; Diagramme in Mermaid (lokal gerendert über Kroki)
 
-|VM-Netzwerk
-|Proxmox-VLAN-Tags
+|Netzwerk & Routing
+|UniFi UDM-SE (Zone-Based Firewall, Split-Horizon DNS, Dual-WAN mit LTE-Fallback) & Proxmox-VLAN-Tags
 
-|Interner Reverse Proxy
-|Traefik
+|Reverse Proxy & TLS
+|**Caddy** (zweistufig: `dmz-caddy` im VLAN 85 + `internal-caddy` im VLAN 80 + lokale App-Sidecars)
 
-|Interne Zertifikate
-|Step-CA
+|Interne PKI & Authentifizierung
+|**step-ca (OSS)** via ACME (Kurzzeit-Zertifikate 24h–168h ohne OCSP) + **mTLS** (`require_and_verify`)
 
 |Öffentliche Zertifikate
-|Let's Encrypt
+|Let's Encrypt (automatisiert über `dmz-caddy` für extern freigegebene Dienste)
 |===
 
 == Organisatorische Vorgaben
 
-* Migrationsziel: 31. Dezember 2026
-* Abschaltung alter Dienste: Februar 2027
-* Sicherheitspriorität vor Hochverfügbarkeit und geografischer Redundanz
+* **Projektstart:** 20. November 2026
+* **Infrastruktur-MVP & IaC-Basis:** 31. Dezember 2026
+* **Abschluss Daten- und Dienstmigration:** 15. Januar 2027
+* **Endgültige Abschaltung alter Dienste:** 12. Februar 2027
+* **Priorisierung:** Sicherheit, Vertraulichkeit und geprüfte Wiederherstellbarkeit stehen vor Hochverfügbarkeit und geografischer Redundanz.
 
-== IP-Adresskonvention
+== IP-Adresskonvention (`10.20.0.0/16`)
 
 * Gateway: `.1` je VLAN
 * Honeypot: `.2` je VLAN
-* feste Adressen beginnen grundsätzlich bei `.5`
-* VLAN 1: feste Adressen beginnen bei `.10`
+* Feste Adressen beginnen grundsätzlich bei `.5` (verwaltet über Terraform DHCP-Reservierungen)
+* VLAN 1 (Management): feste Adressen beginnen bei `.10`
 
 [NOTE]
 ====
-Die Adressvergabe muss pro VLAN im IP-Plan dokumentiert werden. Reservierungen
-und tatsächlich genutzte Adressen dürfen nicht kollidieren.
+Die Adressvergabe wird zentral in `terraform.tfvars` gepflegt und automatisch nach `src/docs/generated/ip_table.adoc` exportiert, sodass Reservierungen, DNS-Einträge und Dokumentation stets konsistent bleiben.
 ====
