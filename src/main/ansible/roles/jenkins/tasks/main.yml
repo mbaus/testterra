@@ -1,0 +1,81 @@
+---
+- name: Verzeichnisse für Jenkins anlegen (UID 1000 = jenkins)
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: directory
+    owner: "1000"
+    group: "1000"
+    mode: "0750"
+  loop:
+    - /srv/data/jenkins/home
+    - /srv/backups/jenkins
+
+- name: Stack-Verzeichnis anlegen
+  ansible.builtin.file:
+    path: /opt/stacks/jenkins
+    state: directory
+    mode: "0750"
+
+- name: Root-CA-Zertifikat in Build-Kontext kopieren
+  ansible.builtin.copy:
+    src: /usr/local/share/ca-certificates/step_root_ca.crt
+    dest: /opt/stacks/jenkins/step_root_ca.crt
+    remote_src: true
+    mode: "0644"
+
+- name: Custom Jenkins Dockerfile (mit Terraform, Ansible & Step-CA Trust) schreiben
+  ansible.builtin.copy:
+    dest: /opt/stacks/jenkins/Dockerfile
+    mode: "0644"
+    content: |
+      FROM jenkins/jenkins:lts-jdk21
+      USER root
+      COPY step_root_ca.crt /usr/local/share/ca-certificates/step_root_ca.crt
+      RUN update-ca-certificates && \
+          apt-get update && apt-get install -y --no-install-recommends curl gnupg jq python3-pip && \
+          curl -fsSL https://hashicorp.com | gpg --dearmor -o /usr/share/keyrings/hashicorp-archive-keyring.gpg && \
+          echo "deb [signed-by=/usr/share/keyrings/hashicorp-archive-keyring.gpg] https://hashicorp.com bookworm main" > /etc/apt/sources.list.d/hashicorp.list && \
+          apt-get update && apt-get install -y terraform && \
+          pip3 install --break-system-packages --no-cache-dir ansible-core jmespath netaddr && \
+          rm -rf /var/lib/apt/lists/*
+      USER jenkins
+
+- name: docker-compose.yml für Jenkins schreiben
+  ansible.builtin.copy:
+    dest: /opt/stacks/jenkins/docker-compose.yml
+    mode: "0600"
+    content: |
+      services:
+        jenkins:
+          build: .
+          image: custom-jenkins-iac:lts
+          container_name: jenkins
+          restart: unless-stopped
+          environment:
+            JAVA_OPTS: "-Djenkins.install.runSetupWizard=true -Dhudson.model.DirectoryBrowserSupport.CSP="
+            TZ: Europe/Berlin
+          volumes:
+            - /srv/data/jenkins/home:/var/jenkins_home
+          networks:
+            - proxy_net
+          security_opt:
+            - no-new-privileges:true
+
+      networks:
+        proxy_net:
+          external: true
+
+- name: Tägliches Jenkins-Home-Backup (Jobs, Plugins, Secrets) um 03:45 Uhr einrichten
+  ansible.builtin.cron:
+    name: "Jenkins Daily Home Backup"
+    minute: "45"
+    hour: "3"
+    job: >
+      tar --exclude='workspace/*' --exclude='caches/*' -czf /srv/backups/jenkins/jenkins-$(date +\%F).tar.gz -C /srv/data/jenkins home &&
+      find /srv/backups/jenkins -name "*.tar.gz" -mtime +14 -delete
+
+- name: Jenkins bauen und starten
+  community.docker.docker_compose_v2:
+    project_src: /opt/stacks/jenkins
+    build: policy
+    state: present
