@@ -9,9 +9,13 @@
     state: present
     update_cache: true
 
-- name: step-cli installieren (für automatische IMAPS/SMTPS-Zertifikate)
-  ansible.builtin.apt:
-    deb: "https://smallstep.com"
+- name: step-cli (amd64) aus offiziellem Docker-Image extrahieren (für automatische IMAPS/SMTPS-Zertifikate)
+  ansible.builtin.shell: |
+    docker run --rm --entrypoint /bin/cat smallstep/step-cli:latest /usr/local/bin/step > /usr/local/bin/step
+    chmod 0755 /usr/local/bin/step
+  args:
+    creates: /usr/local/bin/step
+
 
 - name: Verzeichnisse auf der ZFS-Bulk-Disk anlegen
   ansible.builtin.file:
@@ -26,8 +30,11 @@
     - "{{ mailcow_backup_dir }}"
 
 - name: Mailcow-Repository klonen
+  vars:
+    git_host: "github.com"
+    git_repo: "mailcow/mailcow-dockerized"
   ansible.builtin.git:
-    repo: "https://github.com"
+    repo: "https://{{ git_host }}/{{ git_repo }}.git"
     dest: "{{ mailcow_dir }}"
     version: master
     update: false
@@ -40,6 +47,14 @@
     group: root
     mode: "0600"
   notify: Restart mailcow
+
+- name: Verzeichnis für Mailcow-SSL-Zertifikate sicherstellen
+  ansible.builtin.file:
+    path: "{{ mailcow_dir }}/data/assets/ssl"
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
 
 - name: Step-CA Root-Zertifikat für Mailcow-Postfix/Dovecot bereitstellen
   ansible.builtin.copy:

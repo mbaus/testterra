@@ -3,7 +3,6 @@
     that:
       - storage_volume.serial is defined
       - storage_volume.mountpoint is defined
-      - storage_volume.filesystem is defined
       - storage_volume.name is defined
 
 - name: Find block device by its exact serial
@@ -53,14 +52,14 @@
 - name: Refuse unexpected existing filesystem type
   ansible.builtin.assert:
     that:
-      - storage_existing_fs.rc != 0 or storage_existing_fs.stdout | trim == storage_volume.filesystem
+      - storage_existing_fs.rc != 0 or storage_existing_fs.stdout | trim == (storage_volume.filesystem | default('ext4'))
     fail_msg: >-
-      Auf {{ storage_device }} ist {{ storage_existing_fs.stdout | trim }} vorhanden, erwartet wurde {{ storage_volume.filesystem }}. Es wird nichts geändert.
+      Unerwartetes Dateisystem auf {{ storage_device }} ({{ storage_existing_fs.stdout | trim }} statt {{ storage_volume.filesystem | default('ext4') }}).
 
 - name: Create filesystem on blank disk only
   community.general.filesystem:
     dev: "{{ storage_device }}"
-    fstype: "{{ storage_volume.filesystem }}"
+    fstype: "{{ storage_volume.filesystem | default('ext4') }}"
   when: storage_existing_fs.rc == 2
   become: true
 
@@ -96,7 +95,7 @@
   ansible.posix.mount:
     path: "{{ storage_volume.mountpoint }}"
     src: "UUID={{ storage_uuid.stdout | trim }}"
-    fstype: "{{ storage_volume.filesystem }}"
+    fstype: "{{ storage_volume.filesystem | default('ext4') }}"
     opts: defaults
     state: mounted
   become: true

@@ -25,6 +25,7 @@
   roles:
     - common
     - storage
+    - docker_host
     - mailcow
 
 - name: 4. Nextcloud + Euro-Office (Collabora CODE)

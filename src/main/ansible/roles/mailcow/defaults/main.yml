@@ -10,7 +10,7 @@ mailcow_http_port: 8080
 mailcow_https_port: 8443
 
 # Step-CA Integration für IMAPS (993) & SMTPS (465/587)
-mailcow_step_ca_url: "https://step-ca.dacomb.org"
+mailcow_step_ca_url: "https://step-ca.dacomb.org:9000"
 mailcow_step_ca_root: "/usr/local/share/ca-certificates/step_root_ca.crt"
 
 # Backup-Aufbewahrung (in Tagen)
