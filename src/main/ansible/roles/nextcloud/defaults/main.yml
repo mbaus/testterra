@@ -1,0 +1,12 @@
+---
+nextcloud_stack_dir: /opt/stacks/nextcloud
+nextcloud_data_dir: /srv/data/nextcloud
+nextcloud_backup_dir: /srv/backups/nextcloud
+
+nextcloud_fqdn: "cloud.dacomb.org"
+collabora_fqdn: "office.dacomb.org"
+nextcloud_admin_user: "admin"
+nextcloud_admin_password: "{{ vault_nextcloud_admin_pass }}"
+nextcloud_db_password: "{{ vault_nextcloud_db_pass }}"
+nextcloud_db_root_password: "{{ vault_nextcloud_db_root_pass }}"
+nextcloud_redis_password: "{{ vault_nextcloud_redis_pass }}"
