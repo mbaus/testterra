@@ -2,6 +2,11 @@ variable "proxmox_node" {
   type = string
 }
 
+variable "proxmox_api_token" {
+  type      = string
+  sensitive = true
+}
+
 variable "template_vm_id" {
   description = "ID der vorbereiteten Ubuntu-Cloud-Init-Vorlage"
   type        = number

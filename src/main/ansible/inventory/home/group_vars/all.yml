@@ -1,10 +1,63 @@
-timezone: "Europe/Berlin"
-service_domain: "dacomb.org"
-
-# Pfade an die tatsächlich eingebundenen Datenträger anpassen.
-app_data_root: "/srv/appdata"
-app_data_dirs:
-  - "{{ app_data_root }}/nextcloud"
-  - "{{ app_data_root }}/paperless"
-  - "{{ app_data_root }}/immich"
-  - "{{ app_data_root }}/euro-office"
+"all_services":
+- "backend_url": "https://10.20.80.25:443"
+  "expose_external": false
+  "fqdn": "git.dacomb.org"
+  "mtls": false
+- "backend_url": "https://10.20.80.23:443"
+  "expose_external": true
+  "fqdn": "immich.dacomb.org"
+  "mtls": false
+- "backend_url": "https://10.20.80.27:443"
+  "expose_external": false
+  "fqdn": "jenkins.dacomb.org"
+  "mtls": true
+- "backend_url": "http://10.20.80.24:8080"
+  "expose_external": false
+  "fqdn": "mail.dacomb.org"
+  "mtls": false
+- "backend_url": "https://10.20.80.21:443"
+  "expose_external": false
+  "fqdn": "n8n.dacomb.org"
+  "mtls": false
+- "backend_url": "https://10.20.80.20:443"
+  "expose_external": true
+  "fqdn": "cloud.dacomb.org"
+  "mtls": false
+- "backend_url": "https://10.20.80.28:443"
+  "expose_external": false
+  "fqdn": "notify.dacomb.org"
+  "mtls": true
+- "backend_url": "https://10.20.80.22:443"
+  "expose_external": false
+  "fqdn": "paperless.dacomb.org"
+  "mtls": true
+- "backend_url": "https://10.20.70.33:443"
+  "expose_external": false
+  "fqdn": "asterisk.dacomb.org"
+  "mtls": false
+- "backend_url": "https://10.20.70.32:443"
+  "expose_external": false
+  "fqdn": "freepbx.dacomb.org"
+  "mtls": false
+- "backend_url": "https://10.20.80.30:443"
+  "expose_external": false
+  "fqdn": "jellyfin.dacomb.org"
+  "mtls": false
+- "backend_url": "https://10.20.80.31:443"
+  "expose_external": false
+  "fqdn": "projects.dacomb.org"
+  "mtls": false
+- "backend_url": "https://10.20.80.26:443"
+  "expose_external": true
+  "fqdn": "vault.dacomb.org"
+  "mtls": true
+- "backend_url": "https://10.20.80.29:443"
+  "expose_external": false
+  "fqdn": "wiki.dacomb.org"
+  "mtls": false
+- "backend_url": "https://10.20.80.20:443"
+  "expose_external": true
+  "fqdn": "office.dacomb.org"
+  "mtls": false
+"caddy_step_ca_acme_url": "https://step-ca.dacomb.org:9000/acme/acme/directory"
+"domain_name": "dacomb.org"

@@ -1,7 +1,8 @@
 provider "proxmox" {
-  endpoint = var.proxmox_endpoint
+  endpoint  = var.proxmox_endpoint
+  api_token = var.proxmox_api_token
   # Nur vorübergehend für das selbstsignierte Zertifikat.
-  insecure = true
+  insecure  = true
 
   ssh {
     username = "root"

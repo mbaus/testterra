@@ -67,7 +67,7 @@ resource "local_file" "ansible_inventory" {
                     ansible_host     = v.ip_address
                     service_fqdn     = "${v.subdomain}.${var.domain_name}"
                     has_bulk_storage = v.bulk_disk_gb > 0
-                    bulk_disk_serial = v.bulk_disk_gb > 0 ? "${k}-data" : null
+                    bulk_disk_serial = v.bulk_disk_gb > 0 ? substr("${k}-data", 0, 20) : null
                   }
                 }
               }

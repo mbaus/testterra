@@ -1,0 +1,347 @@
+# ==============================================================================
+# TERRAFORM BEISPIEL-KONFIGURATION (terraform.tfvars.example)
+# Kopiere diese Datei nach "terraform.tfvars" und trage deine echten Werte ein.
+# ACHTUNG: "terraform.tfvars" darf NIEMALS in Git eingecheckt werden!
+# ==============================================================================
+
+# --- Proxmox VE Verbindung ---
+proxmox_node      = "proxmox"
+template_vm_id    = 9000
+proxmox_endpoint  = "https://10.20.10"
+proxmox_api_token = "CHANGEME_PROXMOX_API_KEY" 
+
+# --- UniFi UDM-SE Verbindung (Lokaler Admin ohne 2FA) ---
+unifi_api_url  = "https://10.20.10.1"
+unifi_api_key = "CHANGEME_UNIFI_API_KEY"
+
+# --- Basis-Domain für Split-Horizon DNS ---
+domain_name = "dacomb.org"
+
+# ==============================================================================
+# DEFINITION ALLER VMs & DIENSTE
+# ==============================================================================
+services = {
+
+  # ----------------------------------------------------------------------------
+  # 1. PKI & REVERSE PROXIES
+  # ----------------------------------------------------------------------------
+
+  # Interne PKI (Root- & Intermediate-CA + ACME-Endpunkt auf Port 9000)
+  step_ca = {
+    vm_id        = 150
+    name         = "step-ca"
+    role         = "step-ca"
+    cores        = 2
+    memory_mb    = 2048
+    disk_gb      = 16
+    bulk_disk_gb = 0
+    mac_address  = "02:00:00:00:10:30"
+    ip_address   = "10.20.10.30"
+    started      = true
+  }
+
+  # Interner Reverse Proxy (VLAN 80) -> Terminiert alle internen *.dacomb.org
+  internal_caddy = {
+    vm_id        = 160
+    name         = "internal-caddy"
+    role         = "internal-proxy"
+    cores        = 2
+    memory_mb    = 2048
+    disk_gb      = 16
+    bulk_disk_gb = 0
+    vlan_id      = 80
+    mac_address  = "02:00:00:00:80:10"
+    ip_address   = "10.20.80.10"
+    started      = true
+  }
+
+  # Externer Reverse Proxy (VLAN 85 DMZ) -> Bleibt aus bis Firewall abgenommen ist
+  dmz_caddy = {
+    vm_id        = 165
+    name         = "dmz-caddy"
+    role         = "dmz-proxy"
+    cores        = 2
+    memory_mb    = 2048
+    disk_gb      = 16
+    bulk_disk_gb = 0
+    vlan_id      = 85
+    mac_address  = "02:00:00:00:85:10"
+    ip_address   = "10.20.85.10"
+    started      = false
+  }
+
+  # ----------------------------------------------------------------------------
+  # 2. PRODUKTIVE APPLIKATIONS-VMs (VLAN 80 - WELLE 1 & 2)
+  # ----------------------------------------------------------------------------
+
+  # Nextcloud + co-hosted Euro-Office / OnlyOffice (office.dacomb.org)
+  nextcloud = {
+    vm_id           = 200
+    name            = "nextcloud"
+    role            = "nextcloud"
+    cores           = 6
+    memory_mb       = 12288
+    disk_gb         = 40
+    bulk_disk_gb    = 500
+    vlan_id         = 80
+    mac_address     = "02:00:00:00:80:20"
+    ip_address      = "10.20.80.20"
+    subdomain       = "cloud"
+    expose_external = true
+    mtls            = false
+    admin_paths     = ["/settings/admin*", "/index.php/settings/admin*"]
+    started         = true
+  }
+
+  # n8n Workflow-Automatisierung & KI-Orchestrierung
+  n8n = {
+    vm_id           = 201
+    name            = "n8n"
+    role            = "n8n"
+    cores           = 2
+    memory_mb       = 4096
+    disk_gb         = 24
+    bulk_disk_gb    = 100
+    vlan_id         = 80
+    mac_address     = "02:00:00:00:80:21"
+    ip_address      = "10.20.80.21"
+    subdomain       = "n8n"
+    expose_external = false
+    mtls            = false
+    admin_paths     = ["/settings*"]
+    started         = true
+  }
+
+  # Paperless-ngx Dokumentenmanagement (inkl. Mailcow IMAP-Belegimport)
+  paperless = {
+    vm_id           = 202
+    name            = "paperless-ngx"
+    role            = "paperless"
+    cores           = 4
+    memory_mb       = 8192
+    disk_gb         = 40
+    bulk_disk_gb    = 500
+    vlan_id         = 80
+    mac_address     = "02:00:00:00:80:22"
+    ip_address      = "10.20.80.22"
+    subdomain       = "paperless"
+    expose_external = false
+    mtls            = true
+    admin_paths     = ["/admin*"]
+    started         = true
+  }
+
+  # Immich Fotoverwaltung & KI-Bildersuche
+  immich = {
+    vm_id           = 203
+    name            = "immich"
+    role            = "immich"
+    cores           = 4
+    memory_mb       = 8192
+    disk_gb         = 40
+    bulk_disk_gb    = 1000
+    vlan_id         = 80
+    mac_address     = "02:00:00:00:80:23"
+    ip_address      = "10.20.80.23"
+    subdomain       = "immich"
+    expose_external = true
+    mtls            = false
+    admin_paths     = ["/admin*"]
+    started         = true
+  }
+
+  # Mailcow / SOGo Zentraler Mailserver (dacomb.org, dacomb.de, GMX, Web.de)
+  mailserver = {
+    vm_id           = 204
+    name            = "mailserver"
+    role            = "mailserver"
+    cores           = 4
+    memory_mb       = 8192
+    disk_gb         = 40
+    bulk_disk_gb    = 500
+    vlan_id         = 80
+    mac_address     = "02:00:00:00:80:24"
+    ip_address      = "10.20.80.24"
+    subdomain       = "mail"
+    backend_port    = 8080
+    backend_proto   = "http"
+    expose_external = false
+    mtls            = false
+    admin_paths     = ["/admin*"]
+    started         = true
+  }
+
+  # Forgejo Git-Server (HTTPS + SSH auf Host-Port 2222)
+  forgejo = {
+    vm_id           = 205
+    name            = "forgejo"
+    role            = "forgejo"
+    cores           = 2
+    memory_mb       = 4096
+    disk_gb         = 24
+    bulk_disk_gb    = 200
+    vlan_id         = 80
+    mac_address     = "02:00:00:00:80:25"
+    ip_address      = "10.20.80.25"
+    subdomain       = "git"
+    expose_external = false
+    mtls            = false
+    admin_paths     = ["/admin*"]
+    started         = true
+  }
+
+  # Vaultwarden Passwort-Tresor (strikte mTLS-Client-Zertifikatspflicht)
+  vaultwarden = {
+    vm_id           = 206
+    name            = "vaultwarden"
+    role            = "vaultwarden"
+    cores           = 2
+    memory_mb       = 2048
+    disk_gb         = 16
+    bulk_disk_gb    = 50
+    vlan_id         = 80
+    mac_address     = "02:00:00:00:80:26"
+    ip_address      = "10.20.80.26"
+    subdomain       = "vault"
+    expose_external = true
+    mtls            = true
+    admin_paths     = ["/admin*"]
+    started         = true
+  }
+
+  # Jenkins CI/CD-Controller (Custom Image inkl. Terraform, Ansible & Step-CA)
+  jenkins = {
+    vm_id           = 207
+    name            = "jenkins"
+    role            = "jenkins"
+    cores           = 4
+    memory_mb       = 8192
+    disk_gb         = 40
+    bulk_disk_gb    = 100
+    vlan_id         = 80
+    mac_address     = "02:00:00:00:80:27"
+    ip_address      = "10.20.80.27"
+    subdomain       = "jenkins"
+    expose_external = false
+    mtls            = true
+    started         = true
+  }
+
+  # ----------------------------------------------------------------------------
+  # 3. INFRASTRUKTUR-TOOLS & DOKUMENTATION (PHASE 2)
+  # ----------------------------------------------------------------------------
+
+  # Gotify (notify.dacomb.org) & co-hosted OpenBao (secrets.dacomb.org)
+  ops_tools = {
+    vm_id           = 208
+    name            = "ops-tools"
+    role            = "ops_tools"
+    cores           = 2
+    memory_mb       = 2048
+    disk_gb         = 20
+    bulk_disk_gb    = 20
+    vlan_id         = 80
+    mac_address     = "02:00:00:00:80:28"
+    ip_address      = "10.20.80.28"
+    subdomain       = "notify"
+    expose_external = false
+    mtls            = true
+    started         = true
+  }
+
+  # XWiki Dokumentations-Portal (Publikationsziel für docToolchain)
+  xwiki = {
+    vm_id           = 209
+    name            = "xwiki"
+    role            = "xwiki"
+    cores           = 2
+    memory_mb       = 4096
+    disk_gb         = 24
+    bulk_disk_gb    = 50
+    vlan_id         = 80
+    mac_address     = "02:00:00:00:80:29"
+    ip_address      = "10.20.80.29"
+    subdomain       = "wiki"
+    expose_external = false
+    mtls            = false
+    admin_paths     = ["/bin/admin/*"]
+    started         = true
+  }
+
+  # ----------------------------------------------------------------------------
+  # 4. PHASE 3: EVALUATIONS-VMs (Standardmäßig ausgeschaltet: started = false)
+  # ----------------------------------------------------------------------------
+
+  # Medienserver-Vergleich: Jellyfin (jellyfin.dacomb.org) & Navidrome (music.dacomb.org)
+  phase3_media = {
+    vm_id           = 300
+    name            = "phase3-media"
+    role            = "phase3_media"
+    cores           = 4
+    memory_mb       = 6144
+    disk_gb         = 24
+    bulk_disk_gb    = 1000
+    vlan_id         = 80
+    mac_address     = "02:00:00:00:80:30"
+    ip_address      = "10.20.80.30"
+    subdomain       = "jellyfin"
+    expose_external = false
+    mtls            = false
+    started         = false
+  }
+
+  # Projektmanagement-Vergleich: OpenProject (projects.dacomb.org)
+  phase3_openproject = {
+    vm_id           = 301
+    name            = "phase3-openproject"
+    role            = "phase3_openproject"
+    cores           = 4
+    memory_mb       = 8192
+    disk_gb         = 32
+    bulk_disk_gb    = 100
+    vlan_id         = 80
+    mac_address     = "02:00:00:00:80:31"
+    ip_address      = "10.20.80.31"
+    subdomain       = "projects"
+    expose_external = false
+    mtls            = false
+    started         = false
+  }
+
+  # Telefonie-Evaluation Kandidat 1: FreePBX (VLAN 70 Telephony)
+  phase3_freepbx = {
+    vm_id           = 302
+    name            = "phase3-freepbx"
+    role            = "phase3_freepbx"
+    cores           = 2
+    memory_mb       = 4096
+    disk_gb         = 32
+    bulk_disk_gb    = 50
+    vlan_id         = 70
+    mac_address     = "02:00:00:00:70:32"
+    ip_address      = "10.20.70.32"
+    subdomain       = "freepbx"
+    expose_external = false
+    mtls            = false
+    started         = false
+  }
+
+  # Telefonie-Evaluation Kandidat 2: Asterisk Pure (VLAN 70 - parallel zu FreePBX)
+phase3_asterisk = {
+vm_id           = 303
+name            = "phase3-asterisk"
+role            = "phase3_asterisk"
+cores           = 2
+memory_mb       = 2048
+disk_gb         = 20
+bulk_disk_gb    = 20
+vlan_id         = 70
+mac_address     = "02:00:00:00:70:33"
+ip_address      = "10.20.70.33"
+subdomain       = "asterisk"
+expose_external = false
+mtls            = false
+started         = false
+}
+}
+

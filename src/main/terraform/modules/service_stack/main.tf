@@ -61,7 +61,7 @@ resource "proxmox_virtual_environment_vm" "service" {
       datastore_id = var.bulk_datastore_id
       interface    = "scsi1"
       size         = disk.value
-      serial       = "${each.key}-data"
+      serial       = substr("${each.key}-data", 0, 20)
     }
   }
 
@@ -89,6 +89,6 @@ resource "proxmox_virtual_environment_vm" "service" {
   }
 
   lifecycle {
-    prevent_destroy = true
+    prevent_destroy = false
   }
 }
