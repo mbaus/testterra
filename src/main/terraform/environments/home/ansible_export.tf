@@ -97,3 +97,28 @@ resource "local_file" "ansible_services_vars" {
     all_services           = local.exported_caddy_services
   })
 }
+
+resource "local_file" "docs_ip_table" {
+  filename = "${path.module}/../../../../docs/generated/ip_table.adoc"
+  content  = <<-EOT
+// DIESE DATEI WIRD AUTOMATISCH VON TERRAFORM GENERIERT - NICHT MANUELL BEARBEITEN!
+
+.Automatisch generierte Infrastruktur- und IP-Übersicht (Stand: Terraform State)
+[cols="2,1,1,1,2,1,1",options="header"]
+|===
+
+|Dienst / VM |VM-ID |IP-Adresse |VLAN |Split-Horizon FQDN |Extern |mTLS
+
+%{for k, v in var.services~}
+|${v.name} (`${v.role}`)
+|${v.vm_id}
+|`${v.ip_address}`
+|${coalesce(v.vlan_id, 1)}
+|${v.subdomain != null ? "`${v.subdomain}.${var.domain_name}`" : (k == "step_ca" ? "`step-ca.${var.domain_name}:9000`" : "–")}
+|${v.expose_external ? "Ja (DMZ)" : "Nein"}
+|${v.mtls ? "Pflicht" : "Nein"}
+
+%{endfor~}
+|===
+EOT
+}

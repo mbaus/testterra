@@ -8,3 +8,4 @@
 build/
 src/main/ansible/collections/
 .DS_Store
+src/docs/generated/

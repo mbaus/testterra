@@ -1,117 +1,27 @@
-= IP- und Infrastruktur-Übersicht
-:toc:
+resource "local_file" "docs_ip_table" {
+  filename = "${path.module}/../../../../docs/generated/ip_table.adoc"
+  content  = <<-EOT
+// DIESE DATEI WIRD AUTOMATISCH VON TERRAFORM GENERIERT - NICHT MANUELL BEARBEITEN!
 
-.Übersicht über die festen IPs, VM-IDs und FQDNs
-[cols="1,2,1,1,1,2"]
+.Automatisch generierte Infrastruktur- und IP-Übersicht (Stand: Terraform State)
+[cols="2,1,1,1,2,1,1",options="header"]
 |===
 
-|Netz / Zone |Gerät / Dienst |VM-ID / Typ |IP-Adresse |VLAN |Split-Horizon FQDN
+|Dienst / VM |VM-ID |IP-Adresse |VLAN |Split-Horizon FQDN |Extern |mTLS
 
-|Management
-|UDM-SE (Gateway & DNS)
-|Hardware
-|`10.20.10.1`
-|1
-|–
+%{for k, v in var.services~}
+|${v.name} (`${v.role}`)
+|${v.vm_id}
+|`${v.ip_address}`
+|${coalesce(v.vlan_id, 1)}
+|${v.subdomain != null ? "`${v.subdomain}.${var.domain_name}`" : (k == "step_ca" ? "`step-ca.${var.domain_name}:9000`" : "–")}
+|${v.expose_external ? "Ja (DMZ)" : "Nein"}
+|${v.mtls ? "Pflicht" : "Nein"}
 
-|Management
-|step-ca (Interne PKI)
-|VM 150
-|`10.20.10.30`
-|1
-|`step-ca.dacomb.org:9000` (nur intern)
-
-|Management
-|Proxmox VE Host
-|Hardware
-|`10.20.10.75`
-|1
-|–
-
-|Management
-|Proxmox Backup Server (PBS)
-|VM 100
-|`10.20.10.100`
-|1
-|`pbs.dacomb.org` (nur intern)
-
-|Server (Apps)
-|Interner Proxy (`internal-caddy`)
-|VM 160
-|`10.20.80.10`
-|80
-|Ziel für alle internen `*.dacomb.org`
-
-|Server (Apps)
-|Nextcloud + Euro-Office (Collabora)
-|VM 200
-|`10.20.80.20`
-|80
-|`cloud.dacomb.org` / `office.dacomb.org`
-
-|Server (Apps)
-|n8n (Automatisierung)
-|VM 201
-|`10.20.80.21`
-|80
-|`n8n.dacomb.org` (nur intern)
-
-|Server (Apps)
-|Paperless-ngx
-|VM 202
-|`10.20.80.22`
-|80
-|`paperless.dacomb.org` (intern, mTLS)
-
-|Server (Apps)
-|Immich (Fotos)
-|VM 203
-|`10.20.80.23`
-|80
-|`immich.dacomb.org`
-
-|Server (Apps)
-|Mailcow / SOGo (Mailserver)
-|VM 204
-|`10.20.80.24`
-|80
-|`mail.dacomb.org` (nur intern)
-
-|Server (Apps)
-|Forgejo (Git-Server)
-|VM 205
-|`10.20.80.25`
-|80
-|`git.dacomb.org` (nur intern, SSH:2222)
-
-|Server (Apps)
-|Vaultwarden (Passwort-Tresor)
-|VM 206
-|`10.20.80.26`
-|80
-|`vault.dacomb.org` (mTLS Pflicht)
-
-|Server (Apps)
-|Jenkins (CI/CD-Controller)
-|VM 207
-|`10.20.80.27`
-|80
-|`jenkins.dacomb.org` (nur intern)
-
-|Server (Apps)
-|Mini-PC (Ollama, Open WebUI, Grafana)
-|Hardware (Ubuntu 26.04)
-|`10.20.80.50`
-|80
-|`ai.dacomb.org` / `grafana.dacomb.org`
-
-|DMZ
-|Externer Proxy (`dmz-caddy`)
-|VM 165
-|`10.20.85.10`
-|85
-|Ziel für alle externen `*.dacomb.org`
+%{endfor~}
 |===
+EOT
+}
 
 == TLS- & Traffic-Fluss (End-to-End-Verschlüsselung)
 
