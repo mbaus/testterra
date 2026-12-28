@@ -1,0 +1,81 @@
+---
+- name: Verzeichnisse für Vaultwarden anlegen
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: directory
+    mode: "0750"
+  loop:
+    - /opt/stacks/vaultwarden
+    - /srv/data/vaultwarden/data
+    - /srv/data/vaultwarden/pgdata
+    - /srv/backups/vaultwarden
+
+- name: docker-compose.yml für Vaultwarden schreiben
+  ansible.builtin.copy:
+    dest: /opt/stacks/vaultwarden/docker-compose.yml
+    mode: "0600"
+    content: |
+      services:
+        db:
+          image: postgres:16-alpine
+          container_name: vaultwarden-db
+          restart: unless-stopped
+          environment:
+            POSTGRES_USER: vaultwarden
+            POSTGRES_PASSWORD: "{{ vault_vaultwarden_db_pass }}"
+            POSTGRES_DB: vaultwarden
+          volumes:
+            - /srv/data/vaultwarden/pgdata:/var/lib/postgresql/data
+          networks:
+            - vw_backend
+          security_opt:
+            - no-new-privileges:true
+
+        vaultwarden:
+          image: vaultwarden/server:latest
+          container_name: vaultwarden
+          restart: unless-stopped
+          depends_on:
+            - db
+          environment:
+            DOMAIN: "https://dacomb.org"
+            DATABASE_URL: "postgresql://vaultwarden:{{ vault_vaultwarden_db_pass }}@db:5432/vaultwarden"
+            SIGNUPS_ALLOWED: "false"
+            INVITATIONS_ALLOWED: "true"
+            SHOW_PASSWORD_HINT: "false"
+            ADMIN_TOKEN: "{{ vault_vaultwarden_admin_token }}"
+            SMTP_HOST: "mail.dacomb.org"
+            SMTP_FROM: "vault@dacomb.org"
+            SMTP_PORT: "587"
+            SMTP_SECURITY: "starttls"
+            SMTP_USERNAME: "vault@dacomb.org"
+            SMTP_PASSWORD: "{{ vault_vaultwarden_smtp_pass }}"
+          volumes:
+            - /srv/data/vaultwarden/data:/data
+            - /usr/local/share/ca-certificates/step_root_ca.crt:/etc/ssl/certs/step_root_ca.crt:ro
+          networks:
+            - proxy_net
+            - vw_backend
+          security_opt:
+            - no-new-privileges:true
+
+      networks:
+        proxy_net:
+          external: true
+        vw_backend:
+          internal: true
+
+- name: Tägliches Vaultwarden-Backup (PostgreSQL Dump + Attachments) um 03:30 Uhr einrichten
+  ansible.builtin.cron:
+    name: "Vaultwarden Daily Backup"
+    minute: "30"
+    hour: "3"
+    job: >
+      docker exec vaultwarden-db pg_dump -U vaultwarden -Fc vaultwarden > /srv/backups/vaultwarden/vw-db-$(date +\%F).dump &&
+      tar -czf /srv/backups/vaultwarden/vw-data-$(date +\%F).tar.gz -C /srv/data/vaultwarden data &&
+      find /srv/backups/vaultwarden -type f -mtime +30 -delete
+
+- name: Vaultwarden Stack starten
+  community.docker.docker_compose_v2:
+    project_src: /opt/stacks/vaultwarden
+    state: present
