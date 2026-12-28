@@ -41,9 +41,16 @@
             acme_ca https://step-ca.dacomb.org
             acme_ca_root /etc/caddy/step_root_ca.crt
           }
+
           {{ service_fqdn }} {
             reverse_proxy {{ app_internal_upstream }}
           }
+          {% for extra in app_extra_upstreams | default([]) %}
+
+          {{ extra.fqdn }} {
+            reverse_proxy {{ extra.upstream }}
+          }
+          {% endfor %}
       notify: Restart app-proxy
 
     - name: Schreibe docker-compose.yml für Backend-Caddy
