@@ -1,0 +1,73 @@
+---
+- name: Verzeichnisse für OpenBao anlegen (UID 100 = openbao)
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: directory
+    owner: "100"
+    group: "100"
+    mode: "0750"
+  loop:
+    - /srv/data/openbao/file
+    - /srv/backups/openbao
+
+- name: Konfigurationsverzeichnis für OpenBao anlegen
+  ansible.builtin.file:
+    path: /opt/stacks/openbao/config
+    state: directory
+    mode: "0750"
+
+- name: OpenBao Konfiguration (openbao.hcl) schreiben
+  ansible.builtin.copy:
+    dest: /opt/stacks/openbao/config/openbao.hcl
+    mode: "0644"
+    content: |
+      ui = true
+      disable_mlock = true
+
+      storage "file" {
+        path = "/openbao/file"
+      }
+
+      listener "tcp" {
+        address     = "0.0.0.0:8200"
+        tls_disable = 1
+      }
+
+- name: docker-compose.yml für OpenBao schreiben
+  ansible.builtin.copy:
+    dest: /opt/stacks/openbao/docker-compose.yml
+    mode: "0600"
+    content: |
+      services:
+        openbao:
+          image: quay.io/openbao/openbao:latest
+          container_name: openbao
+          restart: unless-stopped
+          command: server
+          cap_add:
+            - IPC_LOCK
+          volumes:
+            - /opt/stacks/openbao/config:/openbao/config:ro
+            - /srv/data/openbao/file:/openbao/file
+          networks:
+            - proxy_net
+          security_opt:
+            - no-new-privileges:true
+
+      networks:
+        proxy_net:
+          external: true
+
+- name: Tägliches Backup des OpenBao-Speichers einrichten
+  ansible.builtin.cron:
+    name: "OpenBao Daily Backup"
+    minute: "50"
+    hour: "3"
+    job: >
+      tar -czf /srv/backups/openbao/openbao-$(date +\%F).tar.gz -C /srv/data/openbao file &&
+      find /srv/backups/openbao -name "*.tar.gz" -mtime +30 -delete
+
+- name: OpenBao Stack starten
+  community.docker.docker_compose_v2:
+    project_src: /opt/stacks/openbao
+    state: present

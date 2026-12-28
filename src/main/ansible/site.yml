@@ -150,3 +150,23 @@
     - docker_host
     - ai_node
     - monitoring
+
+- name: 12. Ops-Tools (Gotify & OpenBao)
+  hosts: ops_tools
+  become: true
+  vars:
+    app_internal_upstream: "gotify:80"
+    app_extra_upstreams:
+      - fqdn: "secrets.dacomb.org"
+        upstream: "openbao:8200"
+    storage_volumes:
+      - name: ops-tools-data
+        serial: "{{ bulk_disk_serial }}"
+        mountpoint: /srv/data
+        fstype: ext4
+  roles:
+    - common
+    - storage
+    - docker_host
+    - gotify
+    - openbao
