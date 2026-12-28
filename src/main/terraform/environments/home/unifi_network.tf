@@ -82,5 +82,4 @@ resource "unifi_dns_record" "internal_mx" {
   type     = "MX"
   record   = "mail.${var.domain_name}"
   priority = 10
-  ttl      = 300
 }

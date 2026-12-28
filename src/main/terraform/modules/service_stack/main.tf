@@ -24,6 +24,9 @@ resource "proxmox_virtual_environment_vm" "service" {
   vm_id     = each.value.vm_id
   started   = each.value.started
 
+  # Verhindert Hänger bei ausgeschalteten VMs (dmz_caddy, phase3_*) oder ohne Guest-Agent:
+  stop_on_destroy = true
+
   description = "Terraform-managed service: ${each.value.role}"
 
   clone {
@@ -31,7 +34,7 @@ resource "proxmox_virtual_environment_vm" "service" {
   }
 
   agent {
-    enabled = true
+    enabled = each.value.started # Nur aktiv warten, wenn die VM auch wirklich gestartet wird!
   }
 
   cpu {
