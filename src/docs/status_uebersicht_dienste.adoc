@@ -1,0 +1,18 @@
+[cols="1,1,1,2,3",options="header"]
+|===
+|Dienst|Server / VM-ID|IP-Adresse|Ansible-Rolle(n)|Status
+|Step-CA (PKI)|VM 150 (step-ca)|10.20.10.30|common, step_ca|Fertig
+|Internal-Caddy|VM 160 (internal-caddy)|10.20.80.10|common, caddy|Fertig
+|DMZ-Caddy|VM 165 (dmz-caddy)|10.20.85.10|common, caddy|Fertig (Offline bis Firewall-Abnahme)
+|Nextcloud + Collabora|VM 200 (nextcloud)|10.20.80.20|common, storage, docker_host, nextcloud|Fertig (Co-hosted)
+|n8n|VM 201 (n8n)|10.20.80.21|common, storage, docker_host, n8n|Fertig
+|Paperless-ngx|VM 202 (paperless-ngx)|10.20.80.22|common, storage, docker_host, paperless_ngx|Fertig
+|Immich|VM 203 (immich)|10.20.80.23|common, storage, docker_host, immich|Fertig
+|Mailcow / SOGo|VM 204 (mailserver)|10.20.80.24|common, storage, mailcow|Fertig
+|Forgejo|VM 205 (forgejo)|10.20.80.25|common, storage, docker_host, forgejo|Fertig
+|Vaultwarden|VM 206 (vaultwarden)|10.20.80.26|common, storage, docker_host, vaultwarden|Fertig
+|Jenkins|VM 207 (jenkins)|10.20.80.27|common, storage, docker_host, jenkins|Fertig
+|Ollama + Open WebUI|Mini-PC (mini-pc-ai)|10.20.80.50|common, docker_host, ai_node|Fertig
+|Prometheus + Grafana|Mini-PC (mini-pc-ai)|10.20.80.50|common, docker_host, monitoring|Fertig
+|PBS (Backup)|VM 100 (pbs)|10.20.10.100|Eigenständige Proxmox-VM|Fertig (DNS in Terraform)
+|===

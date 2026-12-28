@@ -20,4 +20,5 @@ referenziert.
 * `TEST-*`: Test- oder Abnahmenachweis
 
 include::requirements.adoc[]
+
 include::acceptance-criteria.adoc[]
