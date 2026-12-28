@@ -170,3 +170,99 @@
     - docker_host
     - gotify
     - openbao
+
+- name: 13. XWiki (Dokumentations-Portal für docToolchain)
+  hosts: xwiki
+  become: true
+  vars:
+    app_internal_upstream: "xwiki:8080"
+    storage_volumes:
+      - name: xwiki-data
+        serial: "{{ bulk_disk_serial }}"
+        mountpoint: /srv/data
+        fstype: ext4
+  roles:
+    - common
+    - storage
+    - docker_host
+    - xwiki
+
+# =========================================================================
+# PHASE 3: EVALUATION (Werden nur ausgeführt, wenn VM läuft oder --tags phase3)
+# =========================================================================
+
+- name: "Phase 3a: Medienserver-Evaluation (Jellyfin & Navidrome)"
+  hosts: phase3_media
+  become: true
+  ignore_unreachable: true
+  tags: [phase3, phase3_media]
+  vars:
+    app_internal_upstream: "jellyfin:8096"
+    app_extra_upstreams:
+      - fqdn: "music.dacomb.org"
+        upstream: "navidrome:4533"
+    storage_volumes:
+      - name: media-data
+        serial: "{{ bulk_disk_serial }}"
+        mountpoint: /srv/data
+        fstype: ext4
+  roles:
+    - common
+    - storage
+    - docker_host
+    - phase3_media
+
+- name: "Phase 3b: Projektmanagement-Evaluation (OpenProject)"
+  hosts: phase3_openproject
+  become: true
+  ignore_unreachable: true
+  tags: [phase3, phase3_openproject]
+  vars:
+    app_internal_upstream: "openproject:80"
+    storage_volumes:
+      - name: openproject-data
+        serial: "{{ bulk_disk_serial }}"
+        mountpoint: /srv/data
+        fstype: ext4
+  roles:
+    - common
+    - storage
+    - docker_host
+    - phase3_openproject
+
+- name: "Phase 3c-1: Telefonie-Evaluation (FreePBX)"
+  hosts: phase3_freepbx
+  become: true
+  ignore_unreachable: true
+  tags: [phase3, phase3_telephony, freepbx]
+  vars:
+    telephony_engine: "freepbx"
+    app_internal_upstream: "127.0.0.1:80"
+    storage_volumes:
+      - name: freepbx-data
+        serial: "{{ bulk_disk_serial }}"
+        mountpoint: /srv/data
+        fstype: ext4
+  roles:
+    - common
+    - storage
+    - docker_host
+    - phase3_telephony
+
+- name: "Phase 3c-2: Telefonie-Evaluation (Asterisk)"
+  hosts: phase3_asterisk
+  become: true
+  ignore_unreachable: true
+  tags: [phase3, phase3_telephony, asterisk]
+  vars:
+    telephony_engine: "asterisk"
+    storage_volumes:
+      - name: asterisk-data
+        serial: "{{ bulk_disk_serial }}"
+        mountpoint: /srv/data
+        fstype: ext4
+  roles:
+    - common
+    - storage
+    - docker_host
+    - phase3_telephony

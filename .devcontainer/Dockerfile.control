@@ -22,8 +22,8 @@ COPY --from=stepcli /usr/local/bin/step /usr/local/bin/step
 RUN pip3 install --no-cache-dir "ansible>=10.0,<11.0" jmespath netaddr
 
 # Zusätzliche Galaxy-Collections dauerhaft systemweit in den Container installieren
-#COPY src/main/ansible/requirements.yml /tmp/requirements.yml
-#RUN ansible-galaxy collection install -r /tmp/requirements.yml -p /usr/share/ansible/collections \
-#    && rm /tmp/requirements.yml
+COPY src/main/ansible/requirements.yml /tmp/requirements.yml
+RUN ansible-galaxy collection install -r /tmp/requirements.yml -p /usr/share/ansible/collections \
+    && rm /tmp/requirements.yml
 
 WORKDIR /workspaces/infrastructure
