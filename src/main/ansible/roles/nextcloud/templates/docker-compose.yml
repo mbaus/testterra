@@ -1,16 +1,14 @@
 services:
   db:
-    image: mariadb:10.11
+    image: postgres:16-alpine
     container_name: nextcloud-db
     restart: unless-stopped
-    command: --transaction-isolation=READ-COMMITTED --log-bin=binlog --binlog-format=ROW
     environment:
-      MYSQL_ROOT_PASSWORD: "{{ nextcloud_db_root_password }}"
-      MYSQL_DATABASE: nextcloud
-      MYSQL_USER: nextcloud
-      MYSQL_PASSWORD: "{{ nextcloud_db_password }}"
+      POSTGRES_DB: nextcloud
+      POSTGRES_USER: nextcloud
+      POSTGRES_PASSWORD: "{{ nextcloud_db_password }}"
     volumes:
-      - "{{ nextcloud_data_dir }}/db:/var/lib/mysql"
+      - "{{ nextcloud_data_dir }}/pgdata:/var/lib/postgresql/data"
     networks:
       - nc_backend
     security_opt:
@@ -34,10 +32,10 @@ services:
       - db
       - redis
     environment:
-      MYSQL_HOST: db
-      MYSQL_DATABASE: nextcloud
-      MYSQL_USER: nextcloud
-      MYSQL_PASSWORD: "{{ nextcloud_db_password }}"
+      POSTGRES_HOST: db
+      POSTGRES_DB: nextcloud
+      POSTGRES_USER: nextcloud
+      POSTGRES_PASSWORD: "{{ nextcloud_db_password }}"
       REDIS_HOST: redis
       REDIS_HOST_PASSWORD: "{{ nextcloud_redis_password }}"
       NEXTCLOUD_ADMIN_USER: "{{ nextcloud_admin_user }}"

@@ -41,7 +41,7 @@
       mkdir -p "${DEST}"
       docker exec -u www-data nextcloud php occ maintenance:mode --on
       trap 'docker exec -u www-data nextcloud php occ maintenance:mode --off' EXIT
-      docker exec nextcloud-db mariadb-dump -u root -p"{{ nextcloud_db_root_password }}" --single-transaction nextcloud | gzip > "${DEST}/nextcloud-db.sql.gz"
+      docker exec nextcloud-db pg_dump -U nextcloud -Fc nextcloud > "${DEST}/nextcloud-db.dump"
       tar -czf "${DEST}/nextcloud-config.tar.gz" -C "{{ nextcloud_data_dir }}/html" config
       find "{{ nextcloud_backup_dir }}" -mindepth 1 -maxdepth 1 -type d -mtime +14 -exec rm -rf {} +
 
