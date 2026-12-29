@@ -21,6 +21,12 @@ COPY --from=stepcli /usr/local/bin/step /usr/local/bin/step
 # Komplettes Ansible-Paket inkl. community.general, community.docker & ansible.posix über PyPI installieren
 RUN pip3 install --no-cache-dir "ansible>=10.0,<11.0" jmespath netaddr
 
+ Ansible-Lint über pip (oder pipx) installieren
+RUN pipx install --no-cache-dir --break-system-packages ansible-lint
+
+# Prettier über npm installieren (falls Node.js bereits im DevContainer ist)
+RUN npm install -g prettier
+
 # Zusätzliche Galaxy-Collections dauerhaft systemweit in den Container installieren
 COPY src/main/ansible/requirements.yml /tmp/requirements.yml
 RUN ansible-galaxy collection install -r /tmp/requirements.yml -p /usr/share/ansible/collections \

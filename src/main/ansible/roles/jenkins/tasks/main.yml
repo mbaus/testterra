@@ -23,21 +23,24 @@
     remote_src: true
     mode: "0644"
 
-- name: Custom Jenkins Dockerfile (mit Terraform, Ansible & Step-CA Trust) schreiben
+- name: Dockerfile für Custom Jenkins (inkl. Terraform, Ansible & Step-CA) erzeugen
   ansible.builtin.copy:
     dest: /opt/stacks/jenkins/Dockerfile
     mode: "0644"
     content: |
-      FROM jenkins/jenkins:lts-jdk21
+      FROM jenkins/jenkins:lts
+
       USER root
-      COPY step_root_ca.crt /usr/local/share/ca-certificates/step_root_ca.crt
-      RUN update-ca-certificates && \
-          apt-get update && apt-get install -y --no-install-recommends curl gnupg jq python3-pip && \
-          curl -fsSL https://hashicorp.com | gpg --dearmor -o /usr/share/keyrings/hashicorp-archive-keyring.gpg && \
-          echo "deb [signed-by=/usr/share/keyrings/hashicorp-archive-keyring.gpg] https://hashicorp.com bookworm main" > /etc/apt/sources.list.d/hashicorp.list && \
-          apt-get update && apt-get install -y terraform && \
-          pip3 install --break-system-packages --no-cache-dir ansible-core jmespath netaddr && \
+
+      COPY --from=hashicorp/terraform:latest /bin/terraform /usr/local/bin/terraform
+      COPY --from=smallstep/step-cli:latest /usr/local/bin/step /usr/local/bin/step
+
+      RUN apt-get update && apt-get install -y --no-install-recommends \
+            curl jq python3-pip openssh-client ca-certificates && \
+          pip3 install --break-system-packages --no-cache-dir \
+            ansible-core jmespath netaddr && \
           rm -rf /var/lib/apt/lists/*
+
       USER jenkins
 
 - name: docker-compose.yml für Jenkins schreiben
