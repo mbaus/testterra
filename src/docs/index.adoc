@@ -40,6 +40,7 @@ Sie dient als:
 ** xref:target-state/arc42/09-architecture-decisions.adoc[9. Architekturentscheidungen]
 ** xref:target-state/arc42/10-quality-requirements.adoc[10. Qualitätsanforderungen]
 ** xref:target-state/arc42/11-risks-technical-debt.adoc[11. Risiken und technische Schulden]
+** xref:target-state/arc42/12_faq_troubleshooting.adoc[12. FAQ und Troubleshooting]
 ** xref:target-state/arc42/12-glossary.adoc[12. Glossar]
 
 === 3. Anforderungen & Abnahme (`requirements`)

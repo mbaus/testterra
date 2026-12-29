@@ -1,0 +1,45 @@
+[[section-faq]]
+== Betriebs-FAQ & Troubleshooting-Leitfaden
+
+Dieses Kapitel dokumentiert bewährte Lösungen für typische Betriebs-, Zertifikats- und Deployment-Fälle aus der Praxis.
+
+=== 1. Step-CA & Zertifikate (PKI)
+
+[qanda]
+Warum schlägt `caddy validate` in Ansible mit `invalid character 'a' looking for beginning of object key string` fehl?::
+  Ansible prüft Templates über eine temporäre Datei ohne Dateiendung (`.source`). Ohne explizite Angabe erwartet Caddy JSON statt Caddyfile-Syntax. Lösung: In `roles/caddy/tasks/main.yml` immer `validate: "caddy validate --config %s --adapter caddyfile"` verwenden.
+
+Warum meldet Caddy `unrecognized subdirective tls_trust_pool`?::
+  Das Standard-Paket aus dem Ubuntu-24.04-Repository installiert Caddy v2.6.x. In dieser Version lautet die Direktive im `transport http`-Block `tls_trusted_ca_certs <pfad>` (bzw. `trusted_ca_cert_file` im `client_auth`-Block).
+
+Warum bricht die ACME-Zertifikatsausstellung auf `internal-caddy` mit einem Timeout ab?::
+  Für `http-01`- und `tls-alpn-01`-Challenges verbindet sich der `step-ca`-Container (`10.20.10.30`) rückwärts zu `internal-caddy` (`10.20.80.10`). Dafür müssen zwei Voraussetzungen erfüllt sein:
+  1. Der `step-ca`-Container benötigt die UDM-SE (`10.20.10.1`) als DNS-Server (`dns: ["10.20.10.1"]` in `compose.yaml`).
+  2. Die UDM-SE-Firewall muss Traffic von `10.20.10.30` (Management) nach `10.20.80.10` (Server) auf `TCP 80, 443` zulassen.
+
+Wie wird ein Client-Zertifikat (`.p12`) für macOS / Chrome erzeugt, ohne dass `ERR_SSL_CLIENT_AUTH_SIGNATURE_FAILED` auftritt?::
+  Das macOS `Security.framework` / Chrome unterstützt bei importierten PKCS#12-Dateien am zuverlässigsten RSA-Schlüssel im klassischen PKCS#12-Containerformat:
+  1. Zertifikat auf `step-ca` mit `--kty RSA --size 2048` ausstellen.
+  2. Mit `openssl pkcs12 -export -legacy` verpacken.
+  3. Auf macOS gezielt in den Benutzer-Schlüsselbund (`~/Library/Keychains/login.keychain-db`) statt in den System-Schlüsselbund importieren, damit keine wiederholten Admin-Passwort-Abfragen erscheinen.
+
+Was tun, wenn der `root_ca_key` versehentlich gelöscht wurde, bevor er offline gesichert war?::
+  Da laufende Server über die Intermediate-CA weiterarbeiten, kann die PKI jederzeit kontrolliert neu initialisiert werden: `/opt/step-ca` bereinigen, `ansible-playbook site.yml --limit ca_servers` ausführen, den neuen `root_ca_key` sofort in Vaultwarden sichern, erst danach auf `step-ca` löschen und abschließend die alten `/srv/data/app-proxy/certs/app.crt` auf den App-Hosts entfernen und per Ansible neu ausstellen lassen.
+
+=== 2. Docker-Stacks & Datenbank-Passwörter
+
+[qanda]
+Warum meldet Vaultwarden `invalid integer value "..." for connection option "port"` beim Datenbankstart?::
+  Wenn ein generiertes Passwort aus Ansible Vault Zeichen wie `@`, `:` oder `/` enthält, interpretiert der `DATABASE_URL`-Parser den Teil nach dem Sonderzeichen als Portnummer. Lösung: In `docker-compose.yml.j2` das Passwort mit `{{ vault_vaultwarden_db_pass | urlencode | replace('/', '%2F') | replace('$', '$$') }}` maskieren.
+
+Warum tritt auf einem DevContainer mit Apple Silicon (`arm64`) bei kopierten Binaries `Exec format error` auf?::
+  Der DevContainer läuft auf `linux/arm64`, die Proxmox-VMs jedoch auf `linux/amd64`. Binaries (wie `step-cli` oder `terraform`) dürfen daher nicht vom Control-Node kopiert werden, sondern werden direkt auf dem Zielhost aus dem jeweiligen Multi-Arch-Docker-Image extrahiert (`docker run --rm --entrypoint /bin/cat ...` oder `COPY --from=...`).
+
+=== 3. Storage & Ansible-Rollout
+
+[qanda]
+Warum bricht die `storage`-Rolle beim allerersten Rollout mit `Refuse to format a blank disk` ab?::
+  Das ist eine eingebaute Sicherheitssperre gegen versehentliches Überschreiben bestehender Datenplatten. Beim allerersten Provisioning einer neuen VM wird das Formatieren explizit über `-e '{"storage_allow_initial_format": true}'` freigegeben. Bei allen folgenden Läufen erkennt Ansible das vorhandene `ext4`-Dateisystem idempotent.
+
+Warum schlägt `ansible-lint` im DevContainer fehl oder verändert `ansible-core`?::
+  Eine globale Installation über `pip3 install ansible-lint` aktualisiert `ansible-core` auf `2.21.x`, was mit `ansible 10.7.0` (`~=2.17.7`) kollidiert. `ansible-lint` sollte im DevContainer immer isoliert via `pipx install ansible-lint` installiert werden.
