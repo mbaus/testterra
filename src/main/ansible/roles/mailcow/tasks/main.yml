@@ -86,6 +86,12 @@
   args:
     creates: /opt/mailcow-dockerized/data/assets/ssl/cert.pem
 
+- name: Diffie-Hellman-Parameter für Dovecot/Postfix erzeugen (falls noch nicht vorhanden)
+  ansible.builtin.command: openssl dhparam -out /opt/mailcow-dockerized/data/assets/ssl/dhparams.pem 2048
+  args:
+    creates: /opt/mailcow-dockerized/data/assets/ssl/dhparams.pem
+
+
 - name: Täglichen Cronjob für Zertifikatserneuerung (IMAP/SMTP) einrichten
   ansible.builtin.cron:
     name: "Renew Mailcow Step-CA TLS certificate"

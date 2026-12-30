@@ -20,6 +20,8 @@ services:
     restart: unless-stopped
     depends_on:
       - db
+    extra_hosts:
+      - "mail.{{ domain_name }}:{{ hostvars['mailserver']['ansible_host'] }}"
     environment:
       DOMAIN: "https://{{ vaultwarden_fqdn }}"
       DATABASE_URL: "postgresql://vaultwarden:{{ vault_vaultwarden_db_pass | urlencode | replace('/', '%2F') | replace('$', '$$') }}@db:5432/vaultwarden"

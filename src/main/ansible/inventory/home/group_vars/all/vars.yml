@@ -11,7 +11,7 @@
   "expose_external": false
   "fqdn": "jenkins.dacomb.org"
   "mtls": true
-- "backend_url": "http://10.20.80.24:8080"
+- "backend_url": "https://10.20.80.24:8443"
   "expose_external": false
   "fqdn": "mail.dacomb.org"
   "mtls": false
