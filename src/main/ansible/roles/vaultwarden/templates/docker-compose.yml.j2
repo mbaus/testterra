@@ -1,0 +1,51 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: vaultwarden-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: vaultwarden
+      POSTGRES_PASSWORD: "{{ vault_vaultwarden_db_pass }}"
+      POSTGRES_DB: vaultwarden
+    volumes:
+      - "{{ vaultwarden_data_dir }}/pgdata:/var/lib/postgresql/data"
+    networks:
+      - vw_backend
+    security_opt:
+      - no-new-privileges:true
+
+  vaultwarden:
+    image: vaultwarden/server:latest
+    container_name: vaultwarden
+    restart: unless-stopped
+    depends_on:
+      - db
+    environment:
+      DOMAIN: "https://{{ vaultwarden_fqdn }}"
+      DATABASE_URL: "postgresql://vaultwarden:{{ vault_vaultwarden_db_pass | urlencode | replace('/', '%2F') | replace('$', '$$') }}@db:5432/vaultwarden"
+      SIGNUPS_ALLOWED: "{{ vaultwarden_signups_allowed }}"
+      INVITATIONS_ALLOWED: "{{ vaultwarden_invitations_allowed }}"
+      SIGNUPS_VERIFY: "false"
+      SHOW_PASSWORD_HINT: "false"
+      ADMIN_TOKEN: "{{ vault_vaultwarden_admin_token | replace('$', '$$') }}"
+      SMTP_HOST: "{{ vaultwarden_smtp_host }}"
+      SMTP_FROM: "{{ vaultwarden_smtp_from }}"
+      SMTP_PORT: "587"
+      SMTP_SECURITY: "starttls"
+      SMTP_USERNAME: "{{ vaultwarden_smtp_from }}"
+      SMTP_PASSWORD: "{{ vault_vaultwarden_smtp_pass }}"
+      TZ: Europe/Berlin
+    volumes:
+      - "{{ vaultwarden_data_dir }}/data:/data"
+      - /usr/local/share/ca-certificates/step_root_ca.crt:/etc/ssl/certs/step_root_ca.crt:ro
+    networks:
+      - proxy_net
+      - vw_backend
+    security_opt:
+      - no-new-privileges:true
+
+networks:
+  proxy_net:
+    external: true
+  vw_backend:
+    internal: true

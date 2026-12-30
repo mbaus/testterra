@@ -4,6 +4,8 @@ services:
     container_name: step-ca
     restart: unless-stopped
     user: "1000:1000"
+    dns:
+      - 10.20.10.1
     ports:
       - "9000:9000"
     environment:

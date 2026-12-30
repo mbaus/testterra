@@ -1,0 +1,33 @@
+---
+- name: Verzeichnisse für Vaultwarden anlegen
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: directory
+    mode: "0750"
+  loop:
+    - "{{ vaultwarden_stack_dir }}"
+    - "{{ vaultwarden_data_dir }}/data"
+    - "{{ vaultwarden_data_dir }}/pgdata"
+    - "{{ vaultwarden_backup_dir }}"
+
+- name: docker-compose.yml für Vaultwarden aus Template schreiben
+  ansible.builtin.template:
+    src: docker-compose.yml.j2
+    dest: "{{ vaultwarden_stack_dir }}/docker-compose.yml"
+    mode: "0600"
+  notify: Restart vaultwarden
+
+- name: Tägliches Vaultwarden-Backup (PostgreSQL Dump + Attachments) um 03:30 Uhr einrichten
+  ansible.builtin.cron:
+    name: "Vaultwarden Daily Backup"
+    minute: "30"
+    hour: "3"
+    job: >
+      docker exec vaultwarden-db pg_dump -U vaultwarden -Fc vaultwarden > {{ vaultwarden_backup_dir }}/vw-db-$(date +\%F).dump &&
+      tar -czf {{ vaultwarden_backup_dir }}/vw-data-$(date +\%F).tar.gz -C {{ vaultwarden_data_dir }} data &&
+      find {{ vaultwarden_backup_dir }} -type f -mtime +30 -delete
+
+- name: Vaultwarden Stack starten
+  community.docker.docker_compose_v2:
+    project_src: "{{ vaultwarden_stack_dir }}"
+    state: present

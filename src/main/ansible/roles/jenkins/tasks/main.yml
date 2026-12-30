@@ -36,7 +36,7 @@
       COPY --from=smallstep/step-cli:latest /usr/local/bin/step /usr/local/bin/step
 
       RUN apt-get update && apt-get install -y --no-install-recommends \
-            curl jq python3-pip openssh-client ca-certificates && \
+            curl jq python3-pip openssh-client ca-certificates docker-buildx && \
           pip3 install --break-system-packages --no-cache-dir \
             ansible-core jmespath netaddr && \
           rm -rf /var/lib/apt/lists/*

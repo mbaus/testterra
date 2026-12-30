@@ -1,4 +1,13 @@
 ---
+- name: Installiere Docker Engine & Compose Plugin auf Step-CA
+  ansible.builtin.apt:
+    name:
+      - docker.io
+      - docker-compose-v2
+      - python3-docker
+    state: present
+    update_cache: true
+
 - name: Create step-ca directories (UID 1000 für Container-User step)
   ansible.builtin.file:
     path: "{{ item }}"
@@ -107,6 +116,14 @@
     chmod 0600 "{{ step_ca_dir }}/config/ca.json"
   args:
     creates: "{{ step_ca_dir }}/config/ca.json"
+
+- name: Maximale Zertifikatslaufzeit für JWK-Admin-Provisioner auf 8760h setzen
+  ansible.builtin.shell: |
+    jq '(.authority.provisioners[] | select(.name=="admin@{{ domain_name | default("dacomb.org") }}")).claims.maxTLSCertDuration = "8760h"' \
+      {{ step_ca_dir }}/config/ca.json > /tmp/ca.json && \
+    mv /tmp/ca.json {{ step_ca_dir }}/config/ca.json && \
+    chown 1000:1000 {{ step_ca_dir }}/config/ca.json
+  notify: Restart step-ca
 
 - name: Port 9000/tcp in UFW für interne ACME-Anfragen freigeben
   community.general.ufw:

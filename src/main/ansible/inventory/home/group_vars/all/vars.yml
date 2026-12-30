@@ -18,7 +18,7 @@
 - "backend_url": "https://10.20.80.21:443"
   "expose_external": false
   "fqdn": "n8n.dacomb.org"
-  "mtls": false
+  "mtls": true
 - "backend_url": "https://10.20.80.20:443"
   "expose_external": true
   "fqdn": "cloud.dacomb.org"
@@ -30,7 +30,7 @@
 - "backend_url": "https://10.20.80.22:443"
   "expose_external": false
   "fqdn": "paperless.dacomb.org"
-  "mtls": true
+  "mtls": false
 - "backend_url": "https://10.20.70.33:443"
   "expose_external": false
   "fqdn": "asterisk.dacomb.org"
@@ -50,11 +50,11 @@
 - "backend_url": "https://10.20.80.26:443"
   "expose_external": true
   "fqdn": "vault.dacomb.org"
-  "mtls": true
+  "mtls": false
 - "backend_url": "https://10.20.80.29:443"
   "expose_external": false
   "fqdn": "wiki.dacomb.org"
-  "mtls": false
+  "mtls": true
 - "backend_url": "https://10.20.80.20:443"
   "expose_external": true
   "fqdn": "office.dacomb.org"

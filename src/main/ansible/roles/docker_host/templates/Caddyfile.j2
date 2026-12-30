@@ -1,0 +1,15 @@
+{
+	admin off
+}
+
+{{ service_fqdn }} {
+	tls /etc/caddy/certs/app.crt /etc/caddy/certs/app.key
+	reverse_proxy {{ app_internal_upstream }}
+}
+{% for extra in app_extra_upstreams | default([]) %}
+
+{{ extra.fqdn }} {
+	tls /etc/caddy/certs/app.crt /etc/caddy/certs/app.key
+	reverse_proxy {{ extra.upstream }}
+}
+{% endfor %}

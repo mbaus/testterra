@@ -1,9 +1,7 @@
 ---
 - name: Validate and reload Caddy
+  listen: Reload caddy
   ansible.builtin.systemd:
     name: caddy
-    state: reloaded
-- name: Reload caddy
-  ansible.builtin.systemd:
-    name: caddy
-    state: reloaded
+    state: restarted
+    # state: reloaded

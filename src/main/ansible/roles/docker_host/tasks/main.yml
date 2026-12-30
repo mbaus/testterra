@@ -27,53 +27,66 @@
   loop:
     - /opt/app-proxy
     - /srv/data/app-proxy
+    - /srv/data/app-proxy/certs
 
 - name: Konfiguriere lokalen Caddy-Sidecar (TLS via Step-CA für Backend-Traffic)
   when: service_fqdn is defined and app_internal_upstream is defined
   block:
-    - name: Schreibe Caddyfile für Backend-VM
+    - name: Schreibe Step-CA Provisioner-Passwort für Backend-Zertifikate
       ansible.builtin.copy:
-        dest: /opt/app-proxy/Caddyfile
-        mode: "0644"
-        content: |
-          {
-            admin off
-            acme_ca https://step-ca.dacomb.org
-            acme_ca_root /etc/caddy/step_root_ca.crt
-          }
+        content: "{{ vault_step_ca_password }}"
+        dest: /opt/app-proxy/step-password
+        owner: root
+        group: root
+        mode: "0600"
+      no_log: true
 
-          {{ service_fqdn }} {
-            reverse_proxy {{ app_internal_upstream }}
-          }
-          {% for extra in app_extra_upstreams | default([]) %}
-
-          {{ extra.fqdn }} {
-            reverse_proxy {{ extra.upstream }}
-          }
-          {% endfor %}
+    - name: Initiales Backend-Zertifikat von Step-CA ausstellen (inkl. aller App-SANs)
+      ansible.builtin.shell: |
+        docker run --rm --user 0:0 --network host \
+          -v /srv/data/app-proxy/certs:/certs \
+          -v /opt/app-proxy/step-password:/password:ro \
+          -v /usr/local/share/ca-certificates/step_root_ca.crt:/root.crt:ro \
+          smallstep/step-cli:latest step ca certificate "{{ service_fqdn }}" \
+          /certs/app.crt /certs/app.key \
+          --san "{{ service_fqdn }}" \
+          {% for extra in app_extra_upstreams | default([]) %}--san "{{ extra.fqdn }}" {% endfor %} \
+          --ca-url "https://{{ step_ca_dns_name | default('step-ca.dacomb.org') }}:9000" \
+          --root /root.crt \
+          --provisioner "admin@{{ domain_name | default('dacomb.org') }}" \
+          --provisioner-password-file /password \
+          --not-after 2160h \
+          --force
+      args:
+        creates: /srv/data/app-proxy/certs/app.crt
       notify: Restart app-proxy
 
-    - name: Schreibe docker-compose.yml für Backend-Caddy
-      ansible.builtin.copy:
+    - name: Automatische Zertifikatserneuerung (alle 14 Tage) für App-Proxy einrichten
+      ansible.builtin.cron:
+        name: "Renew App-Proxy TLS Certificate"
+        minute: "15"
+        hour: "3"
+        day: "1,15"
+        job: >-
+          docker run --rm --network host
+          -v /srv/data/app-proxy/certs:/certs
+          -v /usr/local/share/ca-certificates/step_root_ca.crt:/root.crt:ro
+          smallstep/step-cli:latest step ca renew /certs/app.crt /certs/app.key
+          --ca-url "https://{{ step_ca_dns_name | default('step-ca.dacomb.org') }}:9000"
+          --root /root.crt --force && docker restart app-proxy
+
+    - name: Schreibe Caddyfile für Backend-VM aus Template
+      ansible.builtin.template:
+        src: Caddyfile.j2
+        dest: /opt/app-proxy/Caddyfile
+        mode: "0644"
+      notify: Restart app-proxy
+
+    - name: Schreibe docker-compose.yml für Backend-Caddy aus Template
+      ansible.builtin.template:
+        src: docker-compose.yml.j2
         dest: /opt/app-proxy/docker-compose.yml
         mode: "0644"
-        content: |
-          services:
-            caddy:
-              image: caddy:2-alpine
-              container_name: app-proxy
-              restart: unless-stopped
-              ports:
-                - "443:443"
-              volumes:
-                - /opt/app-proxy/Caddyfile:/etc/caddy/Caddyfile:ro
-                - /usr/local/share/ca-certificates/step_root_ca.crt:/etc/caddy/step_root_ca.crt:ro
-                - /srv/data/app-proxy:/data
-              networks:
-                - proxy_net
-          networks:
-            proxy_net:
-              external: true
       notify: Restart app-proxy
 
     - name: Starte Backend-Caddy-Sidecar

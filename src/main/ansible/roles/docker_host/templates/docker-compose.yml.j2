@@ -1,0 +1,17 @@
+services:
+  caddy:
+    image: caddy:2-alpine
+    container_name: app-proxy
+    restart: unless-stopped
+    ports:
+      - "443:443"
+    volumes:
+      - /opt/app-proxy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - /usr/local/share/ca-certificates/step_root_ca.crt:/etc/caddy/step_root_ca.crt:ro
+      - /srv/data/app-proxy/certs:/etc/caddy/certs:ro
+      - /srv/data/app-proxy:/data
+    networks:
+      - proxy_net
+networks:
+  proxy_net:
+    external: true

@@ -1,49 +1,47 @@
 {
 	admin off
 {% if caddy_role == 'internal' %}
-	acme_ca {{ caddy_stepca_acme_url }}
-	acme_ca_root {{ caddy_stepca_root }}
+	acme_ca {{ caddy_step_ca_acme_url }}
+	acme_ca_root /etc/caddy/step_root_ca.crt
+{% else %}
+	email admin@{{ domain_name }}
 {% endif %}
 }
 
-{% for service in caddy_services %}
+{% for service in all_services %}
+{% if caddy_role == 'internal' or service.expose_external %}
 {{ service.fqdn }} {
 {% if service.mtls | default(false) %}
 	tls {
 		client_auth {
 			mode require_and_verify
-			trusted_ca_cert_file {{ caddy_stepca_root }}
+			trusted_ca_cert_file /etc/caddy/step_root_ca.crt
 		}
 	}
 {% endif %}
 
-{% if service.admin_paths | default([]) | length > 0 %}
-	@admin_paths path {{ service.admin_paths | join(' ') }}
-	handle @admin_paths {
-{% if caddy_role == 'dmz' %}
-		respond "Admin access from external network is forbidden" 403
-{% else %}
-		@not_admin_ip not remote_ip {{ caddy_admin_allowed_ips | join(' ') }}
-		respond @not_admin_ip "Admin access restricted to Management Network" 403
-		reverse_proxy {{ service.backend_url }} {
-{% if service.backend_url.startswith('https://') %}
-			transport http {
-				tls_trusted_ca_certs {{ caddy_stepca_root }}
-				tls_server_name {{ service.fqdn }}
-			}
-{% endif %}
-		}
-{% endif %}
-	}
-{% endif %}
-
+{% if caddy_role == 'internal' %}
 	reverse_proxy {{ service.backend_url }} {
+		header_up Host {{ service.fqdn }}
 {% if service.backend_url.startswith('https://') %}
 		transport http {
-			tls_trusted_ca_certs {{ caddy_stepca_root }}
+			versions 1.1
+			tls_trusted_ca_certs /etc/caddy/step_root_ca.crt
 			tls_server_name {{ service.fqdn }}
 		}
 {% endif %}
 	}
+{% else %}
+	reverse_proxy https://{{ hostvars[groups['caddy_internal'][0]]['ansible_host'] }}:443 {
+		header_up Host {{ service.fqdn }}
+		transport http {
+			versions 1.1
+			tls_trusted_ca_certs /etc/caddy/step_root_ca.crt
+			tls_server_name {{ service.fqdn }}
+		}
+	}
+{% endif %}
 }
+
+{% endif %}
 {% endfor %}

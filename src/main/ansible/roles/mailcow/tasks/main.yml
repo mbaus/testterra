@@ -63,19 +63,28 @@
     remote_src: true
     mode: "0644"
 
+- name: Schreibe Step-CA Provisioner-Passwort für Mailcow-Zertifikat
+  ansible.builtin.copy:
+    content: "{{ vault_step_ca_password }}"
+    dest: /opt/mailcow-dockerized/step-password
+    owner: root
+    group: root
+    mode: "0600"
+  no_log: true
+
 - name: Initiales TLS-Zertifikat für IMAP/SMTP von Step-CA holen (falls noch nicht vorhanden)
   ansible.builtin.shell: |
-    step ca certificate "{{ mailcow_hostname }}" \
-      "{{ mailcow_dir }}/data/assets/ssl/cert.pem" \
-      "{{ mailcow_dir }}/data/assets/ssl/key.pem" \
-      --ca-url "{{ mailcow_step_ca_url }}" \
-      --root "{{ mailcow_step_ca_root }}" \
-      --provisioner acme \
-      --not-after 720h \
+    step ca certificate "{{ mailcow_hostname | default('mail.' + domain_name) }}" \
+      "/opt/mailcow-dockerized/data/assets/ssl/cert.pem" \
+      "/opt/mailcow-dockerized/data/assets/ssl/key.pem" \
+      --ca-url "https://{{ step_ca_dns_name | default('step-ca.' + domain_name) }}:9000" \
+      --root "/usr/local/share/ca-certificates/step_root_ca.crt" \
+      --provisioner "admin@{{ domain_name }}" \
+      --provisioner-password-file /opt/mailcow-dockerized/step-password \
+      --not-after 2160h \
       --force
   args:
-    creates: "{{ mailcow_dir }}/data/assets/ssl/cert.pem"
-  notify: Restart mailcow
+    creates: /opt/mailcow-dockerized/data/assets/ssl/cert.pem
 
 - name: Täglichen Cronjob für Zertifikatserneuerung (IMAP/SMTP) einrichten
   ansible.builtin.cron:
