@@ -22,6 +22,25 @@
     - "{{ nextcloud_stack_dir }}"
     - "{{ nextcloud_data_dir }}/db"
 
+
+- name: Erstelle Stack-Verzeichnis
+  ansible.builtin.file:
+    path: "{{ nextcloud_stack_dir }}"
+    state: directory
+    owner: root
+    group: root
+    mode: "0750"
+
+- name: Erstelle PostgreSQL-Datenverzeichnis (UID 70 für postgres:16-alpine)
+  ansible.builtin.file:
+    path: "{{ nextcloud_data_dir }}/db"
+    state: directory
+    owner: "70"
+    group: "70"
+    mode: "0700"
+
+
+
 - name: Schreibe docker-compose.yml für Nextcloud + Collabora
   ansible.builtin.template:
     src: docker-compose.yml.j2
@@ -56,3 +75,36 @@
   community.docker.docker_compose_v2:
     project_src: "{{ nextcloud_stack_dir }}"
     state: present
+
+- name: Step-CA Root-Zertifikat in Nextcloud-Container kopieren
+  ansible.builtin.command: docker cp /usr/local/share/ca-certificates/step_root_ca.crt cloud:/tmp/step_root_ca.crt
+  changed_when: false
+
+- name: Step-CA Root-Zertifikat in Nextcloud Trust-Store importieren
+  ansible.builtin.command: docker exec -u www-data cloud php occ security:certificates:import /tmp/step_root_ca.crt
+  register: nc_cert_import
+  changed_when: "'imported' in nc_cert_import.stdout"
+  failed_when:
+    - nc_cert_import.rc != 0
+    - "'already' not in nc_cert_import.stderr"
+
+- name: Step-CA Root-Zertifikat in System-Trust-Store des Nextcloud-Containers übernehmen
+  ansible.builtin.command: docker exec cloud update-ca-certificates
+  changed_when: false
+
+- name: Nextcloud Reverse-Proxy, Local-Access und Mailcow-SMTP per occ konfigurieren
+  ansible.builtin.command: "docker exec -u www-data cloud php occ {{ item }}"
+  loop:
+    - "config:system:set overwriteprotocol --value='https'"
+    - "config:system:set overwritehost --value='cloud.{{ domain_name }}'"
+    - "config:system:set overwrite.cli.url --value='https://cloud.{{ domain_name }}'"
+    - "config:system:set allow_local_remote_servers --value=true --type=boolean"
+    - "config:system:set mail_smtpmode --value='smtp'"
+    - "config:system:set mail_smtphost --value='mail.{{ domain_name }}'"
+    - "config:system:set mail_smtpport --value=587 --type=integer"
+    - "config:system:set mail_smtpauth --value=true --type=boolean"
+    - "config:system:set mail_from_address --value='noreply'"
+    - "config:system:set mail_domain --value='{{ domain_name }}'"
+    - "config:system:set mail_smtpname --value='noreply@{{ domain_name }}'"
+    - "config:system:set mail_smtppassword --value='{{ vault_mailcow_noreply_pass }}'"
+  changed_when: false

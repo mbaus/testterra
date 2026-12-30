@@ -26,11 +26,16 @@ services:
 
   app:
     image: nextcloud:stable
-    container_name: nextcloud-app
+    container_name: cloud
+    hostname: cloud
     restart: unless-stopped
     depends_on:
       - db
       - redis
+    extra_hosts:
+      - "office.{{ domain_name }}:{{ hostvars[groups['caddy_internal'][0]]['ansible_host'] }}"
+      - "cloud.{{ domain_name }}:{{ hostvars[groups['caddy_internal'][0]]['ansible_host'] }}"
+      - "mail.{{ domain_name }}:{{ hostvars['mailserver']['ansible_host'] }}"
     environment:
       POSTGRES_HOST: db
       POSTGRES_DB: nextcloud
@@ -55,9 +60,11 @@ services:
     security_opt:
       - no-new-privileges:true
 
+{% if office_suite | default('onlyoffice') == 'onlyoffice' %}
   euro-office:
     image: "{{ euro_office_image | default('onlyoffice/documentserver:latest') }}"
-    container_name: euro-office
+    container_name: office
+    hostname: office
     restart: unless-stopped
     depends_on:
       - db
@@ -82,6 +89,26 @@ services:
       - nc_backend
     security_opt:
       - no-new-privileges:true
+{% else %}
+  euro-office:
+    image: "{{ collabora_image | default('collabora/code:latest') }}"
+    container_name: office
+    hostname: office
+    restart: unless-stopped
+    environment:
+      aliasgroup1: "https://cloud.{{ domain_name }}:443"
+      username: "admin"
+      password: "{{ vault_euro_office_jwt_secret }}"
+      extra_params: "--o:ssl.enable=false --o:ssl.termination=true"
+      TZ: Europe/Berlin
+    volumes:
+      - /usr/local/share/ca-certificates/step_root_ca.crt:/usr/local/share/ca-certificates/step_root_ca.crt:ro
+    networks:
+      - proxy_net
+      - nc_backend
+    security_opt:
+      - no-new-privileges:true
+{% endif %}
 
 networks:
   proxy_net:

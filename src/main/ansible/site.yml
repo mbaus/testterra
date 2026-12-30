@@ -28,14 +28,15 @@
     - docker_host
     - mailcow
 
-- name: 4. Nextcloud + Euro-Office (Collabora CODE)
+- name: 4. Nextcloud + Office Suite (OnlyOffice / Euro-Office)
   hosts: nextcloud
   become: true
   vars:
-    app_internal_upstream: "nextcloud:80"
+    office_suite: "onlyoffice" # Wechseloption: "onlyoffice" oder "eurooffice"
+    app_internal_upstream: "cloud:80"
     app_extra_upstreams:
-      - fqdn: "office.dacomb.org"
-        upstream: "collabora:9980"
+      - fqdn: "office.{{ domain_name }}"
+        upstream: "{{ 'office:9980' if office_suite == 'eurooffice' else 'office:80' }}"
     storage_volumes:
       - name: nextcloud-data
         serial: "{{ bulk_disk_serial }}"
@@ -46,7 +47,7 @@
     - storage
     - docker_host
     - nextcloud
-
+    
 - name: 5. Paperless-ngx (Dokumentenmanagement + Mail-Consumer)
   hosts: paperless
   become: true
