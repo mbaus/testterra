@@ -2,6 +2,8 @@
 nextcloud_stack_dir: /opt/stacks/nextcloud
 nextcloud_data_dir: /srv/data/nextcloud
 nextcloud_backup_dir: /srv/backups/nextcloud
+nextcloud_backup_hour: "1"
+nextcloud_backup_minute: "30"
 
 nextcloud_fqdn: "cloud.dacomb.org"
 collabora_fqdn: "office.dacomb.org"

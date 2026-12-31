@@ -108,8 +108,8 @@
 - name: Tägliches Langzeit-Backup von Mailcow auf ZFS-Storage einrichten
   ansible.builtin.cron:
     name: "Mailcow Daily Backup"
-    minute: "30"
-    hour: "2"
+    minute: "{{ mailcow_backup_minute }}"
+    hour: "{{ mailcow_backup_hour }}"
     job: >
       MAILCOW_BACKUP_LOCATION={{ mailcow_backup_dir }}
       {{ mailcow_dir }}/helper-scripts/backup_and_restore.sh backup all --delete-days {{ mailcow_backup_retention_days }} >/dev/null 2>&1

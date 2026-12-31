@@ -2,5 +2,7 @@
 immich_stack_dir: /opt/stacks/immich
 immich_data_dir: /srv/data/immich
 immich_backup_dir: /srv/backups/immich
+immich_backup_hour: "2"
+immich_backup_minute: "30"
 immich_version: "release"
 immich_db_password: "{{ vault_immich_db_pass }}"

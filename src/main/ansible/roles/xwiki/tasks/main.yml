@@ -5,10 +5,10 @@
     state: directory
     mode: "0750"
   loop:
-    - /opt/stacks/xwiki
-    - /srv/data/xwiki/data
-    - /srv/data/xwiki/pgdata
-    - /srv/backups/xwiki
+    - "{{ xwiki_stacks_dir }}"
+    - "{{ xwiki_data_dir }}/data"
+    - "{{ xwiki_data_dir }}/pgdata"
+    - "{{ xwiki_backup_dir }}"
 
 - name: docker-compose.yml für XWiki (PostgreSQL 16) schreiben
   ansible.builtin.copy:
@@ -59,8 +59,8 @@
 - name: Tägliches XWiki-Backup (pg_dump + Attachments) um 04:00 Uhr einrichten
   ansible.builtin.cron:
     name: "XWiki Daily Backup"
-    minute: "0"
-    hour: "4"
+    minute: "{{ xwiki_backup_minute }}"
+    hour: "{{ xwiki_backup_hour }}"
     job: >
       docker exec xwiki-db pg_dump -U xwiki -Fc xwiki > /srv/backups/xwiki/xwiki-db-$(date +\%F).dump &&
       tar -czf /srv/backups/xwiki/xwiki-data-$(date +\%F).tar.gz -C /srv/data/xwiki data &&

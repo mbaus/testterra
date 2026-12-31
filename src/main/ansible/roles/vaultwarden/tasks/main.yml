@@ -20,8 +20,8 @@
 - name: Tägliches Vaultwarden-Backup (PostgreSQL Dump + Attachments) um 03:30 Uhr einrichten
   ansible.builtin.cron:
     name: "Vaultwarden Daily Backup"
-    minute: "30"
-    hour: "3"
+    minute: "{{ vaultwarden_backup_minute }}"
+    hour: "{{ vaultwarden_backup_hour }}"
     job: >
       docker exec vaultwarden-db pg_dump -U vaultwarden -Fc vaultwarden > {{ vaultwarden_backup_dir }}/vw-db-$(date +\%F).dump &&
       tar -czf {{ vaultwarden_backup_dir }}/vw-data-$(date +\%F).tar.gz -C {{ vaultwarden_data_dir }} data &&

@@ -1,0 +1,4 @@
+forgejo__data_dir: /srv/data/forgejo
+forgejo_backup_dir: /srv/backups/forgejo
+forgejo_backup_hour: "3"
+forgejo_backup_minute: "15"

@@ -7,8 +7,8 @@
     group: "1000"
     mode: "0750"
   loop:
-    - /srv/data/jenkins/home
-    - /srv/backups/jenkins
+    - "{{ jenkins_data_dir }}"
+    - "{{ jenkins_backup_dir }}"
 
 - name: Stack-Verzeichnis anlegen
   ansible.builtin.file:
@@ -71,8 +71,8 @@
 - name: Tägliches Jenkins-Home-Backup (Jobs, Plugins, Secrets) um 03:45 Uhr einrichten
   ansible.builtin.cron:
     name: "Jenkins Daily Home Backup"
-    minute: "45"
-    hour: "3"
+    minute: "{{ jenkins_backup_minute }}"
+    hour: "{{ jenkins_backup_hour }}"
     job: >
       tar --exclude='workspace/*' --exclude='caches/*' -czf /srv/backups/jenkins/jenkins-$(date +\%F).tar.gz -C /srv/data/jenkins home &&
       find /srv/backups/jenkins -name "*.tar.gz" -mtime +14 -delete

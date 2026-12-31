@@ -1,0 +1,5 @@
+openbao_data_dir: /srv/data/openbao/file
+openbao_backup_dir: /srv/backups/openbao
+
+openbao_backup_hour: "3"
+openbao_backup_minute: "50"

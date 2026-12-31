@@ -29,8 +29,8 @@
 - name: Richte täglichen PostgreSQL-Dump & Workflow-Backup für n8n um 03:00 Uhr ein
   ansible.builtin.cron:
     name: "n8n Daily DB & Workflow Backup"
-    minute: "0"
-    hour: "3"
+    minute: "{{ n8n_backup_minute }}"
+    hour: "{{ n8n_backup_hour }}"
     job: >
       docker exec n8n-db pg_dump -U n8n -Fc n8n > {{ n8n_backup_dir }}/n8n-db-$(date +\%F).dump &&
       find {{ n8n_backup_dir }} -name "*.dump" -mtime +14 -delete

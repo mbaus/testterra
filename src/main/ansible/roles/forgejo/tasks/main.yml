@@ -7,8 +7,8 @@
     group: "1000"
     mode: "0750"
   loop:
-    - /srv/data/forgejo/data
-    - /srv/backups/forgejo
+    - "{{ forgejo_data_dir }}"
+    - "{{ forgejo_backup_dir }}"
 
 - name: Stack- und DB-Verzeichnisse anlegen
   ansible.builtin.file:
@@ -78,8 +78,8 @@
 - name: Tägliches Forgejo-Backup (Dump + Repositories) um 03:15 Uhr einrichten
   ansible.builtin.cron:
     name: "Forgejo Daily Backup"
-    minute: "15"
-    hour: "3"
+    minute: "{{ forgejo_backup_minute }}"
+    hour: "{{ forgejo_backup_hour }}"
     job: >
       docker exec -u 1000 forgejo forgejo dump -c /data/gitea/conf/app.ini -f /tmp/forgejo-backup.zip &&
       docker cp forgejo:/tmp/forgejo-backup.zip /srv/backups/forgejo/forgejo-$(date +\%F).zip &&

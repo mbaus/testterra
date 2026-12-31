@@ -23,8 +23,8 @@
 - name: Richte täglichen PostgreSQL-Dump für Immich um 02:30 Uhr ein
   ansible.builtin.cron:
     name: "Immich Daily DB Backup"
-    minute: "30"
-    hour: "2"
+    minute: "{{ immich_backup_minute }}"
+    hour: "{{ immich_backup_hour }}"
     job: >
       docker exec immich-db pg_dumpall --clean --if-exists --username=postgres |
       gzip > {{ immich_backup_dir }}/immich-db-$(date +\%F).sql.gz &&

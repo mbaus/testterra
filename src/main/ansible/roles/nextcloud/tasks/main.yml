@@ -67,8 +67,8 @@
 - name: Richte täglichen Backup-Cronjob um 01:30 Uhr ein
   ansible.builtin.cron:
     name: "Nextcloud Daily Consistent Backup"
-    minute: "30"
-    hour: "1"
+    minute: "{{ nextcloud_backup_minute }}"
+    hour: "{{ nextcloud_backup_hour }}"
     job: "/usr/local/bin/backup-nextcloud.sh >/var/log/nextcloud-backup.log 2>&1"
 
 - name: Starte Nextcloud + Collabora Stack
