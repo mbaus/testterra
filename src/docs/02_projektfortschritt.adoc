@@ -1,0 +1,71 @@
+= Projektfortschritt & Meilenstein-Status
+:toc: left
+:toclevels: 3
+:icons: font
+:sectnums:
+
+Stand: *30. Dezember 2026*
+
+== Aktueller Gesamtstatus
+
+[cols="1,3,2,2",options="header"]
+|===
+
+| Phase / Baustein | Komponenten | Status | Bemerkung
+
+| *1. Netzwerk & Basis-VMs*
+| Proxmox VE, VLANs (10/20/30/70/80/85/90), UDM-SE Split-Horizon-DNS, Terraform-Provisionierung
+| icon:check-circle[role=green] *Abgeschlossen*
+| Alle VMs & LXC-Container provisioniert
+
+| *2. PKI, Reverse Proxy & mTLS*
+| Step-CA (`10.20.85.10`), `internal-caddy` (`10.20.80.10`), `external-caddy`, `app-proxy`-Sidecars
+| icon:check-circle[role=green] *Abgeschlossen*
+| End-to-End HTTPS mit internem Root-CA aktiv
+
+| *3. Passwort- & Identitäts-Basis*
+| Vaultwarden (`vault.dacomb.org` / `10.20.80.26`)
+| icon:check-circle[role=green] *Abgeschlossen*
+| Admin- & User-Login sowie Mailcow-SMTP mit verifiziertem TLS aktiv
+
+| *4. Mail-Infrastruktur*
+| Mailcow (`mail.dacomb.org` / `10.20.80.24`), SOGo Webmail, Postfix, Dovecot, Rspamd
+| icon:check-circle[role=green] *Abgeschlossen*
+| Domain `dacomb.org`, Postfächer (`mb@`, `noreply@`, `vault@`) & Webmail aktiv
+
+| *5. Cloud & Office-Suite*
+| Nextcloud (`cloud.dacomb.org`) + OnlyOffice (`office.dacomb.org` / Wechseloption Collabora) auf `10.20.80.20`
+| icon:check-circle[role=green] *Meilenstein erreicht*
+| Grundeinrichtung, OnlyOffice-Verbindung & Mailcow-SMTP abgeschlossen
+
+| *6. Dokumenten- & Fotoverwaltung*
+| Paperless-ngx (`10.20.80.22`) & Immich (`10.20.80.23`)
+| icon:spinner[role=orange] *In Arbeit (85 %)*
+| Ansible-Rollen ausgerollt; Stack-Start (`docker compose up -d`) & Ersteinrichtung folgen
+
+| *7. CI/CD, Automation & Doku*
+| Gitea, Jenkins, n8n (`10.20.80.21`), XWiki (`docToolchain`)
+| icon:clock-o[role=gray] *Ausstehend*
+| Basis-VMs & `app-proxy` bereit; mTLS- & Pipeline-Abnahme offen
+
+| *8. Backup & Disaster Recovery*
+| Proxmox Backup Server (PBS), off-site S3-Sync (verschlüsselt)
+| icon:clock-o[role=gray] *Ausstehend*
+| Backup-Jobs & Restore-Test nach Abschluss der App-Stacks
+|===
+
+== Meilenstein-Logbuch (30. Dezember 2026)
+
+* *Mailcow & SOGo Webmail produktiv geschaltet:*
+** Backend-Routing von `internal-caddy` auf `https://10.20.80.24:8443` umgestellt, damit PHP-Sessions durchgängig unter HTTPS laufen.
+** Diffie-Hellman-Parameter (`dhparams.pem`) erzeugt und Dovecot-Start behoben.
+** Base64-Sonderzeichen (`+`, `/`, `=`) in `REDISPASS` und `DBPASS` durch alphanumerische Hex-Passwörter ersetzt, wodurch PHP-Sessions und SOGo-MySQL-URLs fehlerfrei funktionieren.
+** Domain `dacomb.org` sowie Postfächer (`mb@dacomb.org`, `noreply@dacomb.org`, `vault@dacomb.org`) angelegt.
+* *Vaultwarden SMTP-Anbindung abgeschlossen:*
+** `extra_hosts` (`mail.dacomb.org -> 10.20.80.24`) und `SSL_CERT_FILE` (`step_root_ca.crt`) im Container hinterlegt; Testversand an `mb@dacomb.org` erfolgreich verifiziert.
+* *Nextcloud & OnlyOffice (Meilenstein 5) abgeschlossen:*
+** Container- und Hostnamen auf `cloud` und `office` vereinheitlicht sowie `office_suite`-Weiche (`onlyoffice` / `eurooffice`) in `site.yml` und `docker-compose.yml.j2` integriert.
+** Nextcloud-Redis-Passwort auf alphanumerisch umgestellt (Session-Loop behoben).
+** `allow_local_remote_servers = true` per `occ` gesetzt (OnlyOffice-Healthcheck behoben).
+** Step-CA-Zertifikat sowohl über `occ security:certificates:import` als auch im System-Trust-Store (`update-ca-certificates`) verankert; Mailcow-SMTP-Testmail erfolgreich zugestellt.
+** PostgreSQL-Verzeichnisberechtigung in `roles/nextcloud/tasks/main.yml` auf UID `70:70` (`0700`) korrigiert.

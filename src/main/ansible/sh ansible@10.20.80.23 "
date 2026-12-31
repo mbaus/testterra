@@ -1,0 +1,55 @@
+# --- 1. Step-CA ---
+vault_step_ca_password: "7+a3P9KvcRcw1Dxj8TOgCHZG6O2FW2GCoo0beQl54dY="
+
+# --- 2. Mailcow ---
+vault_mailcow_db_pass: "DtmOpL3LIt/5/g9n1pY4/DxAIMTpY52ZXOOdCYhpsVY="
+vault_mailcow_db_root: "ikxdGCuYA0ZGiF6eBA+FAIjpvOGMlkdkA/Jhh0HYY7M="
+vault_mailcow_redis_pass: "870e7092238a152cb60c30669c1897a51ead528152001974" # erstellt mit -> openssl rand -hex 24 -> keine sonderzeichen nur zahlen und buchstaben.
+vault_mailcow_noreply_pass: "MYEJf87kpAaxsw"
+
+# --- 3. Nextcloud ---
+vault_nextcloud_admin_pass: "cL7eb2Sbs64faCDEH9eJ0cCtjlX8ufbXXPhdAhdkf+s="
+vault_nextcloud_db_pass: "OOqwGORRk6a/siX9nzQeTQkGhc9FDsHxr88Z3T0gSIw="
+vault_nextcloud_redis_pass: "8a4ef2e1bc82992490f55bafad83baf0f91bb69f8f218d1d"
+
+vault_euro_office_jwt_secret: "7242d1cb551e5f47fe1c466fbd8d98f087e0b93c6234bfae"
+
+# --- 4. Paperless-ngx ---
+vault_paperless_admin_pass: "XVSwpbsTPhIrt9xmYMWbnHmFKDf7RROHB9AYGegFqEY="
+vault_paperless_secret_key: "SGeEFT8LWZJT74Fj8hKhaAYwTwFMJkF6mK/iBz49NPbowfkk2aj8wjaxBZ6C4fiLM28akt+TsNr1ayq2IsoaPw=="
+vault_paperless_db_pass: "XX2wOVyqMMaaCHVr8L36BtrPzyGGQf750ycUEcpUAoc="
+
+# --- 5. Immich ---
+vault_immich_db_pass: "iG1czdiNwycbPgKKGQzl2Mlk0O+kjtHX+OnstsNQwqg="
+
+# --- 6. n8n ---
+vault_n8n_db_pass: "WqbDZpErBupp9bMsocQCrL4VPbQdMQ242vf6l8Iv3gA="
+# Wichtig: Nach dem ersten Start NIEMALS ändern (verschlüsselt alle n8n-Credentials)
+vault_n8n_encryption_key: "k4gd4GiX77EgH1hACSv88jNMpE+L5shJHoNVSoI3TpA="
+
+# --- 7. Forgejo ---
+vault_forgejo_db_pass: "lYCycqGoNJnUulxJXxty1Nnsd/qwkZVGXtx5J/NcIdI="
+
+# --- 8. Vaultwarden ---
+vault_vaultwarden_db_pass: "admeImr6aGChZLWXVKEVEezaoPAOygHS/4KdwA9hELc="
+# Empfehlung: Argon2-Hash erzeugen mit `echo -n "MeinPasswort" | argon2 "$(openssl rand -base64 32)" -e -id -k 65540 -t 3 -p 4`
+# argon2': echo -n "Noboddy73" | argon2 "$(openssl rand -base64 32)" -e -id -k 65540 -t 3 -p 4
+vault_vaultwarden_admin_token: '$argon2id$v=19$m=65540,t=3,p=4$c0NJOU1XQWNJU0VtZWVKTjhEM0lsdnNQbTdiWjZ6clJJdnVQTHloRjF5Yz0$aNj8MDhNQ0nVwCEL3/Zi3VS6tVTHZm02WYnRjl91EMw'
+vault_vaultwarden_smtp_pass: "GY/zctm+lVZsMDx6AL7aPCgDhJaZr3UvnwVtx1rVRW8="
+
+# --- 9. Mini-PC (Monitoring & Grafana) ---
+vault_proxmox_exporter_token: "HIER_PROXMOX_API_TOKEN_SECRET"
+vault_grafana_admin_pass: "HIER_GRAFANA_ADMIN_PASSWORT"
+
+# --- Gotify ---
+vault_gotify_admin_pass: mttNO67R3QJWiDa6PkYwF/P3DEVT5WZdtentdZ+zswQ=
+
+
+vault_xwiki_db_pass: W159oZ6up1ul6Y0aLiKrgQ+kGEpBRmNZjKm0op06doo=
+vault_openproject_db_pass: hwaYC9ZghWTEGXWnz77dxoxpQbF9oaaLsxhB4ApcucQ=
+vault_openproject_secret_key: 2La2fjvDhe8E2iKO/5Za+n+dfPVwEWUjXIop5D2w9sw=
+
+# --- unify Key ---
+vault_unifi_api_key: d8UTi940sP2mqpbj9EQyli-1nXeS9kHt
+
+pve_prometheus: 7b1ab7d9-c405-4748-a05c-7a81b95b4bd8
