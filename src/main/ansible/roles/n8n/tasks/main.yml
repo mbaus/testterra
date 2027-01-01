@@ -19,6 +19,14 @@
     - "{{ n8n_data_dir }}/pgdata"
     - "{{ n8n_backup_dir }}"
 
+- name: Erstelle PostgreSQL-Datenverzeichnis für n8n (UID 70 für postgres:16-alpine)
+  ansible.builtin.file:
+    path: "{{ n8n_data_dir }}/db"
+    state: directory
+    owner: "70"
+    group: "70"
+    mode: "0700"
+    
 - name: Schreibe docker-compose.yml für n8n
   ansible.builtin.template:
     src: docker-compose.yml.j2
