@@ -67,5 +67,9 @@
   "expose_external": false
   "fqdn": "grafana.dacomb.org"
   "mtls": false
+- "backend_url": "https://10.20.80.28:443"
+  "expose_external": false
+  "fqdn": "secrets.dacomb.org"
+  "mtls": true
 "caddy_step_ca_acme_url": "https://step-ca.dacomb.org:9000/acme/acme/directory"
 "domain_name": "dacomb.org"
