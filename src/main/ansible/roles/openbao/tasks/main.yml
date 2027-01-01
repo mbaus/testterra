@@ -1,0 +1,89 @@
+---
+- name: Verzeichnisse für OpenBao anlegen (UID 100 = openbao)
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: directory
+    owner: "{{ openbao_uid }}"
+    group: "{{ openbao_gid }}"
+    mode: "0750"
+  loop:
+    - "{{ openbao_data_dir }}"
+    - "{{ openbao_data_dir }}/file"
+    - "{{ openbao_backup_dir }}"
+    - "{{ openbao_stack_dir }}/config"
+
+- name: Stack-Basisverzeichnisse für OpenBao anlegen (durchquerbar für UID 100)
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+  loop:
+    - /opt/stacks
+    - "{{ openbao_stack_dir }}"
+
+- name: OpenBao Konfiguration (openbao.hcl) schreiben
+  ansible.builtin.copy:
+    dest: "{{ openbao_stack_dir }}/config/openbao.hcl"
+    owner: "{{ openbao_uid }}"
+    group: "{{ openbao_gid }}"
+    mode: "0640"
+    content: |
+      ui = {{ openbao_ui_enabled | lower }}
+      disable_mlock = {{ openbao_disable_mlock | lower }}
+
+      storage "raft" {
+        path    = "/openbao/file"
+        node_id = "node1"
+      }
+
+      listener "tcp" {
+        address     = "{{ openbao_listen_addr }}"
+        tls_disable = 1
+      }
+
+      api_addr     = "https://secrets.{{ domain_name }}"
+      cluster_addr = "https://127.0.0.1:8201"
+
+- name: docker-compose.yml für OpenBao schreiben
+  ansible.builtin.copy:
+    dest: "{{ openbao_stack_dir }}/docker-compose.yml"
+    mode: "0600"
+    content: |
+      services:
+        openbao:
+          image: {{ openbao_image }}
+          container_name: openbao
+          restart: unless-stopped
+          environment:
+            SKIP_CHOWN: "true"
+            SKIP_SETCAP: "true"
+          command: server
+          cap_add:
+            - IPC_LOCK
+          volumes:
+            - {{ openbao_stack_dir }}/config:/openbao/config:ro
+            - {{ openbao_data_dir }}/file:/openbao/file
+          networks:
+            - proxy_net
+          security_opt:
+            - no-new-privileges:true
+
+      networks:
+        proxy_net:
+          external: true
+
+- name: Tägliches Backup des OpenBao-Speichers einrichten
+  ansible.builtin.cron:
+    name: "OpenBao Daily Backup"
+    minute: "{{ openbao_backup_minute }}"
+    hour: "{{ openbao_backup_hour }}"
+    job: >
+      tar -czf {{ openbao_backup_dir }}/openbao-$(date +\%F).tar.gz -C {{ openbao_data_dir }} file &&
+      find {{ openbao_backup_dir }} -name "*.tar.gz" -mtime +{{ openbao_backup_retention_days }} -delete
+
+- name: OpenBao Stack starten
+  community.docker.docker_compose_v2:
+    project_src: "{{ openbao_stack_dir }}"
+    state: present

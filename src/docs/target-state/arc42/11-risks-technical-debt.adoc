@@ -1,0 +1,59 @@
+= 11. Risiken und technische Schulden
+:toc:
+
+[cols="1,2,2,1"]
+|===
+
+|ID |Risiko |Maßnahme |Status
+
+|RISK-001
+|Migrationsumfang ist im Verhältnis zum MVP-Termin 31. Dezember 2026 sehr groß.
+|MVP auf IaC-Basis (`step-ca`, `Caddy`, Basis-VMs) begrenzen; App-Migration in zwei Wellen (S3: 4.–15. Jan. 2027) durchführen.
+|In Umsetzung
+
+|RISK-002
+|Restore-Fähigkeit von Backups ist nicht durchgängig nachgewiesen.
+|Zweistufiges Backup (`pg_dump` + PBS) einrichten und dokumentierte Restore-Tests in S1 und S4 durchführen.
+|In Umsetzung
+
+|RISK-003
+|Kapazität des ZFS-Pools `Tank` (4 × 8 TB RAIDZ2) wird durch Medien (Immich) und Backups erschöpft.
+|Speicherquoten pro VM in Terraform (`bulk_disk_gb`), Aufbewahrungsfristen (14–30 Tage) und Grafana-Disk-Alerts einrichten.
+|Mitigiert
+
+|RISK-004
+|Offsite-Backup und Wiederherstellung (Hetzner / verschlüsseltes Ziel) sind noch zu testen.
+|Verschlüsseltes Offsite-Backup (insbesondere für Vaultwarden & `root_ca_key`) einrichten und Restore testen.
+|Offen
+
+|RISK-005
+|Telefonie ist von FRITZ!Box, Anbieter und VLAN 70 abhängig.
+|Übergangsbetrieb in VLAN 70 belassen; Ablösung durch Asterisk/FreePBX erst in Phase 3 nach separatem Test.
+|Akzeptiert
+
+|RISK-006
+|Netzwerkänderungen können bestehende Geräte oder Dienste unterbrechen.
+|Änderungsfenster, Konfigurations-Export, schrittweise VLAN-Migration und Rückfallplan vorhalten.
+|In Umsetzung
+
+|RISK-007
+|Die Open-Source-Version von `step-ca` unterstützt keinen Echtzeit-OCSP-Responder.
+|Zertifikatslaufzeiten auf 24h bis max. 168h begrenzen und automatische ACME-Erneuerung nutzen.
+|Mitigiert
+
+|RISK-008
+|Verlust von `N8N_ENCRYPTION_KEY`, `vault.yml` oder Kompromittierung des `step-ca` Root-Keys.
+|`root_ca_key` nach Initialisierung offline sichern und vom Server löschen; Secrets doppelt in Ansible Vault und Vaultwarden sichern.
+|Mitigiert
+
+|RISK-009
+|Vorzeitige Aktivierung des `dmz-caddy` (VM 165) ohne fertig geprüfte UDM-SE-Firewall-Regeln.
+|VM in Terraform auf `started = false` setzen und nach Ansible-Läufen per `shutdown_dmz.yml` herunterfahren, bis Firewall abgenommen ist.
+|Mitigiert
+
+|RISK-010
+|Konfigurationsdrift zwischen UDM-SE (DHCP/DNS), Ansible-Inventory und Dokumentation.
+|Zentrale Pflege in `terraform.tfvars` (`filipowm/unifi`) mit automatischem Export nach `hosts.yml` und `ip_table.adoc`.
+|Mitigiert
+|===
+

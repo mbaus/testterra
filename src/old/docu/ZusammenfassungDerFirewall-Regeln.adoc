@@ -1,0 +1,213 @@
+= Zusammenfassung der Firewall-Regeln
+:toc:
+:toclevels: 2
+
+== Zonenübersicht
+
+Die Zonenbezeichnungen und IDs stammen aus der Zonenliste. Die DMZ-Zone heißt dort exakt `Dmz`; sie hat keine zugeordneten Netzwerke und ist konfigurierbar.
+
+[cols="1,2,3,1", options="header"]
+|===
+| Zone | ID | Zugeordnete Netzwerk-IDs | Konfigurierbar
+
+| Internal
+| `cad0948d-9372-4afe-96d0-4dc42cd14de5`
+| `440f7b00-01a8-4563-9be3-fbc0afa074bf` +
+`2ea1e33a-4b0d-455b-8ed6-ca20844fc076` +
+`a769bc0f-ff8c-4040-9eb9-d7dcb1fa8a4a` +
+`bb242cac-24f6-4c70-af72-27c1057be030` +
+`d766fafe-dfda-4654-ba42-a4788735a0db` +
+`28290f92-c237-471b-9427-97bf797b142a` +
+`e44e1634-d83f-4bc2-b77d-5b8537cf2b63`
+| Ja
+
+| External
+| `68744165-bb56-4936-a601-0afe5e1658f1`
+| `570e521e-53b3-478f-a1b6-45b339222608` +
+`cc719170-3648-4519-843e-5cfe27a97413`
+| Nein
+
+| Gateway
+| `ef488da9-5fd5-4c0a-b201-86397f0c7d59`
+| Keine
+| Nein
+
+| Vpn
+| `a7f10ebc-26a9-41e0-96fa-bc663ecfe788`
+| `767c4493-e7dd-4b99-8d26-40e5c35daebd`
+| Nein
+
+| Hotspot
+| `6ab9b952-affb-4a6c-90db-4916a98d5e0a`
+| `ed81de9b-f199-417c-9d22-39b7fce28447`
+| Ja
+
+| Dmz
+| `72a3309f-3dc6-4408-83c3-8aa8dba5b454`
+| Keine
+| Ja
+|===
+
+== Überblick
+
+Die Regeln steuern den Verkehr zwischen den Zonen Internal, External, Gateway, Vpn, Hotspot und Dmz.
+
+* *Internal, Gateway und Vpn* erlauben den Verkehr zu den meisten Zielzonen weitgehend.
+* *External* ist überwiegend restriktiv.
+* *Hotspot* erlaubt ausgewählte DNS-, Hotspot- und Infrastruktur-Dienste.
+* *Dmz* ist besonders restriktiv gegenüber Hotspot und sich selbst.
+
+== Regeln nach Quellzone
+
+=== Internal
+
+==== Internal → Internal
+
+IPv4- und IPv6-Verkehr ist grundsätzlich erlaubt, ausgenommen Verkehr zu `192.168.20.49`. Zugehöriger bzw. etablierter Rückverkehr von `192.168.20.49` ist erlaubt. Eine abschließende Regel *Allow All Traffic* ist vorhanden.
+
+==== Internal → External
+
+Ungültiger Verkehr und IPv4-Verkehr aus `172.16.0.0/24` werden blockiert. Eine abschließende Regel *Allow All Traffic* ist vorhanden.
+
+==== Internal → Gateway, Vpn, Hotspot, Dmz
+
+Der gesamte IPv4- und IPv6-Verkehr ist erlaubt.
+
+=== External
+
+==== External → Internal
+
+IPv4- und IPv6-Blocklisten sind aktiv. Neue TCP- und UDP-Verbindungen zu `192.168.5.3:7077` sind erlaubt; ebenso zugehöriger bzw. etablierter Rückverkehr. Ungültiger Verkehr wird blockiert. Eine abschließende Block-all-Regel ist vorhanden.
+
+==== External → External
+
+Zugehöriger bzw. etablierter Rückverkehr ist erlaubt. Ungültiger Verkehr wird blockiert. Anschließend wird der übrige Verkehr durch eine Block-all-Regel gesperrt.
+
+==== External → Gateway
+
+IPv4- und IPv6-Blocklisten sind aktiv. Folgende Ausnahmen sind erlaubt:
+
+* TCP-Adoption von `fe80::1e0b:8bff:fe1d:1d33` zu den Ports 80, 443, 8080 und 28082
+* UDP-Port 51820 (WireGuard)
+* TCP-Port 443
+* ICMPv6
+* Link-local-DHCPv6 (UDP-Zielport 546)
+* DHCPv6 (UDP-Quellport 547 zu Zielport 546)
+* Router Advertisements (ICMPv6)
+
+Zugehöriger bzw. etablierter Rückverkehr ist erlaubt. Ungültiger Verkehr wird blockiert; anschließend greift eine Block-all-Regel.
+
+==== External → Vpn, Hotspot, Dmz
+
+Zugehöriger bzw. etablierter Rückverkehr ist erlaubt. Ungültiger Verkehr wird blockiert. Anschließend greift jeweils eine Block-all-Regel.
+
+=== Gateway
+
+==== Gateway → Internal, External, Vpn, Hotspot, Dmz
+
+Der gesamte IPv4- und IPv6-Verkehr ist erlaubt.
+
+=== Vpn
+
+==== Vpn → Internal, Gateway, Hotspot, Dmz
+
+Der gesamte IPv4- und IPv6-Verkehr ist erlaubt.
+
+==== Vpn → External
+
+Ungültiger Verkehr wird blockiert. Eine abschließende Regel *Allow All Traffic* ist vorhanden.
+
+==== Vpn → Vpn
+
+Der gesamte IPv4- und IPv6-Verkehr ist erlaubt.
+
+=== Hotspot
+
+==== Hotspot → Internal und Vpn
+
+TCP- und UDP-DNS über IPv4 (Port 53) ist erlaubt. IPv4-Verkehr zu folgenden Netzen wird blockiert:
+
+* `192.168.0.0/16`
+* `172.16.0.0/12`
+* `10.0.0.0/8`
+* `224.0.0.0/4`
+
+Zugehöriger bzw. etablierter Rückverkehr ist erlaubt. Anschließend greift eine Block-all-Regel.
+
+==== Hotspot → External
+
+IPv4-DNS über TCP und UDP (Port 53) sowie TCP-Port 443 für das Hotspot-Portal sind erlaubt. IPv4-Verkehr zu den oben aufgeführten privaten und Multicast-Netzen wird blockiert. Nicht autorisierter IPv4-Verkehr und ungültiger Verkehr werden ebenfalls blockiert.
+
+Die abschließende Regel *Allow All Traffic* lässt IPv6-Verkehr zu.
+
+==== Hotspot → Gateway
+
+Folgende Dienste sind erlaubt:
+
+* mDNS über UDP-Port 5353
+* DNS über TCP- und UDP-Port 53
+* ICMP und ICMPv6
+* DHCP über UDP 68 → 67
+* RADIUS-Authentifizierung und -Accounting über UDP-Ports 1812 und 1813
+* Hotspot-Authentifizierung zu `192.168.1.1` über die Ports 8444, 8843 und 8880
+* Hotspot-Weiterleitungen über TCP-Ports 39080 und 39443
+* DHCPv6 über UDP 546 → 547
+
+Zugehöriger bzw. etablierter Rückverkehr ist erlaubt. Anschließend greift eine Block-all-Regel.
+
+==== Hotspot → Hotspot
+
+IPv4-DNS über TCP und UDP (Port 53) ist erlaubt. IPv4-Verkehr zu folgenden Netzen wird blockiert:
+
+* `192.168.0.0/16`
+* `172.16.0.0/12`
+* `10.0.0.0/8`
+* `224.0.0.0/4`
+
+Anschließend greift eine Block-all-Regel.
+
+==== Hotspot → Dmz
+
+IPv4-DNS über TCP und UDP (Port 53) ist erlaubt. Anschließend greift eine Block-all-Regel.
+
+=== Dmz
+
+Die Zone `Dmz` hat keine zugeordneten Netzwerk-IDs (`networkIds: []`) und ist als konfigurierbar gekennzeichnet (`configurable: true`).
+
+==== Dmz → Internal, Gateway, Vpn
+
+Zugehöriger bzw. etablierter Rückverkehr ist erlaubt. Anschließend greift jeweils eine Block-all-Regel.
+
+==== Dmz → External
+
+Ungültiger Verkehr wird blockiert. Eine abschließende Regel *Allow All Traffic* ist vorhanden.
+
+==== Dmz → Hotspot und Dmz → Dmz
+
+Der gesamte IPv4- und IPv6-Verkehr wird blockiert.
+
+
+== Policy-Zuordnung und Reihenfolge
+
+Die folgende Liste zeigt, welche Firewall-Policies den jeweiligen Quell-/Zielzonen-Paaren zugeordnet sind. Die IDs unter `beforeSystemDefined` stehen vor den systemdefinierten Policies. Die Listen `afterSystemDefined` sind bei allen aufgeführten Paaren leer.
+
+[cols="2,2,4", options="header"]
+|===
+| Quelle | Ziel | Zugeordnete Policies vor systemdefinierten Policies
+
+| Internal
+| Internal
+| `51448339-bab5-4e4e-918a-dc9acf074c50`
+
+| External
+| Internal
+| `7ef7996e-e531-451e-8519-dad692680fa8` +
+`dd28cb18-9627-49fb-bc34-5b469a967c4f`
+
+| External
+| Gateway
+| `02b3be5e-43a5-45e8-8ac9-c39105ddad25` +
+`fe8c2dd6-8bd7-4a33-b859-94034513e68a`
+|===
+
+Für alle übrigen Quell-/Zielzonen-Paare sind `beforeSystemDefined` und `afterSystemDefined` leer. Das bedeutet, dass in dieser Zuordnung keine zusätzlichen Policy-IDs vor oder nach den systemdefinierten Policies aufgeführt sind.

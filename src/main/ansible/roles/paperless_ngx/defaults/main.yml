@@ -1,0 +1,13 @@
+---
+paperless_stack_dir: /opt/stacks/paperless
+paperless_data_dir: /srv/data/paperless
+paperless_backup_dir: /srv/backups/paperless
+paperless_backup_hour: "2"
+paperless_backup_minute: "0"
+
+paperless_fqdn: "paperless.dacomb.org"
+paperless_admin_user: "admin"
+paperless_admin_password: "{{ vault_paperless_admin_pass }}"
+paperless_secret_key: "{{ vault_paperless_secret_key }}"
+paperless_db_password: "{{ vault_paperless_db_pass }}"
+paperless_ocr_languages: "deu+eng"

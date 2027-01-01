@@ -1,0 +1,13 @@
+- name: Require storage volume definitions
+  ansible.builtin.assert:
+    that:
+    - storage_volumes is defined
+    - storage_volumes | length > 0
+    fail_msg: "storage_volumes muss mindestens ein Volume enthalten."
+
+- name: Check each configured volume
+  ansible.builtin.include_tasks: volume.yml
+  loop: "{{ storage_volumes }}"
+  loop_control:
+    loop_var: storage_volume
+    label: "{{ storage_volume.name }}"

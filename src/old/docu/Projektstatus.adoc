@@ -1,0 +1,377 @@
+= Projektstatus: Private Cloud und UniFi-Netzwerk
+:revdate: 2026-12-14
+:toc:
+:toclevels: 2
+
+== Projektziel
+
+Aufbau einer privaten Cloud auf Proxmox, um mehrere Cloud- und Office-Dienste zu ersetzen.
+Datensicherheit hat Vorrang vor Hochverfügbarkeit und Georedundanz.
+
+* Geplante Migrationsfrist: 31.12.2026
+* Endgültige Abschaltung der bisherigen Dienste: Februar 2027
+
+== Plattform und aktueller Umsetzungsstand
+
+[cols="1,2",options="header"]
+|===
+|Komponente |Status
+
+|Proxmox
+|Proxmox VE ist auf einem ZFS-Mirror aus 2 × 1-TB-M.2-SSDs installiert.
+
+|Proxmox-Host
+|Knotenname `proxmox`; VM-Storage-ID `local-zfs`; ISO-Storage-ID `local`; Bridge `vmbr0`.
+
+|NAS-Speicher
+|4 × 8-TB-HDD als ZFS RAIDZ2.
+
+|Proxmox Backup Server
+|PBS läuft als VM 100. Lokaler 1-TB-Datastore liegt im Pool `tank`. Ansible-Verbindung zum PBS wurde geprüft.
+
+|Terraform
+|Terraform-Test-VM 110 wurde erstellt.
+
+|Hetzner-Backup
+|Konto eingerichtet; der Cloud-Backup-Ablauf ist noch nicht getestet.
+
+|Dokumentation
+|Erste AsciiDoc- und CSV-Tracking-Dateien sind angelegt. docToolchain ist für den Bau der Dokumentation vorgesehen.
+|===
+
+=== Geplante Speicheraufteilung
+
+* M.2-ZFS-Mirror: Proxmox-System, VM-Datenträger und Datenbanken.
+* HDD-ZFS-RAIDZ2: Nextcloud, Paperless, Immich, Mail und lokaler PBS-Datastore.
+* Offen: endgültige Kapazitäts- und Partitionsplanung für `tank`.
+
+== UniFi-Stand
+
+=== Controller und Geräte
+
+* UniFi Network Application: Version `11.1.61`.
+* Standort: `Default`.
+* UDM-SE, U6+, U5G Backup und USW Pro Max 16 PoE werden in den Exporten als online gemeldet.
+* Der USW Pro Max 16 PoE ist mit `192.168.1.233` erfasst.
+* Der U6+ ist mit `192.168.1.36` erfasst.
+* Die exportierte UDM-SE-IP ist `77.7.143.111`; diese Angabe ist als Geräte-IP aufgeführt und nicht als interne Management-Adresse zu interpretieren.
+* Die UDM-SE-Geräteansicht verweist beim Uplink auf das Gerät U5G Backup. Daraus allein lässt sich die genaue WAN-Failover-Konfiguration nicht abschließend bestimmen.
+
+=== Geräte und beobachtete Adressen
+
+Die folgende Liste stammt aus dem Client-Export und beschreibt dort erfasste verbundene Clients. Sie ist kein vollständiges Inventar aller vorhandenen Geräte.
+
+[cols="1,1,1,1",options="header"]
+|===
+|Gerät/Client |Verbindung |Adresse |Hinweis
+
+|DXP4800PRO-RING
+|Kabelgebunden
+|`192.168.30.2`
+|Am USW Pro Max 16 PoE. Laut Nutzer ist dies die Hardware, auf der Proxmox VE läuft.
+
+|ubuntu
+|Kabelgebunden
+|`192.168.30.213`
+|Am USW Pro Max 16 PoE.
+
+|Client `bc:24:11:09:48:8d`
+|Kabelgebunden
+|`192.168.30.3`
+|Könnte PBS sein; Zuordnung ist anhand des Client-Namens nicht bestätigt.
+
+|Draytek Vigor 165
+|Kabelgebunden
+|`172.16.0.1`
+|Physische Portzuordnung und Betriebsart noch zu klären.
+
+|Airthings Hub
+|Kabelgebunden
+|`192.168.178.203`
+|
+
+|HP6D8693
+|WLAN
+|`192.168.178.28`
+|Wahrscheinlich Drucker; exakte Gerätezuordnung anhand des Namens nicht bestätigt.
+
+|COM-MID1
+|Kabelgebunden
+|`192.168.5.7`
+|
+
+|dacomb-2
+|Kabelgebunden
+|`192.168.178.168`
+|
+
+|Mac
+|WLAN
+|`192.168.178.162`
+|
+
+|iPad
+|WLAN
+|`192.168.178.195`
+|
+
+|Watch
+|WLAN
+|`192.168.178.198`
+|
+
+|Apple iPhone 11 Pro
+|WLAN
+|`192.168.178.154`
+|
+
+|Android Device
+|WLAN
+|`192.168.178.246`
+|
+
+|iPhone
+|WLAN
+|`192.168.178.71`
+|===
+
+Die doppelte Zuordnung von `192.168.30.2` zu DXP4800PRO-RING und `proxmox.home.dacomb.org` ist laut Nutzer beabsichtigt: DXP ist die Proxmox-Hardware und Proxmox der darauf laufende Host.
+
+=== Netzwerke
+
+Alle acht aufgeführten Netzwerke sind laut Export aktiviert und der Zone `Internal` zugeordnet, außer dem Gastnetz, das der Zone `Hotspot` zugeordnet ist.
+
+[cols="1,1,1,1,1",options="header"]
+|===
+|Netzwerk |VLAN-ID |Aktuelles Subnetz |Gateway |Zone
+
+|Default
+|1
+|`192.168.1.0/24`
+|`192.168.1.1`
+|Internal
+
+|Fritz!Phone
+|5
+|`192.168.5.0/24`
+|`192.168.5.1`
+|Internal
+
+|Produktiv
+|10
+|`192.168.10.0/24`
+|`192.168.10.1`
+|Internal
+
+|Papa
+|20
+|`192.168.20.0/24`
+|`192.168.20.1`
+|Internal
+
+|NAS-Managed
+|30
+|`192.168.30.0/24`
+|`192.168.30.1`
+|Internal
+
+|Gast Netzwerk
+|50
+|`192.168.50.0/24`
+|`192.168.50.1`
+|Hotspot
+
+|Alt
+|178
+|`192.168.178.0/24`
+|`192.168.178.1`
+|Internal
+
+|DrayTek Management LAN
+|250
+|`172.16.0.0/24`
+|`172.16.0.254`
+|Internal
+|===
+
+* DHCP läuft laut Export in den Netzen Default, Fritz!Phone, Produktiv, Papa, NAS-Managed, Gast Netzwerk und Alt.
+* DrayTek Management LAN: DHCP-Konfiguration ist im bereitgestellten Detailobjekt nicht aufgeführt; Internetzugriff ist dort deaktiviert.
+* Für NAS-Managed ist DHCP Guarding mit `192.168.30.1` als vertrauenswürdigem DHCP-Server erfasst.
+* Die geplante Migration auf `10.99.0.0/16` mit einem `/24` pro VLAN ist noch nicht als Zielzuordnung dokumentiert.
+
+=== WLANs
+
+[cols="1,1,1,2",options="header"]
+|===
+|SSID |Netzwerk/VLAN |Sicherheit und Frequenzen |Weitere Angaben
+
+|DaCoMB.guest
+|Gast Netzwerk / VLAN 50
+|WPA2-Enterprise; 2,4 und 5 GHz
+|RADIUS und Captive Portal konfiguriert; Client-Isolation aktiviert; SSID verborgen.
+
+|DoDo
+|PPSK-Zuordnungen zu Produktiv / VLAN 10 und Papa / VLAN 20
+|WPA2-Personal; 2,4 GHz
+|Client-Isolation deaktiviert. Passphrasen sind im vorliegenden Export leer.
+
+|DaCoMB.box
+|Alt / VLAN 178
+|WPA2-Personal; 2,4 und 5 GHz
+|Band Steering aktiviert. Passphrase ist im vorliegenden Export leer.
+|===
+
+Bei `DaCoMB.guest` ist im Export ein ganztägiger Blackout für alle Wochentage aufgeführt. Prüfen, ob dieser Zeitplan beabsichtigt ist.
+
+=== UniFi-Zonen
+
+Die im bisherigen Projektstand bestätigten Zonen sind:
+
+* `Internal`
+* `External`
+* `Gateway`
+* `Vpn`
+* `Hotspot`
+* `Dmz`
+
+Die Netzwerke Default, Fritz!Phone, Produktiv, Papa, NAS-Managed, Alt und DrayTek Management LAN liegen laut Netzwerkauszug in `Internal`. Gast Netzwerk liegt in `Hotspot`.
+
+== Zugriff, DNS und Zertifikate
+
+* Zugriff auf interne Dienste grundsätzlich über Heimnetz und/oder VPN.
+* Nextcloud und Immich sollen erst nach Sicherheitsprüfungen öffentlich erreichbar gemacht werden.
+* Vorgesehene Nextcloud-URL: `cloud.dacomb.org`.
+* Öffentliche Immich-URL: noch festzulegen.
+* Interne Domain: `home.dacomb.org`.
+* Externe Domain: `dacomb.org`.
+* Öffentliche Zertifikate für Nextcloud und Immich: Let’s Encrypt.
+* Interne Zertifikate: lokale Step-CA-Instanz.
+* Traefik ist als interner Reverse Proxy vorgesehen.
+* 5G ist als Rückfallverbindung vorgesehen.
+
+Bekannte DNS-Einträge:
+
+[cols="1,1",options="header"]
+|===
+|Hostname |Adresse
+
+|`proxmox.home.dacomb.org`
+|`192.168.30.2`
+
+|`pbs.home.dacomb.org`
+|`192.168.30.3`
+|===
+
+== DrayTek Vigor 165: Managementzugriff
+
+Der UniFi-Netzwerkauszug definiert `DrayTek Management LAN` als VLAN 250 mit Subnetz `172.16.0.0/24` und Gateway `172.16.0.254`. Der Client-Export führt den Vigor mit `172.16.0.1`.
+
+Der Nutzer hatte Schwierigkeiten, über Port 2 des Vigor auf dessen Webinterface zuzugreifen. Eine mögliche Zielkonfiguration ist ein separates Managementnetz mit gezieltem Zugriff vom Admin-Gerät oder Admin-Netz auf die Verwaltungsadresse des Vigor.
+
+Vor einer konkreten Portkonfiguration müssen noch geklärt werden:
+
+* welcher Vigor-Port mit welchem UDM-SE-Port verbunden ist;
+* ob der Vigor im Bridge-Modus läuft;
+* ob das Managementinterface tatsächlich über Port 2 erreichbar sein soll;
+* ob `172.16.0.1/24` die fest konfigurierte Verwaltungsadresse des Vigor ist;
+* ob der betreffende UniFi-Port VLAN 250 untagged/access oder getaggt führt.
+
+Die vorhandenen Firewall-Regeln sind vor Änderungen zu prüfen. Zugriff auf die Managementoberfläche sollte nicht pauschal aus allen Netzen erlaubt werden.
+
+== Geplante Dienste
+
+=== Erste Implementierungsphase
+
+* Nextcloud als Ersatz für OneDrive, Google Drive und Dropbox sowie als Groupware
+* Euro-Office, integriert in Nextcloud
+* Immich als Fotoverwaltung; iPhone Live Photos sind relevant
+* mailcow für lokale E-Mail-Dienste
+* Paperless-ngx für Dokumentenarchivierung
+
+=== Weitere geplante Dienste
+
+* Paperless-AI und Paperless-GPT
+* OpenProject
+* Forgejo
+* Wiki.js oder noch auszuwählende Alternative
+* n8n als VM in Proxmox
+* Asterisk/FreePBX für IP-Telefonie und Fax
+* Vaultwarden
+* OpenBao
+* Step CA
+* Gotify
+* Navidrome oder Jellyfin
+
+OpenMediaVault ist nicht Teil der ersten Implementierungsphase.
+
+== E-Mail, Dokumente und Backups
+
+=== E-Mail
+
+* mailcow soll lokale SMTP- und IMAP-Dienste bereitstellen; SOGo ist als Webmail vorgesehen.
+* Externe Konten bei `@dacomb.de`, GMX und WEB.DE sollen lokal gespiegelt und archiviert werden.
+* Geplantes Synchronisierungsintervall: 30 Minuten.
+* Lokale Volltextsuche mit Dovecot/Flatcurve ist vorgesehen.
+* Ausgehende externe E-Mails sollen über den SMTP-Relay des jeweiligen Anbieters versendet werden.
+* Für Passwort-Resets ist der Ablauf interne Anwendung → lokaler mailcow-SMTP → Provider-SMTP-Relay → verifizierte externe Adresse vorgesehen.
+
+=== Dokumentenarchiv
+
+* Paperless-ngx ist als Archiv vorgesehen.
+* Verschlagwortung erfolgt manuell.
+* Aufbewahrungsziel: mindestens zehn Jahre.
+
+=== Backup
+
+* Proxmox-VMs: Proxmox Backup Server.
+* Datei- und Cloud-Backups: verschlüsseltes Restic.
+* Tägliche verschlüsselte Offsite-Kopie zu Hetzner.
+* Lokale Offline-Kopie alle zwei Wochen auf einer 4-TB-Festplatte.
+* Hetzner-Konto ist eingerichtet, der Backup-Ablauf aber noch nicht getestet.
+
+== Automatisierung und Dokumentation
+
+* VMs verwenden Ubuntu Server 24.04 LTS Cloud-Images.
+* Terraform verwaltet VM-Ressourcen.
+* Ansible-Rollen übernehmen Betriebssystem- und Anwendungskonfiguration.
+* `.terraform.lock.hcl`-Dateien werden in Git versioniert.
+* Cloud-Init-Daten werden von Terraform an Ubuntu-Cloud-Images übergeben.
+* `keyboard_layout = "de"` wird direkt in der VM-Ressource gesetzt.
+* Installation und Aktivierung des QEMU Guest Agent erfolgen über Cloud-Init-Snippets.
+* Forgejo ist als Git-Hosting ausgewählt.
+* Technische Dokumentation wird in AsciiDoc gepflegt.
+* docToolchain soll die Dokumentation bauen.
+* Wiki-Auswahl und Publikationsweg sind noch offen.
+
+== Noch offene Punkte
+
+. Ziel-Subnetze und Gateways für alle VLANs bei der Migration auf `10.99.0.0/16` festlegen.
+. UniFi-Firewall- und DNS-Exporte auswerten und den dokumentierten Regelstand aktualisieren.
+. DrayTek-Verkabelung, Betriebsart und Managementzugriff über Port 2 klären.
+. Prüfen, ob der ganztägige Blackout-Zeitplan von `DaCoMB.guest` beabsichtigt ist.
+. Endgültige Kapazitäts- und Partitionsplanung für `tank` festlegen.
+. Hetzner-Backup testen und Wiederherstellung verifizieren.
+. Wiki und docToolchain-Publikationsweg auswählen.
+. Home-Assistant-Messwerte, Detailgrad und Aufbewahrung definieren.
+. Navidrome oder Jellyfin auswählen.
+. Telefonie- und Faxumsetzung konkretisieren.
+. Immich-URL festlegen.
+. Sicherheitsprüfungen vor öffentlicher Freigabe von Nextcloud und Immich durchführen.
+. Prüfen, ob der Client `192.168.30.3` tatsächlich der PBS ist.
+
+== Noch erwartete beziehungsweise auszuwertende UniFi-Daten
+
+Der bisherige Projektstand nennt folgende Exportgruppen:
+
+* `applicationInfo.json`
+* `clients-list.json`
+* `devices_listAdopted.json`
+* `dnsPolicies-list.json`
+* `firewall-listPolicies1-7.json`
+* `firewall-listZones.json`
+* `networks-list.json`
+* `sites-list.json`
+* `trafficMatchingLists-list.json`
+* `wifiBroadcasts-list.json`
+
+Aus den bisher eingefügten Daten sind Informationen zu Version, Geräten, Clients, Netzwerken und WLANs vorhanden. Die Firewall- und DNS-Details sind in diesem Dokument noch nicht aktualisiert.

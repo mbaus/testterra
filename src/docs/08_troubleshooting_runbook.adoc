@@ -1,0 +1,83 @@
+= Fehlerbehebungs-Protokoll & Betriebs-Runbook
+:toc: left
+:toclevels: 3
+:icons: font
+:sectnums:
+
+Dieses Dokument protokolliert alle während der Inbetriebnahme aufgetretenen Fehlerbilder, deren Grundursachen (*Root Cause*) und die dauerhaft in Terraform/Ansible verankerten Lösungen.
+
+== 1. Passwörter mit Base64-Sonderzeichen (`+`, `/`, `=`) in Verbindungs-URLs
+
+Symptom::
+* *Mailcow:* Login unter `/admin` leitet nach `302 -> /admin/dashboard` sofort wieder auf `/admin/` zurück; SOGo meldet `OCSFolderInfoURL is not a valid URL`.
+* *Nextcloud:* Nach erfolgreichem `POST /login` erfolgt sofortiger Redirect zurück auf `/login?redirect_url=...`; Log meldet `session_start(): Failed to read session data: redis (path: tcp://redis:6379?auth=...+)`.
+* *MariaDB CLI:* `cut -d= -f2` schneidet bei Base64-Passwörtern das abschließende `=` ab (`Access denied for user 'root'@'localhost'`).
+
+Root Cause::
+PHP-Redis-Session-Handler und SOGo-Datenbank-URLs parsen Verbindungsstrings als URLs. Ein `+` wird als Leerzeichen dekodiert, ein `/` bricht den URL-Pfad auf.
+
+Dauerhafte Lösung::
+* Alle Passwörter in der Ansible Vault (`vault.yml`), die in Verbindungs-URLs verwendet werden (`vault_mailcow_db_pass`, `vault_mailcow_db_root_pass`, `vault_mailcow_redis_pass`, `vault_nextcloud_redis_pass`), müssen *rein alphanumerisch (Hex)* ohne `+`, `/` oder `=` generiert werden (`openssl rand -hex 24`).
+* Beim Auslesen von `KEY=VALUE`-Dateien immer `cut -d= -f2-` (mit Bindestrich) verwenden.
+
+== 2. Mailcow Admin-Session-Verlust & Dovecot-Startabbruch
+
+Symptom 1 (Session-Verlust)::
+`internal-caddy` leitete über unverschlüsseltes HTTP (`:8080`) an `nginx-mailcow` weiter. PHP setzte `HTTPS=off`, während das Session-Cookie `Secure` war.
+
+Lösung 1::
+`mailserver` in Terraform auf `backend_proto = "https"` und `backend_port = 8443` umgestellt sowie `TRUSTED_PROXIES` dynamisch aus dem Ansible-Inventory in `mailcow.conf.j2` hinterlegt.
+
+Symptom 2 (Dovecot Restart-Loop)::
+`doveconf: Fatal: Error in configuration file /etc/dovecot/dovecot.conf line 46: ssl_dh: Can't open file /etc/ssl/mail/dhparams.pem`.
+
+Lösung 2::
+Diffie-Hellman-Parameter unter `/opt/mailcow-dockerized/data/assets/ssl/dhparams.pem` (`openssl dhparam -out ... 2048`) erzeugt und als idempotenten Task in `roles/mailcow/tasks/main.yml` ergänzt.
+
+Symptom 3 (502 Bad Gateway nach Container-Recreate)::
+`nginx-mailcow` speichert beim Start die interne IP von `php-fpm-mailcow`. Wird nur `php-fpm-mailcow` neu erstellt, läuft `nginx-mailcow` gegen die alte IP.
+
+Lösung 3::
+Nach jedem `docker compose up -d` im Mailcow-Stack zwingend `docker compose restart nginx-mailcow` ausführen.
+
+== 3. Container-internes SMTP & TLS-Zertifikatsprüfung (Vaultwarden & Nextcloud)
+
+Symptom::
+* Bei `SMTP_HOST: "mail.dacomb.org"` in Containern: `Connection refused (os error 111)`, da Split-DNS `mail.dacomb.org` auf `internal-caddy` (`10.20.80.10`) auflöst, Caddy aber keinen SMTP-Port (587) weiterleitet.
+* Bei `SMTP_HOST: "10.20.80.24"`: `certificate verify failed` (Zertifikat ist auf `CN=mail.dacomb.org` ausgestellt, nicht auf die IP).
+* In Nextcloud zusätzlich: `stream_socket_enable_crypto(): certificate verify failed` trotz `occ security:certificates:import`.
+
+Root Cause::
+PHPs Symfony Mailer (`stream_socket_client`) verwendet das Betriebssystem-CA-Bundle (`/etc/ssl/certs/ca-certificates.crt`) des Containers und nicht Nextclouds internen Zertifikatsspeicher.
+
+Dauerhafte Lösung::
+1. In allen relevanten `docker-compose.yml.j2` unter `extra_hosts` den Eintrag `"mail.{{ domain_name }}:{{ hostvars['mailserver']['ansible_host'] }}"` setzen.
+2. Das Step-CA-Root-Zertifikat nach `/usr/local/share/ca-certificates/step_root_ca.crt` in den Container mounten/kopieren und im Container `update-ca-certificates` ausführen.
+
+== 4. Nextcloud + OnlyOffice (`app-proxy`, `LocalServerException` & Postgres-UID)
+
+Symptom 1 (`404` / `502` auf `cloud` & `office`)::
+`app-proxy` auf `10.20.80.20` verwies auf `nextcloud:80` und `collabora:9980`, während die Container `nextcloud-app` und `euro-office` hießen.
+
+Lösung 1::
+Container- und Hostnamen in `roles/nextcloud/templates/docker-compose.yml.j2` sowie `app_internal_upstream` / `app_extra_upstreams` in `site.yml` einheitlich auf `cloud:80` und `office:80` (mit `office_suite`-Weiche für OnlyOffice/Collabora) standardisiert.
+
+Symptom 2 (`Ungültiger Healthcheck-Status` beim Speichern von OnlyOffice)::
+`OCP\Http\Client\LocalServerException: Host "10.20.80.10" (office.dacomb.org:80) violates local access rules`.
+
+Lösung 2::
+Per Ansible-Task `occ config:system:set allow_local_remote_servers --value=true --type=boolean` setzen.
+
+Symptom 3 (`FATAL: could not open file "global/pg_filenode.map": Permission denied`)::
+Ein `file`-Task in `roles/nextcloud/tasks/main.yml` setzte `/srv/data/nextcloud/db` auf `root:root` (`0750`), während `postgres:16-alpine` als UID `70` läuft.
+
+Lösung 3::
+Eigenen Task für `{{ nextcloud_data_dir }}/db` mit `owner: "70"`, `group: "70"`, `mode: "0700"` in `roles/nextcloud/tasks/main.yml` angelegt.
+
+== 5. Ausstehende Container-Starts nach Rollen-Rollout (`HTTP 503`)
+
+Symptom::
+`ansible-playbook site.yml --limit paperless,immich` lief ohne Fehler durch, die Webseiten lieferten jedoch `HTTP 503` und `docker ps` zeigte nur `app-proxy`.
+
+Root Cause & Fix::
+Die Compose-Stacks wurden nur über einen `notify`-Handler gestartet, der bei bereits vorhandenen Dateien nicht auslöste. In `roles/paperless_ngx/tasks/main.yml` und `roles/immich/tasks/main.yml` muss ein expliziter Task (`community.docker.docker_compose_v2` mit `state: present`) hinterlegt werden, damit die Container bei jedem Playbook-Lauf garantiert gestartet sind.

@@ -1,0 +1,78 @@
+[[section-faq]]
+== Betriebs-FAQ & Troubleshooting-Leitfaden
+
+Dieses Kapitel dokumentiert bewährte Lösungen für typische Betriebs-, Zertifikats- und Deployment-Fälle aus der Praxis.
+
+=== 1. Step-CA & Zertifikate (PKI)
+
+[qanda]
+Warum schlägt `caddy validate` in Ansible mit `invalid character 'a' looking for beginning of object key string` fehl?::
+  Ansible prüft Templates über eine temporäre Datei ohne Dateiendung (`.source`). Ohne explizite Angabe erwartet Caddy JSON statt Caddyfile-Syntax. Lösung: In `roles/caddy/tasks/main.yml` immer `validate: "caddy validate --config %s --adapter caddyfile"` verwenden.
+
+Warum meldet Caddy `unrecognized subdirective tls_trust_pool`?::
+  Das Standard-Paket aus dem Ubuntu-24.04-Repository installiert Caddy v2.6.x. In dieser Version lautet die Direktive im `transport http`-Block `tls_trusted_ca_certs <pfad>` (bzw. `trusted_ca_cert_file` im `client_auth`-Block).
+
+Warum bricht die ACME-Zertifikatsausstellung auf `internal-caddy` mit einem Timeout ab?::
+  Für `http-01`- und `tls-alpn-01`-Challenges verbindet sich der `step-ca`-Container (`10.20.10.30`) rückwärts zu `internal-caddy` (`10.20.80.10`). Dafür müssen zwei Voraussetzungen erfüllt sein:
+  1. Der `step-ca`-Container benötigt die UDM-SE (`10.20.10.1`) als DNS-Server (`dns: ["10.20.10.1"]` in `compose.yaml`).
+  2. Die UDM-SE-Firewall muss Traffic von `10.20.10.30` (Management) nach `10.20.80.10` (Server) auf `TCP 80, 443` zulassen.
+
+Wie wird ein Client-Zertifikat (`.p12`) für macOS / Chrome erzeugt, ohne dass `ERR_SSL_CLIENT_AUTH_SIGNATURE_FAILED` auftritt?::
+  Das macOS `Security.framework` / Chrome unterstützt bei importierten PKCS#12-Dateien am zuverlässigsten RSA-Schlüssel im klassischen PKCS#12-Containerformat:
+  1. Zertifikat auf `step-ca` mit `--kty RSA --size 2048` ausstellen.
+  2. Mit `openssl pkcs12 -export -legacy` verpacken.
+  3. Auf macOS gezielt in den Benutzer-Schlüsselbund (`~/Library/Keychains/login.keychain-db`) statt in den System-Schlüsselbund importieren, damit keine wiederholten Admin-Passwort-Abfragen erscheinen.
+
+Was tun, wenn der `root_ca_key` versehentlich gelöscht wurde, bevor er offline gesichert war?::
+  Da laufende Server über die Intermediate-CA weiterarbeiten, kann die PKI jederzeit kontrolliert neu initialisiert werden: `/opt/step-ca` bereinigen, `ansible-playbook site.yml --limit ca_servers` ausführen, den neuen `root_ca_key` sofort in Vaultwarden sichern, erst danach auf `step-ca` löschen und abschließend die alten `/srv/data/app-proxy/certs/app.crt` auf den App-Hosts entfernen und per Ansible neu ausstellen lassen.
+
+=== 2. Docker-Stacks & Datenbank-Passwörter
+
+[qanda]
+Warum meldet Vaultwarden `invalid integer value "..." for connection option "port"` beim Datenbankstart?::
+  Wenn ein generiertes Passwort aus Ansible Vault Zeichen wie `@`, `:` oder `/` enthält, interpretiert der `DATABASE_URL`-Parser den Teil nach dem Sonderzeichen als Portnummer. Lösung: In `docker-compose.yml.j2` das Passwort mit `{{ vault_vaultwarden_db_pass | urlencode | replace('/', '%2F') | replace('$', '$$') }}` maskieren.
+
+Warum tritt auf einem DevContainer mit Apple Silicon (`arm64`) bei kopierten Binaries `Exec format error` auf?::
+  Der DevContainer läuft auf `linux/arm64`, die Proxmox-VMs jedoch auf `linux/amd64`. Binaries (wie `step-cli` oder `terraform`) dürfen daher nicht vom Control-Node kopiert werden, sondern werden direkt auf dem Zielhost aus dem jeweiligen Multi-Arch-Docker-Image extrahiert (`docker run --rm --entrypoint /bin/cat ...` oder `COPY --from=...`).
+
+=== 3. Storage & Ansible-Rollout
+
+[qanda]
+Warum bricht die `storage`-Rolle beim allerersten Rollout mit `Refuse to format a blank disk` ab?::
+  Das ist eine eingebaute Sicherheitssperre gegen versehentliches Überschreiben bestehender Datenplatten. Beim allerersten Provisioning einer neuen VM wird das Formatieren explizit über `-e '{"storage_allow_initial_format": true}'` freigegeben. Bei allen folgenden Läufen erkennt Ansible das vorhandene `ext4`-Dateisystem idempotent.
+
+Warum schlägt `ansible-lint` im DevContainer fehl oder verändert `ansible-core`?::
+  Eine globale Installation über `pip3 install ansible-lint` aktualisiert `ansible-core` auf `2.21.x`, was mit `ansible 10.7.0` (`~=2.17.7`) kollidiert. `ansible-lint` sollte im DevContainer immer isoliert via `pipx install ansible-lint` installiert werden.
+
+== Fehlerbehebungs-Protokoll & Betriebs-Runbook
+
+Dieses Runbook dokumentiert alle während der Inbetriebnahme gelösten technischen Probleme, deren Ursachen (*Root Cause*) und die dauerhaft in Terraform/Ansible verankerten Maßnahmen.
+
+==== 1. Passwörter mit Base64-Sonderzeichen (`+`, `/`, `==`) in Verbindungs-URLs
+* *Symptom:* Login-Redirect-Loops in Mailcow (`/admin`) und Nextcloud (`/login`), `OCSFolderInfoURL is not a valid URL` in SOGo sowie abgeschnittene Passwörter bei `cut -d== -f2`.
+* *Root Cause:* PHP-Redis-Session-Handler und SOGo parsen Verbindungsstrings als URLs (`+` wird zu Leerzeichen, `/` bricht den Pfad).
+* *Lösung:* Alle Datenbank- und Redis-Passwörter in `vault.yml` ausschließlich als alphanumerische Hex-Strings (`openssl rand -hex 24`) generieren; bei `KEY==VALUE`-Parsing immer `cut -d== -f2-` nutzen.
+
+==== 2. Mailcow Reverse-Proxy-Session-Verlust & Dovecot-Startfehler
+* *Symptom:* Verlust der Admin-Session hinter `internal-caddy`; `doveconf: Fatal: ssl_dh: Can't open file /etc/ssl/mail/dhparams.pem`; `502 Bad Gateway` nach Container-Recreate.
+* *Lösung:* Backend in Terraform auf `https://10.20.80.24:8443` umgestellt, `TRUSTED_PROXIES` gesetzt, `dhparams.pem` (2048 Bit) idempotent per Ansible erzeugt und nach Compose-Änderungen `nginx-mailcow` neu gestartet.
+
+==== 3. Container-internes SMTP & TLS-Vertrauensstellung (Nextcloud & Vaultwarden)
+* *Symptom:* `Connection refused` bei `mail.dacomb.org` (da Split-DNS auf `internal-caddy` zeigt) bzw. `SSL routines::certificate verify failed` in PHP Symfony Mailer (`stream_socket_enable_crypto`), obwohl `occ security:certificates:import` ausgeführt wurde.
+* *Root Cause:* PHPs `stream_socket_client` nutzt ausschließlich den OS-Zertifikatsspeicher (`/etc/ssl/certs/ca-certificates.crt`) des Containers.
+* *Lösung:* `extra_hosts` (`mail.dacomb.org:10.20.80.24`) im Compose-Template hinterlegen, `step_root_ca.crt` nach `/usr/local/share/ca-certificates/` kopieren und im Container `update-ca-certificates` ausführen.
+
+==== 4. Immich: NumPy `X86_V2` CPU-Fehler & VectorChord-Version
+* *Symptom 1:* `immich-machine-learning` bricht ab mit `RuntimeError: NumPy was built with baseline optimizations: (X86_V2) but your machine doesn't support: (X86_V2)`.
+* *Lösung 1:* Im Terraform-Modul `proxmox_virtual_environment_vm` explizit `cpu { type == "host" }` setzen, damit Proxmox `SSE4.2` / `AVX` durchreicht.
+* *Symptom 2:* `immich-server` meldet `Error: The VectorChord extension version is 0.3.0, but Immich only supports >==0.4 <2`.
+* *Lösung 2:* Image auf `ghcr.io/immich-app/postgres:16-vectorchord0.4.3-pgvectors0.3.0` anheben und in PostgreSQL `ALTER EXTENSION vchord UPDATE;` ausführen.
+
+==== 5. Non-Root Container-Berechtigungen (PostgreSQL, OpenBao, Prometheus, Grafana)
+* *PostgreSQL Alpine (`nextcloud-db`, `n8n-db`):* Läuft als UID `70:70` (`0700`), nicht `root:root` (`0750`).
+* *OpenBao (`openbao`):* Läuft als UID `100:100`; übergeordnetes `/opt/stacks` muss `0755` sein, `SKIP_CHOWN==true` gesetzt sein und `storage "raft"` (statt `"file"`) verwendet werden.
+* *Monitoring (`prometheus`, `grafana`, `pve-exporter`):* Prometheus benötigt UID `65534:65534`, Grafana UID `472:472`, und `/opt/monitoring/pve.yml` benötigt Leserechte `0644`.
+
+==== 6. PBS: Festplatte nach Wipe unsichtbar & S3-Sync-Berechtigung
+* *Disk nach Wipe unsichtbar:* Verbliebene Systemd-Mount-Units (`mnt-datastore-*.mount`) stoppen/löschen, `wipefs -a` + `sgdisk --zap-all` ausführen und Partitionstabelle mit `partprobe` (`parted`) neu einlesen.
+* *S3-Sync `missing Datastore.Backup`:* Dem Sync-Owner (oder `root@pam` als *Local User* im Pull-Sync-Job) auf `/datastore/<S3-Datastore>` die Rolle `DatastoreAdmin` zuweisen.

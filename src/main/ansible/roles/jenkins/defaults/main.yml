@@ -1,0 +1,5 @@
+jenkins_data_dir: /srv/data/jenkins/home
+jenkins_backup_dir: /srv/backups/jenkins
+
+jenkins_backup_hour: "3"
+jenkins_backup_minute: "45"

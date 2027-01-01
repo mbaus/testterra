@@ -1,0 +1,242 @@
+= Private Cloud auf Proxmox – aktueller Stand
+:toc:
+:toclevels: 3
+:sectnums:
+
+== Ziel und Zeitplan
+
+Ziel ist der Aufbau einer privaten Cloud auf Proxmox als Ersatz für verschiedene Cloud- und Office-Dienste.
+
+* Sicherheit der Daten hat Vorrang vor hoher Verfügbarkeit und geografischer Redundanz.
+* Migration abschließen bis 2026-12-31.
+* Alte Dienste im Februar 2027 endgültig abschalten.
+* VMs basieren auf Ubuntu Server 24.04 LTS Cloud-Images.
+* Terraform verwaltet VM-Ressourcen.
+* Ansible übernimmt Betriebssystem- und Anwendungskonfiguration.
+* Technische Dokumentation wird in AsciiDoc mit docToolchain erstellt.
+
+== Hardware und Virtualisierung
+
+[cols="1,2",options="header"]
+|===
+|Komponente |Erfasster Stand
+
+|Proxmox-Host
+|Hardwarebezeichnung DXP4800PRO-RING; Hostname `proxmox.home.dacomb.org`; IP `192.168.30.2`.
+
+|Proxmox-Systemlaufwerke
+|2 × 1-TB-M.2-SSD als ZFS-Mirror.
+
+|NAS-Speicher
+|4 × 8-TB-HDD als ZFS-RAIDZ2. Der Pool heißt `tank`.
+
+|Proxmox Backup Server
+|VM 100; Datastore mit 1 TB im Pool `tank`. Die Ansible-Verbindung wurde verifiziert.
+
+|Terraform-Test
+|Test-VM 110 wurde erstellt.
+
+|Offsite-Backup
+|Hetzner-Konto ist eingerichtet; der Offsite-Backup-Workflow wurde noch nicht getestet.
+|===
+
+== Software und geplante Dienste
+
+=== Bereits eingerichtet oder bekannt
+
+* Proxmox VE
+* Proxmox Backup Server (PBS)
+* Terraform für VM-Ressourcen
+* Ansible für Konfiguration
+* UniFi Network Application, Version 11.1.61
+* Let's Encrypt für öffentliche Zertifikate
+* Lokale Step-CA für interne Zertifikate
+
+=== Geplante Dienste
+
+* Nextcloud — `cloud.dacomb.org`
+* Euro-Office
+* Immich
+* mailcow mit SOGo-Webmail
+* Paperless-ngx
+* Paperless-AI/GPT
+* OpenProject
+* Forgejo — als Git-Hosting ausgewählt
+* n8n
+* Asterisk/FreePBX
+* Vaultwarden
+* OpenBao
+* Step CA
+* Gotify
+* Navidrome oder Jellyfin — Auswahl noch offen
+
+Traefik ist als interner Reverse Proxy vorgesehen.
+
+== Netzwerk und UniFi
+
+=== Geräte
+
+* UDM-SE
+* U6+ — `192.168.1.36`
+* U5G Backup
+* USW Pro Max 16 PoE — `192.168.1.233`
+
+Die genannten UniFi-Geräte sind laut bisheriger Angabe online.
+
+=== Netzwerke
+
+[cols="1,1,2,1,1",options="header"]
+|===
+|Netzwerk |VLAN |Subnetz |Gateway |Zone
+
+|Default
+|1
+|`192.168.1.0/24`
+|`192.168.1.1`
+|Internal
+
+|Fritz!Phone
+|5
+|`192.168.5.0/24`
+|`192.168.5.1`
+|Internal
+
+|Produktiv
+|10
+|`192.168.10.0/24`
+|`192.168.10.1`
+|Internal
+
+|Papa
+|20
+|`192.168.20.0/24`
+|`192.168.20.1`
+|Internal
+
+|NAS-Managed
+|30
+|`192.168.30.0/24`
+|`192.168.30.1`
+|Internal
+
+|Gast Netzwerk
+|50
+|`192.168.50.0/24`
+|`192.168.50.1`
+|Hotspot
+
+|Alt
+|178
+|`192.168.178.0/24`
+|`192.168.178.1`
+|Internal
+
+|DrayTek Management LAN
+|250
+|`172.16.0.0/24`
+|`172.16.0.254`
+|Internal
+|===
+
+Für NAS-Managed ist DHCP Guarding mit `192.168.30.1` als vertrauenswürdigem Server erfasst.
+
+Der Proxmox-Host und die Hardwarebezeichnung DXP4800PRO-RING sind beide mit `192.168.30.2` angegeben. PBS ist mit `192.168.30.3` dokumentiert. Diese Adresszuordnungen sollten vor der finalen Netzwerkmigration nochmals gegen den tatsächlichen Geräte- und DHCP-Status geprüft werden.
+
+=== WLANs
+
+* `DaCoMB.guest`: VLAN 50, WPA2-Enterprise mit RADIUS, Captive Portal, Client-Isolation aktiviert, SSID verborgen.
+* `DaCoMB.box`: VLAN 178, WPA2-Personal, 2,4/5 GHz, Band Steering aktiviert.
+* `DoDo`: PPSK für VLAN 10 und VLAN 20, WPA2-Personal, 2,4 GHz.
+
+=== Zonen
+
+Erfasste UniFi-Zonen:
+
+* Internal
+* External
+* Gateway
+* Vpn
+* Hotspot
+* Dmz
+
+Die zuletzt gelieferten Zonen-IDs ordnen die in `fw2.json` vorkommenden IDs wie folgt zu:
+
+* `68744165-bb56-4936-a601-0afe5e1658f1` = External
+* `cad0948d-9372-4afe-96d0-4dc42cd14de5` = Internal
+* `72a3309f-3dc6-4408-83c3-8aa8dba5b454` = Dmz
+
+=== DNS-Einträge
+
+* `proxmox.home.dacomb.org` → `192.168.30.2`
+* `pbs.home.dacomb.org` → `192.168.30.3`
+
+Beide sind als aktivierte A-Records mit TTL 0 übermittelt worden.
+
+== Firewall und Regelbestand
+
+* Die Dateien `fw1.json` bis `fw10.json` wurden laut bisherigem Gespräch übermittelt und verarbeitet.
+* Bisheriger Gesamtstand: 96 Regeln.
+* Die Zonen-Policy-Zuordnungen wurden mit dem Zonenexport abgeglichen; für `fw2.json` sind die genannten Zonen-IDs damit zugeordnet.
+* Der Zonenexport enthält unter anderem Policy-IDs für Internal → Internal, External → Internal und External → Gateway.
+* Allgemeine Regeltypen umfassen Allow-/Block-Regeln, Rückverkehr, ungültigen Verkehr und Standardregeln zwischen Zonen.
+* Weitere erfasste Regelbereiche: IPv4-/IPv6-Blocklisten, WireGuard (UDP 51820), direkte Remote-Verbindungen (TCP 443), DHCPv6, Router Advertisements, mDNS (UDP 5353), DNS (TCP/UDP 53), RADIUS (UDP 1812/1813) und Hotspot-Portal-Ports.
+* Eine Portweiterleitungsregel erlaubt RTP-Verkehr zu `192.168.5.3` auf Port `7077` über TCP/UDP.
+* Die Blocklisten `v64 Blocklist v4` und `v64 Blocklist v6` werden täglich von ipv64.net bezogen. Die übermittelten Momentaufnahmen enthalten jeweils eine leere `items`-Liste.
+* Zwischen bestimmten Zonen bestehen explizite Allow-All- oder Block-All-Regeln.
+
+Die genaue Wirksamkeit und Reihenfolge der Regeln sollte vor Änderungen anhand der finalen Konfiguration und eines kontrollierten Tests geprüft werden. Die leeren Listen in den gelieferten Momentaufnahmen sagen nur aus, dass diese Exporte keine Einträge enthielten.
+
+== Weitere erfasste Entscheidungen und offene Punkte
+
+=== Entscheidungen
+
+* Forgejo wird für Git-Hosting verwendet.
+* Traefik wird als interner Reverse Proxy verwendet.
+
+=== Noch offen
+
+* Zielsubnetze und Gateway-Zuordnung für die Migration auf `10.99.0.0/16`.
+* DrayTek Vigor 165: Port-Konnektivität, Bridge-Modus und Managementzugriff über Port 2.
+* Kapazitätsplanung für `tank`.
+* Wiki-Auswahl und docToolchain-Publikationsweg.
+* Messanforderungen für Home Assistant.
+* Navidrome oder Jellyfin.
+* Anforderungen an Asterisk/FreePBX.
+* Öffentliche URL für Immich.
+* Abschließende Bestätigung, dass PBS tatsächlich unter `192.168.30.3` erreichbar ist.
+* Bestätigung, ob der Blackout-Zeitplan für `DaCoMB.guest` beabsichtigt ist.
+* Test des Hetzner-Offsite-Backup-Workflows.
+* Finale Kontrolle der UniFi-Zonen- und Firewall-Zuordnungen.
+
+== Nächste Schritte
+
+. **Zielkonfiguration des Netzwerks aufnehmen.**
+   Die geplante Zielkonfiguration für `10.99.0.0/16` als Nächstes bereitstellen. Anschließend lassen sich VLANs, Subnetze, Gateways, DHCP-Bereiche, DNS, Zonen und Firewall-Übergänge mit dem aktuellen Stand vergleichen.
+
+. **Migrationsplan und Änderungsreihenfolge erstellen.**
+   Für jede Netzwerkänderung festhalten, welche Geräte und Dienste betroffen sind, wie der Zugriff auf Proxmox und UniFi erhalten bleibt und wie ein Rollback möglich ist. Besonders Management-, DNS-, DHCP- und Backup-Zugriff nicht gleichzeitig ungetestet umstellen.
+
+. **Bestandsdaten gegen die Zielkonfiguration abgleichen.**
+   Abweichungen und ungeklärte Zuordnungen markieren. Dazu gehören insbesondere die doppelt angegebene Adresse `192.168.30.2`, die PBS-Adresse, der DrayTek-Zugriff und die geplanten Ziel-Gateways.
+
+. **Backup-Wiederherstellung nachweisen.**
+   Den Hetzner-Offsite-Workflow testen und anschließend eine Wiederherstellung aus PBS beziehungsweise aus dem Offsite-Backup praktisch durchführen. Für die Priorität Datensicherheit ist ein erfolgreicher Restore-Test wichtiger als ein bloß erfolgreich gemeldeter Backup-Lauf.
+
+. **Speicher- und VM-Kapazität planen.**
+   Nutzbare Kapazität von `tank`, VM-Systemdatenträger, Anwendungsdaten, Nextcloud-/Immich-Dateien, Datenbankdaten und PBS-Datastore getrennt erfassen. Reserve für Snapshots, Wachstum und Wiederherstellungen berücksichtigen.
+
+. **Basisplattform festlegen und dokumentieren.**
+   Ubuntu-Cloud-Image, Terraform-VM-Modul, Ansible-Rollen, Namensschema, IP-Adressierung, DNS, Zertifikate und Traefik-Grundkonfiguration definieren. Geheimnisse getrennt und zugriffsbeschränkt verwalten.
+
+. **Dienste priorisieren und Abhängigkeiten abbilden.**
+   Für jeden Dienst Datenbestand, Authentifizierung, DNS/URL, Zertifikat, Backup, Wiederherstellung und externe Erreichbarkeit festlegen. Danach eine Migrationsreihenfolge erstellen.
+
+. **Offene Produktentscheidungen abschließen.**
+   Insbesondere Immich-URL, Navidrome/Jellyfin, Asterisk/FreePBX, Home-Assistant-Messungen sowie Wiki und docToolchain-Publikation klären.
+
+. **Migration und Abschaltung terminieren.**
+   Rückwärtskompatible Tests, Nutzerabnahme und Datenabgleich vor dem Stichtag `2026-12-31` einplanen. Für die Abschaltung der alten Dienste im Februar 2027 einen separaten Prüf- und Rückfallplan vorsehen.
+
+== Nächster Input
+
+Als Nächstes folgt die Zielkonfiguration für das finale Netzwerk. Sie wird mit den oben erfassten Netzen, VLANs, Zonen, DNS-Einträgen und Firewall-Regeln abgeglichen. Änderungen oder Widersprüche sollten dabei ausdrücklich als solche markiert werden, statt den bisherigen Bestand stillschweigend zu überschreiben.

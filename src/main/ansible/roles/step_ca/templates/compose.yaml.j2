@@ -1,0 +1,15 @@
+services:
+  step-ca:
+    image: smallstep/step-ca:latest
+    container_name: step-ca
+    restart: unless-stopped
+    user: "1000:1000"
+    dns:
+      - 10.20.10.1
+    ports:
+      - "9000:9000"
+    environment:
+      - STEPPATH=/home/step
+    volumes:
+      - {{ step_ca_dir }}:/home/step
+    command: ["step-ca", "/home/step/config/ca.json", "--password-file", "/home/step/secrets/password"]

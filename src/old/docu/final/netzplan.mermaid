@@ -1,0 +1,33 @@
+[mermaid]
+....
+---
+config:
+  look: handDrawn
+  theme: neutral
+---
+flowchart LR
+    A["15.–16.12.<br/>Zielnetz und IP-Plan festlegen"]
+    B["17.–19.12.<br/>VLANs, DHCP und DNS einrichten"]
+    C["20.–22.12.<br/>Testgerät migrieren<br/>Firewall und PPSK prüfen"]
+    D["20.–22.12.<br/>PBS und Hetzner-Backup testen"]
+    E["bis 25.12.<br/>Lokale und externe Wiederherstellung testen"]
+    F["26.–29.12.<br/>Priorisierte Dienste migrieren"]
+    G["bis 30.12.<br/>Daten, DNS, TLS und Zugriff abnehmen"]
+    H["31.12.<br/>Migrationsstand dokumentieren"]
+    I["Januar 2027<br/>Restmigration und Datenabgleich"]
+    J["Februar 2027<br/>Altdienste nach Abnahme abschalten"]
+
+    A --> B
+    B --> C
+    C --> F
+    D --> E
+    E --> F
+    F --> G
+    G --> H
+    H --> I
+    I --> J
+
+    classDef critical fill:#fff0f0,stroke:#c62828,stroke-width:2px,color:#111;
+    class A,B,C,D,E,F,G,H critical;
+    linkStyle 0,1,2,3,4,5,6 stroke:#c62828,stroke-width:3px;
+....

@@ -1,0 +1,99 @@
+# roles/monitoring/tasks/main.yml
+---
+- name: Verzeichnis /opt/monitoring anlegen
+  ansible.builtin.file:
+    path: /opt/monitoring
+    state: directory
+    mode: "0755"
+
+- name: Prometheus-Datenverzeichnis anlegen (UID 65534 / nobody)
+  ansible.builtin.file:
+    path: /srv/data/prometheus
+    state: directory
+    owner: "65534"
+    group: "65534"
+    mode: "0755"
+
+- name: Grafana-Datenverzeichnis anlegen (UID 472 / grafana)
+  ansible.builtin.file:
+    path: /srv/data/grafana
+    state: directory
+    owner: "472"
+    group: "472"
+    mode: "0755"
+
+- name: Proxmox-Exporter Konfiguration schreiben
+  ansible.builtin.copy:
+    dest: /opt/monitoring/pve.yml
+    mode: "0644"
+    content: |
+      default:
+        user: monitoring@pve
+        token_name: prometheus
+        token_value: "{{ vault_proxmox_exporter_token }}"
+        verify_ssl: false
+
+- name: Prometheus Konfiguration schreiben
+  ansible.builtin.copy:
+    dest: /opt/monitoring/prometheus.yml
+    mode: "0644"
+    content: |
+      global:
+        scrape_interval: 30s
+      scrape_configs:
+        - job_name: 'proxmox'
+          static_configs:
+            - targets: ['10.20.10.75']
+          metrics_path: /pve
+          params:
+            module: [default]
+          relabel_configs:
+            - source_labels: [__address__]
+              target_label: __param_target
+            - source_labels: [__param_target]
+              target_label: instance
+            - target_label: __address__
+              replacement: pve-exporter:9221
+
+- name: Monitoring Docker Compose bereitstellen
+  ansible.builtin.copy:
+    dest: /opt/monitoring/docker-compose.yml
+    mode: "0644"
+    content: |
+      services:
+        pve-exporter:
+          image: prompve/prometheus-pve-exporter:latest
+          container_name: pve-exporter
+          restart: unless-stopped
+          volumes:
+            - /opt/monitoring/pve.yml:/etc/prometheus/pve.yml:ro
+
+        prometheus:
+          image: prom/prometheus:latest
+          container_name: prometheus
+          restart: unless-stopped
+          volumes:
+            - /opt/monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+            - /srv/data/prometheus:/prometheus
+
+        grafana:
+          image: grafana/grafana:latest
+          container_name: grafana
+          restart: unless-stopped
+          environment:
+            - GF_SECURITY_ADMIN_PASSWORD={{ vault_grafana_admin_pass }}
+            - GF_SERVER_ROOT_URL=https://grafana.{{ domain_name }}
+          volumes:
+            - /srv/data/grafana:/var/lib/grafana
+          networks:
+            - default
+            - proxy_net
+
+      networks:
+        proxy_net:
+          external: true
+
+- name: Monitoring-Stack starten
+  community.docker.docker_compose_v2:
+    project_src: /opt/monitoring
+    state: present

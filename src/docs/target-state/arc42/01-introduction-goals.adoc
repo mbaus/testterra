@@ -1,0 +1,44 @@
+= 1. Einführung und Ziele
+:toc:
+
+== Aufgabenstellung
+
+Aufbau einer privaten Cloud auf Proxmox als Ersatz für ausgewählte Cloud-,
+Office- und weitere Dienste.
+
+== Qualitätsziele
+
+[cols="1,2,2"]
+|===
+|Priorität |Qualitätsziel |Bedeutung
+
+|1
+|Sicherheit und Vertraulichkeit
+|Daten und administrative Zugänge sollen durch Segmentierung,
+Zugriffskontrolle und sichere Geheimnisverwaltung geschützt werden.
+
+|2
+|Wiederherstellbarkeit
+|Backups sollen nicht nur erstellt, sondern durch Restore-Tests überprüft werden.
+
+|3
+|Reproduzierbarer Betrieb
+|VM-Ressourcen werden mit Terraform verwaltet; OS- und Anwendungskonfiguration
+erfolgt mit Ansible.
+
+|4
+|Wartbarkeit
+|Architektur, Betrieb und Entscheidungen sind als AsciiDoc dokumentiert.
+|===
+
+== Projektziele
+
+* Priorisierte Dienste migrieren.
+* Abhängigkeiten zwischen Netzwerk, DNS, Zertifikaten, VMs und Anwendungen dokumentieren.
+* Alte Dienste erst nach Validierung und Freigabe abschalten.
+* Die abschließende Abschaltung für Februar 2027 planen.
+
+== Nicht-Ziele
+
+* Hohe Verfügbarkeit und geografische Redundanz haben keine Priorität.
+* Nicht spezifizierte Dienste oder Funktionen gelten nicht automatisch als Teil des MVP.

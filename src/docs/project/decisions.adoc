@@ -1,0 +1,83 @@
+= Entscheidungsregister (ADR)
+:toc:
+
+[cols="1,2,1,2"]
+|===
+
+|ID |Entscheidung |Status |Begründung / Nächster Schritt
+
+|ADR-001
+|Terraform (`bpg/proxmox` + `filipowm/unifi`) für VM- und Netzwerk-Ressourcen
+|Beschlossen
+|Single Source of Truth in `terraform.tfvars` inkl. Ansible- & Doku-Export
+
+|ADR-002
+|Ansible im VS Code DevContainer (`Dockerfile.control`) für OS- & App-Konfiguration
+|Beschlossen
+|Reproduzierbare Control-Node ohne macOS-Abhängigkeitskonflikte
+
+|ADR-003
+|Caddy (DMZ + Internal + Sidecar) statt Traefik als Reverse Proxy
+|Beschlossen
+|Native ACME-Integration mit Step-CA, einfaches mTLS (`require_and_verify`) und End-to-End-TLS
+
+|ADR-004
+|UDM-SE verwaltet DHCP-Reservierungen und Split-Horizon DNS (`*.dacomb.org`)
+|Beschlossen
+|Identische URLs innen & außen ohne Hairpin-NAT; Verwaltung via Terraform
+
+|ADR-005
+|Wiki und docToolchain-Publikationsweg
+|Offen
+|Zielgruppe, Zugriffsmodell und Publikation (z. B. via Forgejo Pages / Nextcloud) bestimmen
+
+|ADR-006
+|Navidrome oder Jellyfin
+|Offen
+|Funktionsbedarf und Clients vergleichen (Phase 3)
+
+|ADR-007
+|Öffentliche Immich-URL (`immich.dacomb.org`)
+|Beschlossen
+|Freigabe über `dmz-caddy` mit Let's Encrypt und DMZ-Firewall-Isolierung
+
+|ADR-008
+|UGREEN-NAS Einbindung als Backup-/Storage-Ziel
+|Offen
+|Trennung zwischen Produktiv-VMs (Proxmox) und Backup-Target (NAS) finalisieren
+
+|ADR-009
+|Asterisk/FreePBX-Anforderungen
+|Offen
+|Anrufwege, Endgeräte und Übergang von der FRITZ!Box erfassen (Phase 3)
+
+|ADR-010
+|Interne PKI mit `step-ca` (OSS) und Kurzzeit-Zertifikaten statt OCSP
+|Beschlossen
+|Da OSS-`step-ca` kein OCSP bietet, kompensieren 24h–168h Laufzeiten + ACME-Renewal den Echtzeit-Widerruf
+
+|ADR-011
+|mTLS-Pflicht für kritische Dienste (`vault.dacomb.org`, `paperless.dacomb.org`)
+|Beschlossen
+|Schutz exponierter bzw. sensibler Endpunkte durch Client-Zertifikate der eigenen CA
+
+|ADR-012
+|PostgreSQL 16 als einheitliches Datenbank-Backend für alle App-VMs
+|Beschlossen
+|Einheitliche `pg_dump`-Backups und Vektor-Support (Immich); einzige Ausnahme ist Mailcow (MariaDB)
+
+|ADR-013
+|Co-Hosting von Euro-Office (Collabora CODE) auf der Nextcloud-VM (VM 200)
+|Beschlossen
+|Höhere Performance im lokalen Docker-Netz; frei gewordene VM 201 wird für `n8n` genutzt
+
+|ADR-014
+|Mailcow als zentraler Mailserver (`dacomb.org` intern + `dacomb.de`, GMX, Web.de)
+|Beschlossen
+|IMAP-Sync-Jobs zum Abruf, Sender-Dependent SMTP-Relays zum Versand, Maildir-Langzeitarchiv
+
+|ADR-015
+|Lokale KI (Ollama + Open WebUI) auf externem Ubuntu-Mini-PC inkl. RAG
+|Beschlossen
+|Dokumenten-RAG via Nextcloud-WebDAV & `n8n`; kombiniert mit unabhängigem Proxmox-Monitoring
+|===

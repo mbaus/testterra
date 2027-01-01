@@ -1,0 +1,211 @@
+= Projektdokumentation
+:toc:
+:sectnums:
+
+:diagram-server-url: http://127.0.0.1:8089/
+:diagram-server-type: kroki_io
+
+[mermaid]
+....
+gantt
+    title Beispiel
+    dateFormat YYYY-MM-DD
+    section Test
+    Kroki einrichten :2026-12-15, 1d
+....
+
+[mermaid]
+....
+flowchart LR
+    A[AsciiDoc] --> B[docToolchain]
+    B --> C[Kroki lokal]
+....
+
+[mermaid]
+....
+flowchart TB
+    Internet((Internet))
+    UDM["UDM-SE<br/>Gateway, DHCP, DNS und Firewall"]
+    SW["USW Pro Max 16 PoE<br/>VLAN-Trunk zu Proxmox und Access Points"]
+
+    Internet --> UDM
+    UDM --> SW
+
+    SW --> V1
+    SW --> V20
+    SW --> V30
+    SW --> V40
+    SW --> V50
+    SW --> V60
+    SW --> V70
+    SW --> V80
+    SW --> V90
+    SW --> V100
+    SW --> V150
+
+    subgraph V1["VLAN 1 – Verwaltung · 10.20.10.0/24 · GW .1"]
+        H1["Honeypot · .2"]
+        PVE["Proxmox-Host<br/>Management"]
+        PBS["PBS VM 100<br/>Datastore auf tank"]
+        NAS["UGREEN NAS<br/>Zuordnung noch offen"]
+    end
+
+    subgraph V20["VLAN 20 – Doris · 10.20.20.0/24 · GW .1"]
+        H20["Honeypot · .2"]
+        DORIS["Doris-Geräte"]
+    end
+
+    subgraph V30["VLAN 30 – Martin · 10.20.30.0/24 · GW .1"]
+        H30["Honeypot · .2"]
+        MARTIN["Martin-Geräte"]
+    end
+
+    subgraph V40["VLAN 40 – Emilia · 10.20.40.0/24 · GW .1"]
+        H40["Honeypot · .2"]
+        EMILIA["Emilia-Geräte"]
+    end
+
+    subgraph V50["VLAN 50 – Büro · 10.20.50.0/24 · GW .1"]
+        H50["Honeypot · .2"]
+        OFFICE["Bürogeräte"]
+    end
+
+    subgraph V60["VLAN 60 – IoT · 10.20.60.0/24 · GW .1"]
+        H60["Honeypot · .2"]
+        IOT["Toni Box und weitere IoT-Geräte"]
+    end
+
+    subgraph V70["VLAN 70 – Telefonie · 10.20.70.0/24 · GW .1"]
+        H70["Honeypot · .2"]
+        FRITZ["FRITZ!Box 7590<br/>vorläufig weiter für DECT, AB und Fax"]
+    end
+
+    subgraph V80["VLAN 80 – Server · 10.20.80.0/24 · GW .1"]
+        H80["Honeypot · .2"]
+        VMS["Anwendungs-VMs und Container"]
+        MINI["Mini-PC · Ubuntu 26.04.1 LTS<br/>Ollama und zwei Überwachungsdienste"]
+    end
+
+    subgraph V90["VLAN 90 – Television · 10.20.90.0/24 · GW .1"]
+        H90["Honeypot · .2"]
+        TV["Fernseher"]
+    end
+
+    subgraph V100["VLAN 100 – Drucker · 10.20.100.0/24 · GW .1"]
+        H100["Honeypot · .2"]
+        PRINTERS["Drucker"]
+    end
+
+    subgraph V150["VLAN 150 – Gast · 10.20.150.0/24 · GW .1 (vorläufig)"]
+        H150["Honeypot · .2"]
+        GUESTS["Gast- und Kundengeräte"]
+    end
+
+    PVE -. "Nur erforderliche Backup-Verbindungen" .-> PBS
+    VMS -. "Gezielte Speicherzugriffe" .-> NAS
+    UDM -. "Geroutete Verbindungen nur nach Firewall-Freigabe" .-> V80
+....
+
+[mermaid]
+....
+gantt
+    title Private Cloud – Migrations- und Inbetriebnahmeplan
+    dateFormat YYYY-MM-DD
+    axisFormat %d.%m.
+    todayMarker on
+
+    section Planung
+    VLAN- und IP-Plan finalisieren             :crit, plan, 2026-12-15, 2d
+    Dienste priorisieren und Abhängigkeiten    :plan2, 2026-12-15, 3d
+
+    section Netzwerk
+    VLANs und DHCP/DNS einrichten              :crit, net1, after plan, 3d
+    Testgerät und Bürogeräte migrieren         :crit, net2, after net1, 2d
+    Firewall und PPSK mit Testgeräten prüfen   :net3, after net1, 4d
+
+    section Backup
+    PBS-Backup und Hetzner-Offsite testen      :crit, backup1, 2026-12-20, 3d
+    Wiederherstellung lokal und offsite testen :crit, backup2, after backup1, 2d
+
+    section Dienste
+    Priorisierte Dienste migrieren             :crit, apps, 2026-12-26, 4d
+    DNS, TLS, Daten und Zugriff abnehmen       :test, after apps, 2d
+
+    section Jahresendziel
+    Puffer, Fehlerbehebung und Dokumentation   :milestone, 2026-12-31, 0d
+
+    section Nacharbeiten
+    Restmigration und Datenabgleich            :rest, 2027-01-01, 31d
+    Alte Dienste nach Abnahme abschalten       :milestone, 2027-02-15, 0d
+....
+
+[mermaid]
+....
+---
+config:
+  look: handDrawn
+  theme: neutral
+---
+flowchart LR
+    A["15.–16.12.<br/>Zielnetz und IP-Plan festlegen"]
+    B["17.–19.12.<br/>VLANs, DHCP und DNS einrichten"]
+    C["20.–22.12.<br/>Testgerät migrieren<br/>Firewall und PPSK prüfen"]
+    D["20.–22.12.<br/>PBS und Hetzner-Backup testen"]
+    E["bis 25.12.<br/>Lokale und externe Wiederherstellung testen"]
+    F["26.–29.12.<br/>Priorisierte Dienste migrieren"]
+    G["bis 30.12.<br/>Daten, DNS, TLS und Zugriff abnehmen"]
+    H["31.12.<br/>Migrationsstand dokumentieren"]
+    I["Januar 2027<br/>Restmigration und Datenabgleich"]
+    J["Februar 2027<br/>Altdienste nach Abnahme abschalten"]
+
+    A --> B
+    B --> C
+    C --> F
+    D --> E
+    E --> F
+    F --> G
+    G --> H
+    H --> I
+    I --> J
+
+    classDef critical fill:#fff0f0,stroke:#c62828,stroke-width:2px,color:#111;
+    class A,B,C,D,E,F,G,H critical;
+    linkStyle 0,1,2,3,4,5,6 stroke:#c62828,stroke-width:3px;
+....
+
+[mermaid]
+....
+flowchart LR
+    A["S0: Umfang, Prioritäten, Risiken<br/>16.–18. Dez."]
+    B["Entscheidungen:<br/>Kapazität, NAS, URLs, Telefonie"]
+    C["S1: VLAN, DHCP/DNS, Firewall<br/>19.–23. Dez."]
+    D["PBS: Backup und Restore-Test"]
+    E["S2: Cloud-Image + Terraform<br/>24.–27. Dez."]
+    F["S2: Ansible-Basis + Traefik + TLS<br/>27.–30. Dez."]
+    G["MVP-Abnahme / Go-No-Go<br/>31. Dez."]
+    H["S3: Daten- und Dienstmigration<br/>4.–15. Jan."]
+    I["S4: Stabilisierung, Restore,<br/>Zugriffs- und Nutzerabnahme<br/>18.–29. Jan."]
+    J["S5: Freigaben je Dienst<br/>1.–5. Feb."]
+    K["Altdienste abschalten<br/>bis 12. Feb."]
+    L["Dokumentation, Betriebsübergabe<br/>laufend; Abschluss im Feb."]
+
+    A --> B
+    A --> C
+    C --> D
+    C --> E
+    E --> F
+    D --> G
+    F --> G
+    B --> G
+    G --> H
+    H --> I
+    D --> I
+    I --> J
+    J --> K
+    L -. parallel .-> A
+    L -. parallel .-> C
+    L -. parallel .-> H
+
+    classDef gate fill:#ffe8a3,stroke:#7a5b00,color:#222;
+    class G,J gate;
+....

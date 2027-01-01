@@ -1,0 +1,54 @@
+MAILCOW_HOSTNAME={{ mailcow_hostname | default('mail.' + domain_name) }}
+MAILCOW_PASS_SCHEME=BLF-CRYPT
+
+DBNAME=mailcow
+DBUSER=mailcow
+DBPASS={{ vault_mailcow_db_pass }}
+DBROOT={{ vault_mailcow_db_root_pass }}
+
+REDISPASS={{ vault_mailcow_redis_pass }}
+
+HTTP_PORT=8080
+HTTP_BIND=0.0.0.0
+
+HTTPS_PORT=8443
+HTTPS_BIND=0.0.0.0
+
+TZ=Europe/Berlin
+COMPOSE_PROJECT_NAME=mailcowdockerized
+DOCKER_COMPOSE_VERSION=2
+
+ACL_ANYONE=disallow
+MAILDIR_GC_TIME=7200
+ADDITIONAL_SAN=
+ADDITIONAL_SERVER_NAMES=
+
+SKIP_LETS_ENCRYPT=y
+SKIP_CLAMD=n
+SKIP_SOLR=y
+SKIP_SOGO=n
+
+ALLOW_ADMIN_EMAIL_LOGIN=n
+USE_WATCHDOG=y
+WATCHDOG_NOTIFY_EMAIL=mb@{{ domain_name }}
+WATCHDOG_NOTIFY_BAN=n
+WATCHDOG_EXTERNAL_CHECKS=n
+WATCHDOG_SUBJECT=Watchdog Alert ({{ mailcow_hostname | default('mail.' + domain_name) }})
+
+LOG_LINES=9999
+IPV4_NETWORK=172.22.1
+IPV6_NETWORK=fd4d:6169:6c63:6f77::/64
+SNAT_TO_SOURCE=
+SNAT6_TO_SOURCE=
+
+API_KEY=
+API_KEY_READ_ONLY=
+API_ALLOW_FROM=
+
+MAILDIR_SUB=Maildir
+SOGO_EXPIRE_SESSION=480
+DOVECOT_MASTER_USER=
+DOVECOT_MASTER_PASS=
+
+TRUSTED_PROXIES={{ hostvars[groups['caddy_internal'][0]]['ansible_host'] }},{{ ansible_host }},172.22.1.0/24
+WEBAUTHN_ONLY_TRUSTED_VENDORS=n

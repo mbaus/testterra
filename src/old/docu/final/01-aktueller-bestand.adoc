@@ -1,0 +1,177 @@
+= Aktueller Bestand
+:toc:
+:sectnums:
+
+== Zweck
+
+Dieses Dokument hält den aktuell bekannten Hardware-, Software- und Netzwerkbestand fest.
+Unbestätigte oder widersprüchliche Angaben sind als offen gekennzeichnet.
+
+== Hardware und Plattform
+
+[cols="1,2",options="header"]
+|===
+|Komponente |Aktueller Stand
+
+|Proxmox-Host
+|Proxmox VE auf Hardwarebezeichnung `DXP4800PRO-RING`; Hostname `proxmox.home.dacomb.org`; Adresse `192.168.30.2`.
+
+|Systemlaufwerke
+|2 × 1-TB-M.2-SSD als ZFS-Mirror.
+
+|NAS-Speicher
+|4 × 8-TB-HDD als ZFS-RAIDZ2; Pool `tank`.
+
+|Proxmox Backup Server
+|VM 100; 1-TB-Datastore im Pool `tank`; Ansible-Verbindung verifiziert. Die Erreichbarkeit unter `192.168.30.3` ist dokumentiert, soll aber noch praktisch bestätigt werden.
+
+|Terraform
+|Test-VM 110 wurde erstellt.
+
+|Mini-PC
+|Physischer Rechner mit Ubuntu Server 26.04.1 LTS; im Netzwerk erreichbar. Vorgesehene Rolle: Ollama für interne KI und zwei Überwachungsdienste.
+
+|Offsite-Backup
+|Hetzner-Konto eingerichtet; Offsite-Backup-Workflow und Wiederherstellung noch nicht getestet.
+
+|===
+
+== Software und Dienste
+
+=== Vorhandene beziehungsweise festgelegte Komponenten
+
+* Proxmox VE
+* Proxmox Backup Server
+* Terraform für VM-Ressourcen
+* Ansible für Betriebssystem- und Anwendungskonfiguration
+* UniFi Network Application 11.1.61
+* Let's Encrypt für öffentliche Zertifikate
+* Lokale Step-CA für interne Zertifikate
+* Forgejo als Git-Hosting
+* Traefik als interner Reverse Proxy
+
+=== Geplante Dienste
+
+* Nextcloud unter `cloud.dacomb.org`
+* Euro-Office
+* Immich
+* mailcow mit SOGo-Webmail
+* Paperless-ngx
+* Paperless-AI/GPT
+* OpenProject
+* Forgejo
+* n8n
+* Asterisk/FreePBX
+* Vaultwarden
+* OpenBao
+* Step CA
+* Gotify
+* Navidrome oder Jellyfin — Auswahl offen
+
+== Netzwerkbestand laut bisheriger Konfiguration
+
+[cols="1,1,2,1,1",options="header"]
+|===
+|Name |VLAN |Subnetz |Gateway |Zone
+
+|Default
+|1
+|`192.168.1.0/24`
+|`192.168.1.1`
+|Internal
+
+|Fritz!Phone
+|5
+|`192.168.5.0/24`
+|`192.168.5.1`
+|Internal
+
+|Produktiv
+|10
+|`192.168.10.0/24`
+|`192.168.10.1`
+|Internal
+
+|Papa
+|20
+|`192.168.20.0/24`
+|`192.168.20.1`
+|Internal
+
+|NAS-Managed
+|30
+|`192.168.30.0/24`
+|`192.168.30.1`
+|Internal
+
+|Gast Netzwerk
+|50
+|`192.168.50.0/24`
+|`192.168.50.1`
+|Hotspot
+
+|Alt
+|178
+|`192.168.178.0/24`
+|`192.168.178.1`
+|Internal
+
+|DrayTek Management LAN
+|250
+|`172.16.0.0/24`
+|`172.16.0.254`
+|Internal
+|===
+
+=== UniFi-Geräte und WLANs
+
+* UDM-SE
+* U6+ unter `192.168.1.36`
+* U5G Backup
+* USW Pro Max 16 PoE unter `192.168.1.233`
+* Die genannten Geräte wurden als online gemeldet.
+
+WLANs:
+
+* `DaCoMB.guest`: VLAN 50, WPA2-Enterprise mit RADIUS, Captive Portal, Client-Isolation aktiviert, SSID verborgen.
+* `DaCoMB.box`: VLAN 178, WPA2-Personal, 2,4/5 GHz, Band Steering aktiviert.
+* `DoDo`: PPSK für VLAN 10 und VLAN 20, WPA2-Personal, 2,4 GHz.
+
+== DNS, Domains und Zertifikate
+
+* Interne Domain: `home.dacomb.org`
+* Externe Domain: `dacomb.org`
+* `cloud.dacomb.org` ist als Nextcloud-Adresse vorgesehen.
+* `proxmox.home.dacomb.org` → `192.168.30.2`
+* `pbs.home.dacomb.org` → `192.168.30.3`
+* Beide genannten DNS-Einträge wurden als aktivierte A-Records mit TTL 0 übermittelt.
+* Öffentliche Zertifikate: Let's Encrypt.
+* Interne Zertifikate: lokale Step-CA.
+
+== Firewall
+
+* Die Regeldateien `fw1.json` bis `fw10.json` wurden laut bisherigem Gespräch übermittelt und verarbeitet.
+* Erfasster Gesamtstand: 96 Regeln.
+* Die Zonen-IDs aus dem gelieferten Export wurden unter anderem `Internal`, `External` und `Dmz` zugeordnet.
+* Erfasste Regelbereiche: IPv4-/IPv6-Blocklisten, WireGuard (UDP 51820), direkte Remote-Verbindungen (TCP 443), DHCPv6, Router Advertisements, mDNS (UDP 5353), DNS (TCP/UDP 53), RADIUS (UDP 1812/1813) und Hotspot-Portal-Ports.
+* Eine Regel erlaubt TCP/UDP zu `192.168.5.3`, Port 7077.
+* Die IPv4- und IPv6-Blocklisten werden täglich von ipv64.net bezogen. Die zuletzt übermittelten Momentaufnahmen enthielten jeweils leere `items`-Listen.
+
+== Telefonie
+
+Die FRITZ!Box 7590 wird aktuell genutzt für:
+
+* DECT-Telefone
+* Anrufbeantworter
+* Fax senden und empfangen
+
+Die Dienste dürfen später abgeschaltet oder migriert werden. Bis dahin ist die FRITZ!Box vorläufig für VLAN 70 (Telefonie) vorgesehen.
+
+== Offene Bestandsprüfungen
+
+* PBS-Adresse `192.168.30.3` praktisch bestätigen.
+* Hetzner-Backup und Restore testen.
+* DrayTek Vigor 165: Bridge-Modus, Port-Konnektivität und Managementzugang über Port 2 prüfen.
+* Blackout-Zeitplan für `DaCoMB.guest` bestätigen.
+* Tatsächliche Geräte- und Portzuordnungen vor VLAN-Umstellung prüfen.
+* Firewall-Regeln nach der Migration erneut testen.

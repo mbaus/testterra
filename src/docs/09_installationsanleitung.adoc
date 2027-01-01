@@ -1,0 +1,111 @@
+= Installations- & Inbetriebnahmeanleitung (Step-by-Step)
+:toc: left
+:toclevels: 3
+:icons: font
+:sectnums:
+
+Diese Anleitung beschreibt den reproduzierbaren Aufbau und die Erstinbetriebnahme der gesamten Infrastruktur von Grund auf (*Infrastructure as Code* mit Terraform & Ansible).
+
+== 1. Voraussetzungen & Arbeitsumgebung
+
+* *Hypervisor:* Proxmox VE Cluster/Node mit vorbereitetem Cloud-Init-Template (Debian/Ubuntu) und konfigurierten VLANs (`10` Mgmt, `20` Infra, `30` Trusted, `70` DMZ, `80` App, `85` Security/PKI).
+* *Netzwerk & DNS:* UDM-SE als Gateway & Split-Horizon-DNS-Server (`*.dacomb.org` -> `10.20.80.10` für interne Dienste).
+* *Arbeitsumgebung:* VS Code DevContainer (`/workspaces/infrastructure`) mit installiertem `terraform`, `ansible`, `ansible-vault`, `curl` und `dnsutils`.
+
+== 2. Secrets & Ansible Vault vorbereiten
+
+Alle Passwörter und API-Keys werden verschlüsselt in `src/main/ansible/inventory/home/group_vars/all/vault.yml` gepflegt.
+
+[IMPORTANT]
+====
+Verwende für alle Datenbank- und Redis-Passwörter (*Mailcow*, *Nextcloud*, *Paperless-ngx*, *Immich*) ausschließlich *alphanumerische Hex-Strings* ohne `+`, `/` oder `=`:
+[source,bash]
+----
+openssl rand -hex 24
+----
+====
+
+Wichtige Vault-Variablen prüfen/setzen:
+[source,bash]
+----
+cd /workspaces/infrastructure/src/main/ansible
+ansible-vault edit inventory/home/group_vars/all/vault.yml
+----
+
+== 3. Infrastruktur mit Terraform provisionieren
+
+1. In das Terraform-Umgebungsverzeichnis wechseln und VMs sowie Ansible-Inventory generieren:
++
+[source,bash]
+----
+cd /workspaces/infrastructure/src/main/terraform/environments/home
+terraform init
+terraform plan
+terraform apply
+----
+2. Prüfen, dass `src/main/ansible/inventory/home/hosts.yml` und `group_vars/all/vars.yml` erzeugt wurden.
+
+== 4. Basis-Infrastruktur, PKI & Reverse Proxy ausrollen
+
+1. *PKI (Step-CA) & Reverse Proxies (`internal-caddy`, `external-caddy`):*
++
+[source,bash]
+----
+cd /workspaces/infrastructure/src/main/ansible
+ansible-playbook site.yml --limit step_ca,caddy_internal,caddy_external
+----
+2. *Root-Zertifikat auf Admin-Client (macOS) installieren:*
++
+[source,bash]
+----
+scp ansible@10.20.85.10:/etc/step-ca/certs/root_ca.crt /tmp/step_root_ca.crt
+sudo security add-trusted-cert -d -r trustRoot -k /Library/Keychains/System.keychain /tmp/step_root_ca.crt
+----
+
+== 5. Kerndienste schrittweise ausrollen & einrichten
+
+=== Schritt 5.1: Vaultwarden (`vault.dacomb.org`)
+1. Rollout starten:
++
+[source,bash]
+----
+ansible-playbook site.yml --limit vaultwarden
+----
+2. Unter `https://dacomb.org` das erste Benutzerkonto registrieren (dazu temporär `vaultwarden_signups_allowed: "true"` setzen und nach Registrierung wieder auf `"false"` zurückstellen).
+
+=== Schritt 5.2: Mailcow (`mail.dacomb.org`)
+1. Rollout starten (inklusive `HTTPS_PORT=8443`, `TRUSTED_PROXIES` und `dhparams.pem`):
++
+[source,bash]
+----
+ansible-playbook site.yml --limit mailserver
+----
+2. Unter `https://dacomb.org` mit `admin` anmelden.
+3. Unter *E-Mail -> Konfiguration -> Domains* die Domain `dacomb.org` anlegen (*Domain hinzufügen und SOGo neu starten*).
+4. Unter *Mailboxen* die Konten `mb@dacomb.org`, `noreply@dacomb.org` und `vault@dacomb.org` anlegen.
+5. Webmail-Zugriff unter `https://dacomb.org` prüfen und SMTP-Anbindung in Vaultwarden verifizieren.
+
+=== Schritt 5.3: Nextcloud & OnlyOffice (`cloud.dacomb.org` / `office.dacomb.org`)
+1. Rollout starten (konfiguriert automatisch `cloud`, `office`, Step-CA-Trust-Store, `allow_local_remote_servers` und Mailcow-SMTP):
++
+[source,bash]
+----
+ansible-playbook site.yml --limit nextcloud
+----
+2. Unter `https://dacomb.org` als `admin` anmelden.
+3. Unter *Verwaltungseinstellungen -> ONLYOFFICE* die URL `https://dacomb.org` und das JWT-Secret (`vault_euro_office_jwt_secret`) speichern.
+4. Unter *Verwaltungseinstellungen -> Grundeinstellungen -> E-Mail-Server* eine Test-E-Mail an `mb@dacomb.org` senden und Familienkonten anlegen.
+
+=== Schritt 5.4: Paperless-ngx (`paperless.dacomb.org`) & Immich (`immich.dacomb.org`)
+1. Beide Stacks ausrollen:
++
+[source,bash]
+----
+ansible-playbook site.yml --limit paperless,immich
+----
+2. In Paperless-ngx einen Test-Beleg (PDF) hochladen und OCR (`deu+eng`) prüfen.
+3. In Immich unter `https://dacomb.org` über *Getting Started* den Admin-Account anlegen und ein Test-Foto hochladen.
+
+=== Schritt 5.5: CI/CD, Automation, Doku & Backup
+1. Verbleibende Dienste (`gitea`, `jenkins`, `n8n`, `xwiki`) ausrollen und mTLS-Client-Zertifikate testen.
+2. Proxmox Backup Server (PBS) Jobs einrichten und einen Restore-Test durchführen.

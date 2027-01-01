@@ -1,0 +1,24 @@
+= Anforderungen
+:toc:
+
+== Zweck
+
+Dieser Bereich enthält Anforderungen, User Stories und Abnahmekriterien.
+Architekturentscheidungen werden im arc42-Bereich dokumentiert und über ADR-IDs
+referenziert.
+
+== Prioritäten
+
+* **Muss:** notwendig für den vereinbarten Meilenstein oder die sichere Nutzung
+* **Soll:** wichtig, aber bei begründetem Konflikt verschiebbar
+* **Kann:** optional oder für eine spätere Ausbaustufe
+
+== IDs
+
+* `REQ-*`: Anforderung
+* `US-*`: User Story
+* `TEST-*`: Test- oder Abnahmenachweis
+
+include::requirements.adoc[]
+
+include::acceptance-criteria.adoc[]

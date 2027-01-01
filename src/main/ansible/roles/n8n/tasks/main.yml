@@ -1,0 +1,49 @@
+---
+- name: Erstelle Verzeichnis für n8n Daten (UID 1000 = node)
+  ansible.builtin.file:
+    path: "{{ n8n_data_dir }}/data"
+    state: directory
+    owner: "1000"
+    group: "1000"
+    mode: "0750"
+
+- name: Erstelle Stack-, DB- und Backup-Verzeichnisse
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: directory
+    owner: root
+    group: root
+    mode: "0750"
+  loop:
+    - "{{ n8n_stack_dir }}"
+    - "{{ n8n_data_dir }}/pgdata"
+    - "{{ n8n_backup_dir }}"
+
+- name: Erstelle PostgreSQL-Datenverzeichnis für n8n (UID 70 für postgres:16-alpine)
+  ansible.builtin.file:
+    path: "{{ n8n_data_dir }}/db"
+    state: directory
+    owner: "70"
+    group: "70"
+    mode: "0700"
+    
+- name: Schreibe docker-compose.yml für n8n
+  ansible.builtin.template:
+    src: docker-compose.yml.j2
+    dest: "{{ n8n_stack_dir }}/docker-compose.yml"
+    mode: "0600"
+  notify: Restart n8n
+
+- name: Richte täglichen PostgreSQL-Dump & Workflow-Backup für n8n um 03:00 Uhr ein
+  ansible.builtin.cron:
+    name: "n8n Daily DB & Workflow Backup"
+    minute: "{{ n8n_backup_minute }}"
+    hour: "{{ n8n_backup_hour }}"
+    job: >
+      docker exec n8n-db pg_dump -U n8n -Fc n8n > {{ n8n_backup_dir }}/n8n-db-$(date +\%F).dump &&
+      find {{ n8n_backup_dir }} -name "*.dump" -mtime +14 -delete
+
+- name: Starte n8n Stack
+  community.docker.docker_compose_v2:
+    project_src: "{{ n8n_stack_dir }}"
+    state: present

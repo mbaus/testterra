@@ -1,0 +1,53 @@
+---
+# ==============================================================================
+# ANSIBLE VAULT TEMPLATE (vault.yml.example)
+# WICHTIG: Alle Passwörter & Keys als reine Hex-Strings (openssl rand -hex 24)
+# erzeugen, damit keine URL-/URI-Parser (PHP Redis, SOGo, PostgreSQL) brechen!
+# ==============================================================================
+
+# --- 1. PKI & Step-CA ---
+vault_step_ca_password: "<openssl rand -hex 24>"
+vault_step_ca_provisioner_password: "<openssl rand -hex 24>"
+
+# --- 2. Vaultwarden (vault.dacomb.org) ---
+vault_vaultwarden_admin_token: "<openssl rand -hex 32>"
+vault_vaultwarden_smtp_user: "vault@dacomb.org"
+vault_vaultwarden_smtp_pass: "<openssl rand -hex 24>"
+
+# --- 3. Mailcow (mail.dacomb.org) ---
+vault_mailcow_db_pass: "<openssl rand -hex 24>"
+vault_mailcow_db_root_pass: "<openssl rand -hex 24>"
+vault_mailcow_redis_pass: "<openssl rand -hex 24>"
+vault_mailcow_noreply_pass: "<openssl rand -hex 24>"
+vault_mailcow_api_key: "<openssl rand -hex 24>"
+
+# --- 4. Nextcloud & OnlyOffice / Euro-Office (cloud / office.dacomb.org) ---
+vault_nextcloud_admin_pass: "<openssl rand -hex 24>"
+vault_nextcloud_db_pass: "<openssl rand -hex 24>"
+vault_nextcloud_redis_pass: "<openssl rand -hex 24>"
+vault_euro_office_jwt_secret: "<openssl rand -hex 24>"
+
+# --- 5. Paperless-ngx (paperless.dacomb.org) ---
+vault_paperless_admin_user: "admin"
+vault_paperless_admin_pass: "<openssl rand -hex 24>"
+vault_paperless_db_pass: "<openssl rand -hex 24>"
+vault_paperless_secret_key: "<openssl rand -hex 32>"
+
+# --- 6. Immich (immich.dacomb.org) ---
+vault_immich_db_pass: "<openssl rand -hex 24>"
+vault_immich_jwt_secret: "<openssl rand -hex 32>"
+
+# --- 7. CI/CD, Automation & Doku (Gitea, Jenkins, n8n, XWiki) ---
+vault_gitea_admin_pass: "<openssl rand -hex 24>"
+vault_gitea_db_pass: "<openssl rand -hex 24>"
+vault_gitea_secret_key: "<openssl rand -hex 32>"
+vault_jenkins_admin_pass: "<openssl rand -hex 24>"
+vault_n8n_encryption_key: "<openssl rand -hex 24>"
+vault_n8n_db_pass: "<openssl rand -hex 24>"
+vault_xwiki_db_pass: "<openssl rand -hex 24>"
+
+# --- 8. Backup & Off-Site S3 (Proxmox Backup Server) ---
+vault_pbs_admin_pass: "<openssl rand -hex 24>"
+vault_pbs_s3_access_key: "<S3_ACCESS_KEY>"
+vault_pbs_s3_secret_key: "<S3_SECRET_KEY>"
+vault_pbs_encryption_password: "<openssl rand -hex 32>"

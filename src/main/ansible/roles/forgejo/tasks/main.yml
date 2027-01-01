@@ -1,0 +1,92 @@
+---
+- name: Verzeichnisse für Forgejo anlegen (UID 1000)
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: directory
+    owner: "1000"
+    group: "1000"
+    mode: "0750"
+  loop:
+    - "{{ forgejo_data_dir }}"
+    - "{{ forgejo_backup_dir }}"
+
+- name: Stack- und DB-Verzeichnisse anlegen
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: directory
+    mode: "0750"
+  loop:
+    - /opt/stacks/forgejo
+    - /srv/data/forgejo/pgdata
+
+- name: docker-compose.yml für Forgejo schreiben
+  ansible.builtin.copy:
+    dest: /opt/stacks/forgejo/docker-compose.yml
+    mode: "0600"
+    content: |
+      services:
+        db:
+          image: postgres:16-alpine
+          container_name: forgejo-db
+          restart: unless-stopped
+          environment:
+            POSTGRES_USER: forgejo
+            POSTGRES_PASSWORD: "{{ vault_forgejo_db_pass }}"
+            POSTGRES_DB: forgejo
+          volumes:
+            - /srv/data/forgejo/pgdata:/var/lib/postgresql/data
+          networks:
+            - forgejo_backend
+          security_opt:
+            - no-new-privileges:true
+
+        forgejo:
+          image: codeberg.org/forgejo/forgejo:10
+          container_name: forgejo
+          restart: unless-stopped
+          depends_on:
+            - db
+          environment:
+            USER_UID: 1000
+            USER_GID: 1000
+            FORGEJO__database__DB_TYPE: postgres
+            FORGEJO__database__HOST: db:5432
+            FORGEJO__database__NAME: forgejo
+            FORGEJO__database__USER: forgejo
+            FORGEJO__database__PASSWD: "{{ vault_forgejo_db_pass }}"
+            FORGEJO__server__DOMAIN: git.dacomb.org
+            FORGEJO__server__ROOT_URL: https://git.dacomb.org
+            FORGEJO__server__SSH_PORT: 2222
+          ports:
+            - "2222:22"
+          volumes:
+            - /srv/data/forgejo/data:/data
+            - /etc/timezone:/etc/timezone:ro
+            - /etc/localtime:/etc/localtime:ro
+          networks:
+            - proxy_net
+            - forgejo_backend
+          security_opt:
+            - no-new-privileges:true
+
+      networks:
+        proxy_net:
+          external: true
+        forgejo_backend:
+          internal: true
+
+- name: Tägliches Forgejo-Backup (Dump + Repositories) um 03:15 Uhr einrichten
+  ansible.builtin.cron:
+    name: "Forgejo Daily Backup"
+    minute: "{{ forgejo_backup_minute }}"
+    hour: "{{ forgejo_backup_hour }}"
+    job: >
+      docker exec -u 1000 forgejo forgejo dump -c /data/gitea/conf/app.ini -f /tmp/forgejo-backup.zip &&
+      docker cp forgejo:/tmp/forgejo-backup.zip /srv/backups/forgejo/forgejo-$(date +\%F).zip &&
+      docker exec -u 1000 forgejo rm -f /tmp/forgejo-backup.zip &&
+      find /srv/backups/forgejo -name "*.zip" -mtime +14 -delete
+
+- name: Forgejo Stack starten
+  community.docker.docker_compose_v2:
+    project_src: /opt/stacks/forgejo
+    state: present

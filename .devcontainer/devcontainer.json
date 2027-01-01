@@ -1,0 +1,38 @@
+{
+  "name": "Homelab IaC Control Node",
+  "build": {
+    "dockerfile": "Dockerfile.control"
+  },
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "redhat.ansible",
+        "esbenp.prettier-vscode",
+        "hashicorp.terraform",
+        "asciidoctor.asciidoctor-vscode"
+      ],
+      "settings": {
+        "editor.formatOnSave": true,
+        "[yaml]": {
+          "editor.defaultFormatter": "esbenp.prettier-vscode",
+          "editor.tabSize": 2
+        },
+        "[json]": {
+          "editor.defaultFormatter": "esbenp.prettier-vscode"
+        },
+        "[jsonc]": {
+          "editor.defaultFormatter": "esbenp.prettier-vscode"
+        },
+        "[markdown]": {
+          "editor.defaultFormatter": "esbenp.prettier-vscode"
+        },
+        "[terraform]": {
+          "editor.defaultFormatter": "hashicorp.terraform"
+        },
+        "ansible.validation.lint.enabled": true,
+        "ansible.validation.lint.path": "ansible-lint"
+      }
+    }
+  },
+  "remoteUser": "root"
+}

@@ -1,0 +1,47 @@
+{
+	admin off
+{% if caddy_role == 'internal' %}
+	acme_ca {{ caddy_step_ca_acme_url }}
+	acme_ca_root /etc/caddy/step_root_ca.crt
+{% else %}
+	email admin@{{ domain_name }}
+{% endif %}
+}
+
+{% for service in all_services %}
+{% if caddy_role == 'internal' or service.expose_external %}
+{{ service.fqdn }} {
+{% if service.mtls | default(false) %}
+	tls {
+		client_auth {
+			mode require_and_verify
+			trusted_ca_cert_file /etc/caddy/step_root_ca.crt
+		}
+	}
+{% endif %}
+
+{% if caddy_role == 'internal' %}
+	reverse_proxy {{ service.backend_url }} {
+		header_up Host {{ service.fqdn }}
+{% if service.backend_url.startswith('https://') %}
+		transport http {
+			versions 1.1
+			tls_trusted_ca_certs /etc/caddy/step_root_ca.crt
+			tls_server_name {{ service.fqdn }}
+		}
+{% endif %}
+	}
+{% else %}
+	reverse_proxy https://{{ hostvars[groups['caddy_internal'][0]]['ansible_host'] }}:443 {
+		header_up Host {{ service.fqdn }}
+		transport http {
+			versions 1.1
+			tls_trusted_ca_certs /etc/caddy/step_root_ca.crt
+			tls_server_name {{ service.fqdn }}
+		}
+	}
+{% endif %}
+}
+
+{% endif %}
+{% endfor %}

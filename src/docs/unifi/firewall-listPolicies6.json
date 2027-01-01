@@ -1,0 +1,491 @@
+[
+  {
+    "id": "659faddc-5136-493c-b121-0c506a292409",
+    "enabled": true,
+    "name": "Block All Traffic",
+    "index": 2147483647,
+    "action": {
+      "type": "BLOCK"
+    },
+    "source": {
+      "zoneId": "6ab9b952-affb-4a6c-90db-4916a98d5e0a"
+    },
+    "destination": {
+      "zoneId": "ef488da9-5fd5-4c0a-b201-86397f0c7d59"
+    },
+    "ipProtocolScope": {
+      "ipVersion": "IPV4_AND_IPV6"
+    },
+    "loggingEnabled": false,
+    "reportFlowEnabled": false,
+    "metadata": {
+      "origin": "SYSTEM_DEFINED",
+      "configurable": true
+    }
+  },
+  {
+    "id": "bec5294a-b7bf-42c9-b0e7-197bfc4b8a75",
+    "enabled": true,
+    "name": "Allow Public DNS",
+    "index": 30000,
+    "action": {
+      "type": "ALLOW",
+      "allowReturnTraffic": true
+    },
+    "source": {
+      "zoneId": "6ab9b952-affb-4a6c-90db-4916a98d5e0a"
+    },
+    "destination": {
+      "zoneId": "a7f10ebc-26a9-41e0-96fa-bc663ecfe788",
+      "trafficFilter": {
+        "type": "PORT",
+        "portFilter": {
+          "type": "PORTS",
+          "matchOpposite": false,
+          "items": [
+            {
+              "type": "PORT_NUMBER",
+              "value": 53
+            }
+          ]
+        }
+      }
+    },
+    "ipProtocolScope": {
+      "ipVersion": "IPV4",
+      "protocolFilter": {
+        "type": "PRESET",
+        "preset": {
+          "name": "TCP_UDP"
+        }
+      }
+    },
+    "loggingEnabled": false,
+    "reportFlowEnabled": true,
+    "metadata": {
+      "origin": "SYSTEM_DEFINED",
+      "configurable": true
+    }
+  },
+  {
+    "id": "fdd05c43-0bf5-48b1-86db-19cd3eb588dd",
+    "enabled": true,
+    "name": "Post-Authorization Restrictions",
+    "index": 30001,
+    "action": {
+      "type": "BLOCK"
+    },
+    "source": {
+      "zoneId": "6ab9b952-affb-4a6c-90db-4916a98d5e0a"
+    },
+    "destination": {
+      "zoneId": "a7f10ebc-26a9-41e0-96fa-bc663ecfe788",
+      "trafficFilter": {
+        "type": "IP_ADDRESS",
+        "ipAddressFilter": {
+          "type": "IP_ADDRESSES",
+          "matchOpposite": false,
+          "items": [
+            {
+              "type": "SUBNET",
+              "value": "192.168.0.0/16"
+            },
+            {
+              "type": "SUBNET",
+              "value": "172.16.0.0/12"
+            },
+            {
+              "type": "SUBNET",
+              "value": "10.0.0.0/8"
+            },
+            {
+              "type": "SUBNET",
+              "value": "224.0.0.0/4"
+            }
+          ]
+        }
+      }
+    },
+    "ipProtocolScope": {
+      "ipVersion": "IPV4"
+    },
+    "loggingEnabled": false,
+    "reportFlowEnabled": true,
+    "metadata": {
+      "origin": "SYSTEM_DEFINED",
+      "configurable": true
+    }
+  },
+  {
+    "id": "c97391a1-ec3e-466d-999a-5d88e0bd829c",
+    "enabled": true,
+    "name": "Allow Return Traffic",
+    "index": 30002,
+    "action": {
+      "type": "ALLOW",
+      "allowReturnTraffic": true
+    },
+    "source": {
+      "zoneId": "6ab9b952-affb-4a6c-90db-4916a98d5e0a"
+    },
+    "destination": {
+      "zoneId": "a7f10ebc-26a9-41e0-96fa-bc663ecfe788"
+    },
+    "ipProtocolScope": {
+      "ipVersion": "IPV4_AND_IPV6"
+    },
+    "connectionStateFilter": [
+      "RELATED",
+      "ESTABLISHED"
+    ],
+    "loggingEnabled": false,
+    "reportFlowEnabled": false,
+    "metadata": {
+      "origin": "SYSTEM_DEFINED",
+      "configurable": true
+    }
+  },
+  {
+    "id": "582a5c27-faa2-4b84-922b-573bd5c750d2",
+    "enabled": true,
+    "name": "Block All Traffic",
+    "index": 2147483647,
+    "action": {
+      "type": "BLOCK"
+    },
+    "source": {
+      "zoneId": "6ab9b952-affb-4a6c-90db-4916a98d5e0a"
+    },
+    "destination": {
+      "zoneId": "a7f10ebc-26a9-41e0-96fa-bc663ecfe788"
+    },
+    "ipProtocolScope": {
+      "ipVersion": "IPV4_AND_IPV6"
+    },
+    "loggingEnabled": false,
+    "reportFlowEnabled": false,
+    "metadata": {
+      "origin": "SYSTEM_DEFINED",
+      "configurable": true
+    }
+  },
+  {
+    "id": "fbb243e5-aed6-46fb-9d8d-b3c99951618d",
+    "enabled": true,
+    "name": "Allow Public DNS",
+    "index": 30000,
+    "action": {
+      "type": "ALLOW",
+      "allowReturnTraffic": true
+    },
+    "source": {
+      "zoneId": "6ab9b952-affb-4a6c-90db-4916a98d5e0a"
+    },
+    "destination": {
+      "zoneId": "6ab9b952-affb-4a6c-90db-4916a98d5e0a",
+      "trafficFilter": {
+        "type": "PORT",
+        "portFilter": {
+          "type": "PORTS",
+          "matchOpposite": false,
+          "items": [
+            {
+              "type": "PORT_NUMBER",
+              "value": 53
+            }
+          ]
+        }
+      }
+    },
+    "ipProtocolScope": {
+      "ipVersion": "IPV4",
+      "protocolFilter": {
+        "type": "PRESET",
+        "preset": {
+          "name": "TCP_UDP"
+        }
+      }
+    },
+    "loggingEnabled": false,
+    "reportFlowEnabled": true,
+    "metadata": {
+      "origin": "SYSTEM_DEFINED",
+      "configurable": true
+    }
+  },
+  {
+    "id": "56bf3537-21f3-4709-ba1b-aaa8c7a02d34",
+    "enabled": true,
+    "name": "Post-Authorization Restrictions",
+    "index": 30001,
+    "action": {
+      "type": "BLOCK"
+    },
+    "source": {
+      "zoneId": "6ab9b952-affb-4a6c-90db-4916a98d5e0a"
+    },
+    "destination": {
+      "zoneId": "6ab9b952-affb-4a6c-90db-4916a98d5e0a",
+      "trafficFilter": {
+        "type": "IP_ADDRESS",
+        "ipAddressFilter": {
+          "type": "IP_ADDRESSES",
+          "matchOpposite": false,
+          "items": [
+            {
+              "type": "SUBNET",
+              "value": "192.168.0.0/16"
+            },
+            {
+              "type": "SUBNET",
+              "value": "172.16.0.0/12"
+            },
+            {
+              "type": "SUBNET",
+              "value": "10.0.0.0/8"
+            },
+            {
+              "type": "SUBNET",
+              "value": "224.0.0.0/4"
+            }
+          ]
+        }
+      }
+    },
+    "ipProtocolScope": {
+      "ipVersion": "IPV4"
+    },
+    "loggingEnabled": false,
+    "reportFlowEnabled": true,
+    "metadata": {
+      "origin": "SYSTEM_DEFINED",
+      "configurable": true
+    }
+  },
+  {
+    "id": "8ea3269d-28f2-482a-9901-685951e608fd",
+    "enabled": true,
+    "name": "Block All Traffic",
+    "index": 2147483647,
+    "action": {
+      "type": "BLOCK"
+    },
+    "source": {
+      "zoneId": "6ab9b952-affb-4a6c-90db-4916a98d5e0a"
+    },
+    "destination": {
+      "zoneId": "6ab9b952-affb-4a6c-90db-4916a98d5e0a"
+    },
+    "ipProtocolScope": {
+      "ipVersion": "IPV4_AND_IPV6"
+    },
+    "loggingEnabled": false,
+    "reportFlowEnabled": false,
+    "metadata": {
+      "origin": "SYSTEM_DEFINED",
+      "configurable": true
+    }
+  },
+  {
+    "id": "4b9b93b2-d105-44e6-bf7d-20dd474631d8",
+    "enabled": true,
+    "name": "Allow Public DNS",
+    "index": 30000,
+    "action": {
+      "type": "ALLOW",
+      "allowReturnTraffic": true
+    },
+    "source": {
+      "zoneId": "6ab9b952-affb-4a6c-90db-4916a98d5e0a"
+    },
+    "destination": {
+      "zoneId": "72a3309f-3dc6-4408-83c3-8aa8dba5b454",
+      "trafficFilter": {
+        "type": "PORT",
+        "portFilter": {
+          "type": "PORTS",
+          "matchOpposite": false,
+          "items": [
+            {
+              "type": "PORT_NUMBER",
+              "value": 53
+            }
+          ]
+        }
+      }
+    },
+    "ipProtocolScope": {
+      "ipVersion": "IPV4",
+      "protocolFilter": {
+        "type": "PRESET",
+        "preset": {
+          "name": "TCP_UDP"
+        }
+      }
+    },
+    "loggingEnabled": false,
+    "reportFlowEnabled": true,
+    "metadata": {
+      "origin": "SYSTEM_DEFINED",
+      "configurable": true
+    }
+  },
+  {
+    "id": "1118b445-04d5-455b-ab4d-a88fdef5a4e9",
+    "enabled": true,
+    "name": "Block All Traffic",
+    "index": 2147483647,
+    "action": {
+      "type": "BLOCK"
+    },
+    "source": {
+      "zoneId": "6ab9b952-affb-4a6c-90db-4916a98d5e0a"
+    },
+    "destination": {
+      "zoneId": "72a3309f-3dc6-4408-83c3-8aa8dba5b454"
+    },
+    "ipProtocolScope": {
+      "ipVersion": "IPV4_AND_IPV6"
+    },
+    "loggingEnabled": false,
+    "reportFlowEnabled": false,
+    "metadata": {
+      "origin": "SYSTEM_DEFINED",
+      "configurable": true
+    }
+  },
+  {
+    "id": "a5e66ad8-a08e-442d-943c-3d8d0b0db2de",
+    "enabled": true,
+    "name": "Allow Return Traffic",
+    "index": 30000,
+    "action": {
+      "type": "ALLOW",
+      "allowReturnTraffic": true
+    },
+    "source": {
+      "zoneId": "72a3309f-3dc6-4408-83c3-8aa8dba5b454"
+    },
+    "destination": {
+      "zoneId": "cad0948d-9372-4afe-96d0-4dc42cd14de5"
+    },
+    "ipProtocolScope": {
+      "ipVersion": "IPV4_AND_IPV6"
+    },
+    "connectionStateFilter": [
+      "RELATED",
+      "ESTABLISHED"
+    ],
+    "loggingEnabled": false,
+    "reportFlowEnabled": false,
+    "metadata": {
+      "origin": "SYSTEM_DEFINED",
+      "configurable": true
+    }
+  },
+  {
+    "id": "9224ef29-1a78-4801-babc-d558f3679f9f",
+    "enabled": true,
+    "name": "Block All Traffic",
+    "index": 2147483647,
+    "action": {
+      "type": "BLOCK"
+    },
+    "source": {
+      "zoneId": "72a3309f-3dc6-4408-83c3-8aa8dba5b454"
+    },
+    "destination": {
+      "zoneId": "cad0948d-9372-4afe-96d0-4dc42cd14de5"
+    },
+    "ipProtocolScope": {
+      "ipVersion": "IPV4_AND_IPV6"
+    },
+    "loggingEnabled": false,
+    "reportFlowEnabled": false,
+    "metadata": {
+      "origin": "SYSTEM_DEFINED",
+      "configurable": true
+    }
+  },
+  {
+    "id": "46120d8a-be4b-4025-81cb-8a42d8f0a3c9",
+    "enabled": true,
+    "name": "Block Invalid Traffic",
+    "index": 30000,
+    "action": {
+      "type": "BLOCK"
+    },
+    "source": {
+      "zoneId": "72a3309f-3dc6-4408-83c3-8aa8dba5b454"
+    },
+    "destination": {
+      "zoneId": "68744165-bb56-4936-a601-0afe5e1658f1"
+    },
+    "ipProtocolScope": {
+      "ipVersion": "IPV4_AND_IPV6"
+    },
+    "connectionStateFilter": [
+      "INVALID"
+    ],
+    "loggingEnabled": false,
+    "reportFlowEnabled": false,
+    "metadata": {
+      "origin": "SYSTEM_DEFINED",
+      "configurable": true
+    }
+  },
+  {
+    "id": "3e04bb7f-f72e-43ea-bd4f-1c5be83bd8e9",
+    "enabled": true,
+    "name": "Allow All Traffic",
+    "index": 2147483647,
+    "action": {
+      "type": "ALLOW",
+      "allowReturnTraffic": true
+    },
+    "source": {
+      "zoneId": "72a3309f-3dc6-4408-83c3-8aa8dba5b454"
+    },
+    "destination": {
+      "zoneId": "68744165-bb56-4936-a601-0afe5e1658f1"
+    },
+    "ipProtocolScope": {
+      "ipVersion": "IPV4_AND_IPV6"
+    },
+    "loggingEnabled": false,
+    "reportFlowEnabled": true,
+    "metadata": {
+      "origin": "SYSTEM_DEFINED",
+      "configurable": true
+    }
+  },
+  {
+    "id": "ab2f3c1f-b1c6-4eda-a6f8-c1fa7368c2e2",
+    "enabled": true,
+    "name": "Allow Return Traffic",
+    "index": 30000,
+    "action": {
+      "type": "ALLOW",
+      "allowReturnTraffic": true
+    },
+    "source": {
+      "zoneId": "72a3309f-3dc6-4408-83c3-8aa8dba5b454"
+    },
+    "destination": {
+      "zoneId": "ef488da9-5fd5-4c0a-b201-86397f0c7d59"
+    },
+    "ipProtocolScope": {
+      "ipVersion": "IPV4_AND_IPV6"
+    },
+    "connectionStateFilter": [
+      "RELATED",
+      "ESTABLISHED"
+    ],
+    "loggingEnabled": false,
+    "reportFlowEnabled": false,
+    "metadata": {
+      "origin": "SYSTEM_DEFINED",
+      "configurable": true
+    }
+  }
+]

@@ -1,0 +1,58 @@
+[
+    {
+        "type": "STANDARD",
+        "id": "415fb9d8-a2e1-47b5-98b1-056d8e298d81",
+        "name": "DaCoMB.guest",
+        "enabled": true,
+        "metadata": {
+            "origin": "USER_DEFINED"
+        },
+        "network": {
+            "type": "SPECIFIC",
+            "networkId": "ed81de9b-f199-417c-9d22-39b7fce28447"
+        },
+        "securityConfiguration": {
+            "type": "WPA2_ENTERPRISE"
+        },
+        "broadcastingFrequenciesGHz": [
+            2.4,
+            5
+        ],
+        "hotspotConfiguration": []
+    },
+    {
+        "type": "STANDARD",
+        "id": "2275eee5-6395-4465-b060-82ac49a85bc5",
+        "name": "DoDo",
+        "enabled": true,
+        "metadata": {
+            "origin": "USER_DEFINED"
+        },
+        "securityConfiguration": {
+            "type": "WPA2_PERSONAL"
+        },
+        "broadcastingFrequenciesGHz": [
+            2.4
+        ]
+    },
+    {
+        "type": "STANDARD",
+        "id": "9e0868c0-1a82-47f0-b2e1-76f890775ae5",
+        "name": "DaCoMB.box",
+        "enabled": true,
+        "metadata": {
+            "origin": "USER_DEFINED"
+        },
+        "network": {
+            "type": "SPECIFIC",
+            "networkId": "28290f92-c237-471b-9427-97bf797b142a"
+        },
+        "securityConfiguration": {
+            "type": "WPA2_PERSONAL"
+        },
+        "broadcastingFrequenciesGHz": [
+            2.4,
+            5
+        ]
+    }
+]

@@ -1,0 +1,70 @@
+= Private Cloud & Infrastruktur-Plattform auf Proxmox
+:toc:
+:toclevels: 3
+:sectanchors:
+:icons: font
+:revdate: 2027-01-01
+
+== Zweck dieser Dokumentation
+
+Diese Dokumentation beschreibt den Ist-Zustand, die Zielarchitektur (`10.20.0.0/16`) und das Migrationsprojekt für eine selbst gehostete Cloud-, Kommunikations- und KI-Plattform auf Proxmox VE.
+
+Sie dient als:
+
+* Architektur- und Betriebsdokumentation (arc42)
+* Anforderungskatalog und Nachweis der Abnahmekriterien (req42)
+* Projektplan für Migration und kontrollierte Abschaltung der Altdienste
+* Zentrale Dokumentation von Risiken (`RISK-*`) und Architekturentscheidungen (`ADR-*`)
+
+== Dokumentationsbereiche
+
+=== 1. Ist-Zustand (`current-state`)
+* xref:current-state/index.adoc[Übersicht Ist-Zustand]
+* xref:current-state/network.adoc[Bestandsnetzwerk] & xref:neue-netwerk-strucktur.adoc[UniFi-Export-Analyse (11.12.2026)]
+* xref:current-state/services.adoc[Bestandsdienste], xref:current-state/firewall.adoc[Firewall] & xref:current-state/backup.adoc[Backup]
+
+=== 2. Zielarchitektur (`target-state` & `arc42`)
+* xref:Uebersicht_ueber_dieIPs.adoc[IP-, VM- und Split-Horizon-DNS-Übersicht (inkl. Terraform-Export)]
+* xref:target-state/network.adoc[Zielnetzwerk (`10.20.0.0/16`, Zonen-Firewall & WLAN)]
+* xref:target-state/services.adoc[Ziel-Dienste & Plattform-Übersicht]
+* xref:target-state/security-and-backup.adoc[Sicherheits-, PKI/mTLS- und 3-2-1-Backup-Konzept]
+* xref:target-state/installationsanleitung.adoc[Installations- & Inbetriebnahmeanleitung (Step-by-Step)]
+* **arc42-Architekturhandbuch:**
+** xref:target-state/arc42/01-introduction-goals.adoc[1. Einführung und Ziele]
+** xref:target-state/arc42/02-constraints.adoc[2. Randbedingungen]
+** xref:target-state/arc42/03-context-scope.adoc[3. Kontextabgrenzung]
+** xref:target-state/arc42/04-solution-strategy.adoc[4. Lösungsstrategie]
+** xref:target-state/arc42/05-building-block-view.adoc[5. Bausteinsicht]
+** xref:target-state/arc42/06-runtime-view.adoc[6. Laufzeitsicht]
+** xref:target-state/arc42/07-deployment-view.adoc[7. Verteilungssicht]
+** xref:target-state/arc42/08-crosscutting-concepts.adoc[8. Querschnittliche Konzepte]
+** xref:target-state/arc42/09-architecture-decisions.adoc[9. Architekturentscheidungen]
+** xref:target-state/arc42/10-quality-requirements.adoc[10. Qualitätsanforderungen]
+** xref:target-state/arc42/11-risks-technical-debt.adoc[11. Risiken und technische Schulden]
+** xref:target-state/arc42/12_faq_troubleshooting.adoc[12. FAQ und Troubleshooting]
+** xref:target-state/arc42/12-glossary.adoc[12. Glossar]
+
+=== 3. Anforderungen & Abnahme (`requirements`)
+* xref:requirements/index.adoc[Anforderungskatalog (`REQ-*`) und Übergreifende Abnahmekriterien]
+
+=== 4. Projektsteuerung (`project`)
+* xref:project/roadmap.adoc[Roadmap, Projektfortschritt & Phase-3-Backlog]
+* xref:project/sprint-plan.adoc[Sprintplan (S0–S5)]
+* xref:project/decisions.adoc[Entscheidungsregister (`ADR-001` bis `ADR-015`)]
+* xref:project/risks.adoc[Risikoregister]
+
+== Dokumentationsregeln
+
+* Anforderungen erhalten IDs im Format `REQ-...`.
+* User Stories erhalten IDs im Format `US-...`.
+* Architekturentscheidungen erhalten IDs im Format `ADR-...`.
+* Risiken erhalten IDs im Format `RISK-...`.
+* Technische IP- und VM-Tabellen werden automatisch aus Terraform (`src/docs/generated/ip_table.adoc`) eingebunden.
+* Diagramme werden in Mermaid gepflegt und lokal über Kroki gerendert.
+
+== Projekttermine
+
+* **Projektstart & Bestandsaufnahme:** 20. November 2026
+* **Infrastruktur-MVP & IaC-Basis:** 31. Dezember 2026 *(erreicht)*
+* **Abschluss Daten- und Dienstmigration (Welle 1 & 2):** 15. Januar 2027
+* **Endgültige Abschaltung alter Dienste:** 12. Februar 2027

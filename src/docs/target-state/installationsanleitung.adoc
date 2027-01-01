@@ -1,0 +1,160 @@
+= Installations- & Inbetriebnahmeanleitung (Step-by-Step)
+:toc: left
+:toclevels: 3
+:icons: font
+:sectnums:
+
+Diese Anleitung beschreibt den reproduzierbaren Aufbau und die Erstinbetriebnahme der gesamten Infrastruktur von Grund auf (*Infrastructure as Code* mit Terraform & Ansible).
+
+== 1. Voraussetzungen & Arbeitsumgebung
+
+* *Hypervisor:* Proxmox VE (`10.20.10.75`) mit Cloud-Init-Template und VLAN-Konfiguration (`10` Mgmt, `20` Infra, `30` Trusted, `70` DMZ, `80` App, `85` Security).
+* *Netzwerk & Gateway:* UniFi Dream Machine SE (UDM-SE) mit konfigurierten VLANs und aktivierter UniFi-API für den Terraform-Provider (`filipowm/unifi`).
+* *Arbeitsumgebung:* VS Code DevContainer (`/workspaces/infrastructure`) mit `terraform`, `ansible`, `ansible-vault`, `dnsutils` und `curl`.
+
+== 2. Secrets & Ansible Vault vorbereiten
+
+Alle Passwörter, Tokens und Schlüssel werden verschlüsselt in `src/main/ansible/inventory/home/group_vars/all/vault.yml` gespeichert (Vorlage: `vault.yml.example`).
+
+[IMPORTANT]
+====
+Verwende für alle Datenbank- und Redis-Passwörter (*Mailcow*, *Nextcloud*, *Paperless-ngx*, *Immich*, *n8n*, *Forgejo*) ausschließlich *alphanumerische Hex-Strings* ohne `+`, `/` oder `=`, damit keine URL-/URI-Parser (PHP Redis, SOGo, PostgreSQL) brechen:
+[source,bash]
+----
+openssl rand -hex 24
+----
+====
+
+[source,bash]
+----
+cd /workspaces/infrastructure/src/main/ansible
+cp inventory/home/group_vars/all/vault.yml.example inventory/home/group_vars/all/vault.yml
+ansible-vault edit inventory/home/group_vars/all/vault.yml
+ansible-vault encrypt inventory/home/group_vars/all/vault.yml
+----
+
+== 3. Infrastruktur, DNS & DHCP mit Terraform provisionieren
+
+1. Terraform ausführen (erstellt alle VMs mit `cpu.type = "host"`, reserviert feste DHCP-IPs, legt Split-Horizon-DNS-Records in der UDM-SE an und generiert `hosts.yml`, `vars.yml` sowie `ip_table.adoc`):
++
+[source,bash]
+----
+cd /workspaces/infrastructure/src/main/terraform/environments/home
+terraform init
+terraform plan
+terraform apply
+----
+
+== 4. PKI (Step-CA), Reverse Proxies & Zertifikate einrichten
+
+1. *Step-CA und Haupt-Proxies ausrollen:*
++
+[source,bash]
+----
+cd /workspaces/infrastructure/src/main/ansible
+ansible-playbook site.yml --limit step_ca,caddy_internal,caddy_external
+----
+2. *Step-CA Root-Zertifikat auf dem Admin-Client (macOS) vertrauenswürdig installieren:*
++
+[source,bash]
+----
+scp ansible@10.20.10.30:/usr/local/share/ca-certificates/step_root_ca.crt /tmp/step_root_ca.crt
+sudo security add-trusted-cert -d -r trustRoot -k /Library/Keychains/System.keychain /tmp/step_root_ca.crt
+----
+3. *mTLS-Client-Zertifikat (`admin-client.p12`) für geschützte Admin-Dienste erstellen & auf macOS importieren:*
++
+[source,bash]
+----
+STEP_PW=$(ansible-vault view inventory/home/group_vars/all/vault.yml | awk -F': ' '/vault_step_ca_password/ {gsub(/["\r\n]/, "", $2); print $2; exit}')
+ssh -t ansible@10.20.10.30 "
+  mkdir -p /tmp/mtls && printf '%s' '${STEP_PW}' > /tmp/mtls/pw
+  sudo docker run --rm --user 0:0 --network host -v /tmp/mtls:/certs -v /usr/local/share/ca-certificates/step_root_ca.crt:/root.crt:ro \
+    smallstep/step-cli:latest sh -c '
+      step ca certificate \"mb@dacomb.org\" /certs/admin-client.crt /certs/admin-client.key \
+        --ca-url \"https://dacomb.org\" --root /root.crt \
+        --provisioner \"admin@dacomb.org\" --provisioner-password-file /certs/pw --not-after 8760h &&
+      step certificate p12 /certs/admin-client.p12 /certs/admin-client.crt /certs/admin-client.key --password-file /certs/pw &&
+      chmod 644 /certs/admin-client.p12'
+"
+scp ansible@10.20.10.30:/tmp/mtls/admin-client.p12 ~/Downloads/admin-client.p12
+ssh ansible@10.20.10.30 "sudo rm -rf /tmp/mtls"
+unset STEP_PW
+----
+Danach `~/Downloads/admin-client.p12` per Doppelklick in den macOS-Schlüsselbund *„Anmeldung“* importieren und den Browser neu starten.
+
+== 5. Kerndienste schrittweise ausrollen & einrichten
+
+=== Schritt 5.1: Vaultwarden (`https://dacomb.org`)
+1. Rollout starten (`storage_allow_initial_format=true` nur beim allerersten Formatieren neuer Daten-Disks):
++
+[source,bash]
+----
+ansible-playbook site.yml --limit vaultwarden -e "storage_allow_initial_format=true"
+----
+2. Admin- & Benutzerkonto anlegen und zukünftig alle Passwörter, API-Tokens und Recovery-Keys direkt in Vaultwarden ablegen.
+
+=== Schritt 5.2: Mailcow (`https://dacomb.org`)
+1. Rollout starten:
++
+[source,bash]
+----
+ansible-playbook site.yml --limit mailserver -e "storage_allow_initial_format=true"
+----
+2. Unter `https://dacomb.org` anmelden, Domain `dacomb.org` anlegen (*Domain hinzufügen und SOGo neu starten*) und Postfächer (`mb@dacomb.org`, `noreply@dacomb.org`, `vault@dacomb.org`) einrichten.
+
+=== Schritt 5.3: Nextcloud & OnlyOffice (`https://dacomb.org` / `https://dacomb.org`)
+1. Rollout starten:
++
+[source,bash]
+----
+ansible-playbook site.yml --limit nextcloud -e "storage_allow_initial_format=true"
+----
+2. Unter *Verwaltungseinstellungen -> ONLYOFFICE* die URL `https://dacomb.org` sowie das JWT-Secret (`vault_euro_office_jwt_secret`) speichern.
+3. Unter *Verwaltungseinstellungen -> Grundeinstellungen -> E-Mail-Server* eine Test-E-Mail an `mb@dacomb.org` versenden.
+
+=== Schritt 5.4: Paperless-ngx (`https://dacomb.org`) & Immich (`https://dacomb.org`)
+1. Rollout starten:
++
+[source,bash]
+----
+ansible-playbook site.yml --limit paperless,immich -e "storage_allow_initial_format=true"
+----
+2. In Paperless-ngx anmelden und ein Test-PDF für die OCR-Prüfung (`deu+eng`) hochladen.
+3. In Immich über *Getting Started* den Admin-Account anlegen und ein Test-Foto hochladen.
+
+=== Schritt 5.5: Mini-PC – Monitoring & Lokale KI (`https://dacomb.org` / `https://dacomb.org`)
+1. In Proxmox VE unter *Datacenter -> Permissions* den User `monitoring@pve` samt Token `prometheus` (ohne *Privilege Separation*, Rolle `PVEAuditor` auf `/`) anlegen und das Secret als `vault_proxmox_exporter_token` hinterlegen.
+2. Rollout auf dem Mini-PC (`10.20.10.80`) starten und KI-Modelle laden:
++
+[source,bash]
+----
+ansible-playbook site.yml --limit mini-pc-ai
+ssh ansible@10.20.10.80 "
+  sudo docker exec ollama ollama pull qwen2.5:7b
+  sudo docker exec ollama ollama pull qwen2.5-coder:7b
+  sudo docker exec ollama ollama pull nomic-embed-text
+"
+----
+3. In Grafana (`https://dacomb.org`) die Prometheus-Datenquelle (`http://prometheus:9090`) verbinden und ein Proxmox-Dashboard importieren; in Open WebUI (`https://dacomb.org`) das Admin-Konto anlegen.
+
+=== Schritt 5.6: CI/CD, Automation, Ops-Tools & Doku
+1. Verbleibende Dienste ausrollen:
++
+[source,bash]
+----
+ansible-playbook site.yml --limit forgejo,jenkins,n8n,ops_tools,xwiki -e "storage_allow_initial_format=true"
+----
+2. OpenBao (`https://dacomb.org`) initialisieren und Unseal-Keys + Root-Token in Vaultwarden sichern; Forgejo, Jenkins, n8n, Gotify und XWiki (`docToolchain`-API-Token) einrichten.
+
+== 6. Backup & Disaster Recovery (Proxmox Backup Server & Hetzner S3)
+
+1. *PBS-Datastore & Token (`https://dacomb.org`):*
+** 1-TB-Disk unter *Administration -> Storage / Disks -> Directory* als `pbs-data` (`ext4`, *Add as Datastore*) einbinden.
+** User `pve-backup@pbs` mit API-Token `pve-token` (*Privilege Separation* deaktiviert, Rolle `DatastoreAdmin` auf `/datastore/pbs-data`) anlegen.
+2. *Proxmox VE Storage & Encryption (`https://10.20.10.75:8006`):*
+** Storage `PBS-Backup` hinzufügen und unter *Encryption* einen Client-Encryption-Key generieren (*Auto-generate*).
+** **Pflicht:** Die Schlüsseldatei (`PBS-Backup.enc`) herunterladen und in Vaultwarden **sowie** extern (offline) sichern.
+** Täglichen Backup-Job um `04:30 Uhr` (Mode: `Snapshot`, alle VMs außer PBS) anlegen.
+3. *Off-Site S3 (Hetzner Object Storage) & Aufbewahrung:*
+** In PBS 4.2.16 unter *Configuration -> S3 Endpoints* den Hetzner-Endpoint (`https://your-objectstorage.com`) hinterlegen und den S3-Datastore `S3-Datastore-nbg1` anlegen.
+** Täglichen Pull-Sync (`05:30 Uhr`, *Remove Vanished* aktiv), Prune-Job (`06:00 Uhr`: `keep-last: 3`, `keep-daily: 7`, `keep-weekly: 4`, `keep-monthly: 6`) sowie wöchentliche Garbage Collection & Verify am Sonntag einrichten.

@@ -1,0 +1,36 @@
+= 3. Kontextabgrenzung
+:toc:
+
+== Fachlicher Kontext
+
+Interne Benutzer (Familie / Office) und externe Mobilgeräte greifen über definierte, TLS-verschlüsselte Endpunkte auf selbst gehostete Cloud-, Office-, Medien-, E-Mail-, Dokumenten- und KI-Dienste zu. Split-Horizon DNS, eine interne PKI (`step-ca`), Netzwerksegmentierung, mTLS und mehrstufige Backups bilden die querschnittliche Basis.
+
+== Systemgrenze
+
+Innerhalb der Zielumgebung:
+
+* **Hypervisor & Backup:** Proxmox VE (`10.20.10.75`) und Proxmox Backup Server (`PBS`, VM 100)
+* **Netzwerk & Security:** UniFi UDM-SE (Zone-Based Firewall, Split-Horizon DNS, Dual-WAN), Switches & Access Points
+* **PKI & Reverse Proxies:** `step-ca` (VM 150), `internal-caddy` (VM 160), `dmz-caddy` (VM 165)
+* **Applikations-VMs (VLAN 80):** Nextcloud + Collabora (VM 200), n8n (VM 201), Paperless-ngx (VM 202), Immich (VM 203), Mailcow (VM 204), Forgejo (VM 205), Vaultwarden (VM 206), Jenkins (VM 207)
+* **KI- & Monitoring-Hardware:** Externer Mini-PC (`10.20.80.50`, Ubuntu 26.04 LTS) mit Ollama, Open WebUI, Prometheus & Grafana
+
+Außerhalb beziehungsweise als externe Abhängigkeiten:
+
+* **Let's Encrypt:** Öffentliche TLS-Zertifikate für `dmz-caddy` (ACME HTTP-01)
+* **Externe Mail-Provider:** IMAP-Abruf und SMTP-Relay für `dacomb.de`, `gmx.de` und `web.de`
+* **Offsite-Backup-Ziel:** Verschlüsseltes Offsite-Storage (Hetzner Storage Box / S3, sofern bestätigt)
+* **Internetzugang & öffentliches DNS:** O2 Dual-WAN (DSL + LTE-Fallback) und öffentlicher DNS-Registrar für `dacomb.org`
+
+== DNS-Konzept (Split-Horizon DNS)
+
+* **Einheitliche Domain (`dacomb.org`):** Interne und externe Zugriffe nutzen identische FQDNs.
+* **Extern freigegebene Dienste (via `dmz-caddy`):** `cloud.dacomb.org`, `office.dacomb.org`, `immich.dacomb.org` sowie `vault.dacomb.org` (mit mTLS-Client-Zertifikatspflicht).
+* **Ausschließlich intern auflösbare Dienste (via `internal-caddy` / Direkt-A-Record):** `step-ca.dacomb.org:9000`, `pbs.dacomb.org`, `n8n.dacomb.org`, `paperless.dacomb.org` (mTLS), `mail.dacomb.org`, `git.dacomb.org`, `jenkins.dacomb.org`, `ai.dacomb.org`, `grafana.dacomb.org`.
+* **E-Mail-Domain-Trennung:** `dacomb.org` wird nur für interne System-Mails genutzt (kein öffentlicher MX-Record nötig); externe Kommunikation läuft über `dacomb.de`, `gmx.de` und `web.de` via Mailcow-Sync/Relay.
+
+== Noch zu klären
+
+* Bestätigung des Offsite-Backup-Ziels (Hetzner Storage Box / `restic`)
+* Anforderungen an Asterisk/FreePBX (Ablösung FRITZ!Box Telefonie in Phase 3)
+* Auswahl Medienserver (Navidrome vs. Jellyfin in Phase 3)

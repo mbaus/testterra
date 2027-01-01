@@ -1,0 +1,6 @@
+xwiki_stacks_dir: /opt/stacks/xwiki
+xwiki_data_dir: /srv/data/xwiki
+xwiki_backup_dir: /srv/backups/xwiki
+
+xwiki_backup_hour: "4"
+xwiki_backup_minute: "0"

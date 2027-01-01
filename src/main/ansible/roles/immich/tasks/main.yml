@@ -1,0 +1,36 @@
+---
+- name: Erstelle Verzeichnisse für Immich & Backups
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: directory
+    owner: root
+    group: root
+    mode: "0750"
+  loop:
+    - "{{ immich_stack_dir }}"
+    - "{{ immich_data_dir }}/library"
+    - "{{ immich_data_dir }}/ml-cache"
+    - "{{ immich_data_dir }}/pgdata"
+    - "{{ immich_backup_dir }}"
+
+- name: Schreibe docker-compose.yml für Immich
+  ansible.builtin.template:
+    src: docker-compose.yml.j2
+    dest: "{{ immich_stack_dir }}/docker-compose.yml"
+    mode: "0600"
+  notify: Restart immich
+
+- name: Richte täglichen PostgreSQL-Dump für Immich um 02:30 Uhr ein
+  ansible.builtin.cron:
+    name: "Immich Daily DB Backup"
+    minute: "{{ immich_backup_minute }}"
+    hour: "{{ immich_backup_hour }}"
+    job: >
+      docker exec immich-db pg_dumpall --clean --if-exists --username=postgres |
+      gzip > {{ immich_backup_dir }}/immich-db-$(date +\%F).sql.gz &&
+      find {{ immich_backup_dir }} -name "*.sql.gz" -mtime +14 -delete
+
+- name: Starte Immich Stack
+  community.docker.docker_compose_v2:
+    project_src: "{{ immich_stack_dir }}"
+    state: present

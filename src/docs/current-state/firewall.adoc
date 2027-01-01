@@ -1,0 +1,46 @@
+= Aktuelle Firewall und Zonen
+:toc:
+
+== Quellen
+
+* UniFi-Export
+* `fw1.json` bis `fw10.json`
+* Zuordnung der UniFi-Zone-IDs
+
+== Zusammenfassung
+
+Die vorhandenen Regeln umfassen unter anderem DNS, DHCPv6, mDNS, RADIUS,
+WireGuard, TCP 443, Blocklisten und Hotspot-Portal-Verkehr.
+
+== Änderungs- und Prüfregeln
+
+Vor der Übernahme oder Änderung einer Regel sind mindestens zu dokumentieren:
+
+[cols="1,1"]
+|===
+|Feld |Beschreibung
+
+|ID
+|Eindeutige Regelkennung oder Verweis auf den UniFi-Export
+
+|Quelle/Ziel
+|Netz, Gerät, Zone oder Dienst
+
+|Protokoll/Port
+|Erlaubter oder blockierter Verkehr
+
+|Richtung
+|Verkehrsrichtung und Initiator
+
+|Zweck
+|Begründung der Regel
+
+|Test
+|Wie die Wirksamkeit geprüft wird
+|===
+
+== Ziel
+
+Die aktuelle Konfiguration wird nicht ungeprüft übernommen. Zielregeln werden
+aus den erforderlichen Kommunikationsbeziehungen abgeleitet und anschließend
+mit Positiv- und Negativtests geprüft.

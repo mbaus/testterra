@@ -1,0 +1,431 @@
+[
+  {
+    "id": "4088f657-5348-4d91-873c-a3ac97838041",
+    "enabled": true,
+    "name": "Allow DHCPv6",
+    "index": 30009,
+    "action": {
+      "type": "ALLOW",
+      "allowReturnTraffic": true
+    },
+    "source": {
+      "zoneId": "68744165-bb56-4936-a601-0afe5e1658f1",
+      "trafficFilter": {
+        "type": "PORT",
+        "portFilter": {
+          "type": "PORTS",
+          "matchOpposite": false,
+          "items": [
+            {
+              "type": "PORT_NUMBER",
+              "value": 547
+            }
+          ]
+        }
+      }
+    },
+    "destination": {
+      "zoneId": "ef488da9-5fd5-4c0a-b201-86397f0c7d59",
+      "trafficFilter": {
+        "type": "PORT",
+        "portFilter": {
+          "type": "PORTS",
+          "matchOpposite": false,
+          "items": [
+            {
+              "type": "PORT_NUMBER",
+              "value": 546
+            }
+          ]
+        }
+      }
+    },
+    "ipProtocolScope": {
+      "ipVersion": "IPV6",
+      "protocolFilter": {
+        "type": "NAMED_PROTOCOL",
+        "protocol": {
+          "name": "UDP"
+        },
+        "matchOpposite": false
+      }
+    },
+    "loggingEnabled": false,
+    "reportFlowEnabled": true,
+    "metadata": {
+      "origin": "SYSTEM_DEFINED",
+      "configurable": true
+    }
+  },
+  {
+    "id": "de4b8c99-fe42-42e3-8076-82d492ddaea1",
+    "enabled": true,
+    "name": "Allow Router Advertisements",
+    "index": 30010,
+    "action": {
+      "type": "ALLOW",
+      "allowReturnTraffic": true
+    },
+    "source": {
+      "zoneId": "68744165-bb56-4936-a601-0afe5e1658f1"
+    },
+    "destination": {
+      "zoneId": "ef488da9-5fd5-4c0a-b201-86397f0c7d59"
+    },
+    "ipProtocolScope": {
+      "ipVersion": "IPV6",
+      "protocolFilter": {
+        "type": "NAMED_PROTOCOL",
+        "protocol": {
+          "name": "ICMPV6"
+        },
+        "matchOpposite": false
+      }
+    },
+    "loggingEnabled": false,
+    "reportFlowEnabled": false,
+    "metadata": {
+      "origin": "SYSTEM_DEFINED",
+      "configurable": true
+    }
+  },
+  {
+    "id": "07e05f28-5b37-4529-b668-ee3b350c6d94",
+    "enabled": true,
+    "name": "Block All Traffic",
+    "index": 2147483647,
+    "action": {
+      "type": "BLOCK"
+    },
+    "source": {
+      "zoneId": "68744165-bb56-4936-a601-0afe5e1658f1"
+    },
+    "destination": {
+      "zoneId": "ef488da9-5fd5-4c0a-b201-86397f0c7d59"
+    },
+    "ipProtocolScope": {
+      "ipVersion": "IPV4_AND_IPV6"
+    },
+    "loggingEnabled": false,
+    "reportFlowEnabled": false,
+    "metadata": {
+      "origin": "SYSTEM_DEFINED",
+      "configurable": true
+    }
+  },
+  {
+    "id": "c1fb3205-7043-42aa-ba76-c41d323260d9",
+    "enabled": true,
+    "name": "Allow Return Traffic",
+    "index": 30000,
+    "action": {
+      "type": "ALLOW",
+      "allowReturnTraffic": true
+    },
+    "source": {
+      "zoneId": "68744165-bb56-4936-a601-0afe5e1658f1"
+    },
+    "destination": {
+      "zoneId": "a7f10ebc-26a9-41e0-96fa-bc663ecfe788"
+    },
+    "ipProtocolScope": {
+      "ipVersion": "IPV4_AND_IPV6"
+    },
+    "connectionStateFilter": [
+      "RELATED",
+      "ESTABLISHED"
+    ],
+    "loggingEnabled": false,
+    "reportFlowEnabled": false,
+    "metadata": {
+      "origin": "SYSTEM_DEFINED",
+      "configurable": true
+    }
+  },
+  {
+    "id": "83937003-c20a-45c7-a8bf-c181ceb850d5",
+    "enabled": true,
+    "name": "Block Invalid Traffic",
+    "index": 30001,
+    "action": {
+      "type": "BLOCK"
+    },
+    "source": {
+      "zoneId": "68744165-bb56-4936-a601-0afe5e1658f1"
+    },
+    "destination": {
+      "zoneId": "a7f10ebc-26a9-41e0-96fa-bc663ecfe788"
+    },
+    "ipProtocolScope": {
+      "ipVersion": "IPV4_AND_IPV6"
+    },
+    "connectionStateFilter": [
+      "INVALID"
+    ],
+    "loggingEnabled": false,
+    "reportFlowEnabled": false,
+    "metadata": {
+      "origin": "SYSTEM_DEFINED",
+      "configurable": true
+    }
+  },
+  {
+    "id": "78de1520-52cd-4e86-aa87-46c283d6999f",
+    "enabled": true,
+    "name": "Block All Traffic",
+    "index": 2147483647,
+    "action": {
+      "type": "BLOCK"
+    },
+    "source": {
+      "zoneId": "68744165-bb56-4936-a601-0afe5e1658f1"
+    },
+    "destination": {
+      "zoneId": "a7f10ebc-26a9-41e0-96fa-bc663ecfe788"
+    },
+    "ipProtocolScope": {
+      "ipVersion": "IPV4_AND_IPV6"
+    },
+    "loggingEnabled": false,
+    "reportFlowEnabled": false,
+    "metadata": {
+      "origin": "SYSTEM_DEFINED",
+      "configurable": true
+    }
+  },
+  {
+    "id": "45a7bbdc-61a6-404b-87d3-e3b5ca759e35",
+    "enabled": true,
+    "name": "Allow Return Traffic",
+    "index": 30000,
+    "action": {
+      "type": "ALLOW",
+      "allowReturnTraffic": true
+    },
+    "source": {
+      "zoneId": "68744165-bb56-4936-a601-0afe5e1658f1"
+    },
+    "destination": {
+      "zoneId": "6ab9b952-affb-4a6c-90db-4916a98d5e0a"
+    },
+    "ipProtocolScope": {
+      "ipVersion": "IPV4_AND_IPV6"
+    },
+    "connectionStateFilter": [
+      "RELATED",
+      "ESTABLISHED"
+    ],
+    "loggingEnabled": false,
+    "reportFlowEnabled": false,
+    "metadata": {
+      "origin": "SYSTEM_DEFINED",
+      "configurable": true
+    }
+  },
+  {
+    "id": "4b75198b-f31f-4e49-8274-b227a5c23125",
+    "enabled": true,
+    "name": "Block Invalid Traffic",
+    "index": 30001,
+    "action": {
+      "type": "BLOCK"
+    },
+    "source": {
+      "zoneId": "68744165-bb56-4936-a601-0afe5e1658f1"
+    },
+    "destination": {
+      "zoneId": "6ab9b952-affb-4a6c-90db-4916a98d5e0a"
+    },
+    "ipProtocolScope": {
+      "ipVersion": "IPV4_AND_IPV6"
+    },
+    "connectionStateFilter": [
+      "INVALID"
+    ],
+    "loggingEnabled": false,
+    "reportFlowEnabled": false,
+    "metadata": {
+      "origin": "SYSTEM_DEFINED",
+      "configurable": true
+    }
+  },
+  {
+    "id": "aaa1bd02-792e-4cfb-84b5-24cb86007915",
+    "enabled": true,
+    "name": "Block All Traffic",
+    "index": 2147483647,
+    "action": {
+      "type": "BLOCK"
+    },
+    "source": {
+      "zoneId": "68744165-bb56-4936-a601-0afe5e1658f1"
+    },
+    "destination": {
+      "zoneId": "6ab9b952-affb-4a6c-90db-4916a98d5e0a"
+    },
+    "ipProtocolScope": {
+      "ipVersion": "IPV4_AND_IPV6"
+    },
+    "loggingEnabled": false,
+    "reportFlowEnabled": false,
+    "metadata": {
+      "origin": "SYSTEM_DEFINED",
+      "configurable": true
+    }
+  },
+  {
+    "id": "8a683db9-cf83-4c99-93fa-f80fe7c291e4",
+    "enabled": true,
+    "name": "Allow Return Traffic",
+    "index": 30000,
+    "action": {
+      "type": "ALLOW",
+      "allowReturnTraffic": true
+    },
+    "source": {
+      "zoneId": "68744165-bb56-4936-a601-0afe5e1658f1"
+    },
+    "destination": {
+      "zoneId": "72a3309f-3dc6-4408-83c3-8aa8dba5b454"
+    },
+    "ipProtocolScope": {
+      "ipVersion": "IPV4_AND_IPV6"
+    },
+    "connectionStateFilter": [
+      "RELATED",
+      "ESTABLISHED"
+    ],
+    "loggingEnabled": false,
+    "reportFlowEnabled": false,
+    "metadata": {
+      "origin": "SYSTEM_DEFINED",
+      "configurable": true
+    }
+  },
+  {
+    "id": "21ad1c1c-e0c3-4902-bb7d-1d7943e0ec85",
+    "enabled": true,
+    "name": "Block Invalid Traffic",
+    "index": 30001,
+    "action": {
+      "type": "BLOCK"
+    },
+    "source": {
+      "zoneId": "68744165-bb56-4936-a601-0afe5e1658f1"
+    },
+    "destination": {
+      "zoneId": "72a3309f-3dc6-4408-83c3-8aa8dba5b454"
+    },
+    "ipProtocolScope": {
+      "ipVersion": "IPV4_AND_IPV6"
+    },
+    "connectionStateFilter": [
+      "INVALID"
+    ],
+    "loggingEnabled": false,
+    "reportFlowEnabled": false,
+    "metadata": {
+      "origin": "SYSTEM_DEFINED",
+      "configurable": true
+    }
+  },
+  {
+    "id": "517969f4-11f6-4f51-993d-6f462830bfc3",
+    "enabled": true,
+    "name": "Block All Traffic",
+    "index": 2147483647,
+    "action": {
+      "type": "BLOCK"
+    },
+    "source": {
+      "zoneId": "68744165-bb56-4936-a601-0afe5e1658f1"
+    },
+    "destination": {
+      "zoneId": "72a3309f-3dc6-4408-83c3-8aa8dba5b454"
+    },
+    "ipProtocolScope": {
+      "ipVersion": "IPV4_AND_IPV6"
+    },
+    "loggingEnabled": false,
+    "reportFlowEnabled": false,
+    "metadata": {
+      "origin": "SYSTEM_DEFINED",
+      "configurable": true
+    }
+  },
+  {
+    "id": "218dee8a-bcb6-41de-87cf-c8450e6fef68",
+    "enabled": true,
+    "name": "Allow All Traffic",
+    "index": 2147483647,
+    "action": {
+      "type": "ALLOW",
+      "allowReturnTraffic": true
+    },
+    "source": {
+      "zoneId": "ef488da9-5fd5-4c0a-b201-86397f0c7d59"
+    },
+    "destination": {
+      "zoneId": "cad0948d-9372-4afe-96d0-4dc42cd14de5"
+    },
+    "ipProtocolScope": {
+      "ipVersion": "IPV4_AND_IPV6"
+    },
+    "loggingEnabled": false,
+    "reportFlowEnabled": true,
+    "metadata": {
+      "origin": "SYSTEM_DEFINED",
+      "configurable": true
+    }
+  },
+  {
+    "id": "cf1904c1-6652-440c-a85c-71558ecb0ff0",
+    "enabled": true,
+    "name": "Allow All Traffic",
+    "index": 2147483647,
+    "action": {
+      "type": "ALLOW",
+      "allowReturnTraffic": true
+    },
+    "source": {
+      "zoneId": "ef488da9-5fd5-4c0a-b201-86397f0c7d59"
+    },
+    "destination": {
+      "zoneId": "68744165-bb56-4936-a601-0afe5e1658f1"
+    },
+    "ipProtocolScope": {
+      "ipVersion": "IPV4_AND_IPV6"
+    },
+    "loggingEnabled": false,
+    "reportFlowEnabled": true,
+    "metadata": {
+      "origin": "SYSTEM_DEFINED",
+      "configurable": true
+    }
+  },
+  {
+    "id": "4e9a101c-d9a7-441d-a65a-019f20d03d4a",
+    "enabled": true,
+    "name": "Allow All Traffic",
+    "index": 2147483647,
+    "action": {
+      "type": "ALLOW",
+      "allowReturnTraffic": true
+    },
+    "source": {
+      "zoneId": "ef488da9-5fd5-4c0a-b201-86397f0c7d59"
+    },
+    "destination": {
+      "zoneId": "a7f10ebc-26a9-41e0-96fa-bc663ecfe788"
+    },
+    "ipProtocolScope": {
+      "ipVersion": "IPV4_AND_IPV6"
+    },
+    "loggingEnabled": false,
+    "reportFlowEnabled": true,
+    "metadata": {
+      "origin": "SYSTEM_DEFINED",
+      "configurable": true
+    }
+  }
+]

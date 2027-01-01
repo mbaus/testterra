@@ -1,0 +1,81 @@
+flowchart TB
+    Internet((Internet))
+    UDM["UDM-SE<br/>Gateway, DHCP, DNS und Firewall"]
+    SW["USW Pro Max 16 PoE<br/>VLAN-Trunk zu Proxmox und Access Points"]
+
+    Internet --> UDM
+    UDM --> SW
+
+    SW --> V1
+    SW --> V20
+    SW --> V30
+    SW --> V40
+    SW --> V50
+    SW --> V60
+    SW --> V70
+    SW --> V80
+    SW --> V90
+    SW --> V100
+    SW --> V150
+
+    subgraph V1["VLAN 1 – Verwaltung · 10.20.10.0/24 · GW .1"]
+        H1["Honeypot · .2"]
+        PVE["Proxmox-Host<br/>Management"]
+        PBS["PBS VM 100<br/>Datastore auf tank"]
+        NAS["UGREEN NAS<br/>Zuordnung noch offen"]
+    end
+
+    subgraph V20["VLAN 20 – Doris · 10.20.20.0/24 · GW .1"]
+        H20["Honeypot · .2"]
+        DORIS["Doris-Geräte"]
+    end
+
+    subgraph V30["VLAN 30 – Martin · 10.20.30.0/24 · GW .1"]
+        H30["Honeypot · .2"]
+        MARTIN["Martin-Geräte"]
+    end
+
+    subgraph V40["VLAN 40 – Emilia · 10.20.40.0/24 · GW .1"]
+        H40["Honeypot · .2"]
+        EMILIA["Emilia-Geräte"]
+    end
+
+    subgraph V50["VLAN 50 – Büro · 10.20.50.0/24 · GW .1"]
+        H50["Honeypot · .2"]
+        OFFICE["Bürogeräte"]
+    end
+
+    subgraph V60["VLAN 60 – IoT · 10.20.60.0/24 · GW .1"]
+        H60["Honeypot · .2"]
+        IOT["Toni Box und weitere IoT-Geräte"]
+    end
+
+    subgraph V70["VLAN 70 – Telefonie · 10.20.70.0/24 · GW .1"]
+        H70["Honeypot · .2"]
+        FRITZ["FRITZ!Box 7590<br/>vorläufig weiter für DECT, AB und Fax"]
+    end
+
+    subgraph V80["VLAN 80 – Server · 10.20.80.0/24 · GW .1"]
+        H80["Honeypot · .2"]
+        VMS["Anwendungs-VMs und Container"]
+        MINI["Mini-PC · Ubuntu 26.04.1 LTS<br/>Ollama und zwei Überwachungsdienste"]
+    end
+
+    subgraph V90["VLAN 90 – Television · 10.20.90.0/24 · GW .1"]
+        H90["Honeypot · .2"]
+        TV["Fernseher"]
+    end
+
+    subgraph V100["VLAN 100 – Drucker · 10.20.100.0/24 · GW .1"]
+        H100["Honeypot · .2"]
+        PRINTERS["Drucker"]
+    end
+
+    subgraph V150["VLAN 150 – Gast · 10.20.150.0/24 · GW .1 (vorläufig)"]
+        H150["Honeypot · .2"]
+        GUESTS["Gast- und Kundengeräte"]
+    end
+
+    PVE -. "Nur erforderliche Backup-Verbindungen" .-> PBS
+    VMS -. "Gezielte Speicherzugriffe" .-> NAS
+    UDM -. "Geroutete Verbindungen nur nach Firewall-Freigabe" .-> V80

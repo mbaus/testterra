@@ -1,0 +1,54 @@
+= Sprintplan
+:toc:
+
+[cols="1,1,2,2"]
+|===
+
+|Sprint |Zeitraum |Schwerpunkt |Ergebnis
+
+|Vorlauf
+|20. Nov. – 15. Dez. 2026
+|Bestandsaufnahme, UniFi-Export-Auswertung, arc42/req42-Struktur
+|Dokumentierter Ist-Zustand und Zielbild-Entwurf
+
+|S0
+|16.–18. Dez. 2026
+|MVP festlegen, Risiken und Architekturentscheidungen (ADRs) priorisieren
+|Abgestimmter Umfang und Go/No-Go-Kriterien
+
+|S1
+|19.–23. Dez. 2026
+|VLAN-Plan (`10.20.0.0/16`), DHCP/Split-Horizon-DNS, Firewall-Zonen, PBS-Restore-Test
+|Netzwerktest und verifizierter PBS-Restore-Nachweis
+
+|S2
+|24.–31. Dez. 2026
+|VS Code DevContainer, Terraform (`Proxmox` + `UniFi`), Ansible-Rollen (`step-ca`, `Caddy` DMZ/Intern) und Basis-VMs
+|Reproduzierbare IaC-Pipeline, aktive PKI/Proxies und abgenommener MVP-Umfang
+
+|S3
+|4.–15. Jan. 2027
+|Rollout & Migration der Dienste in zwei Wellen: +
+1. `Vaultwarden`, `Mailcow`, `Nextcloud/Collabora`, `Paperless-ngx` +
+2. `Immich`, `n8n`, `Forgejo`, `Jenkins`, `Mini-PC (KI-RAG & Monitoring)`
+|Funktionstests, konsistente `pg_dump`-Backups und Mail-/RAG-Integrationen je Dienst
+
+|S4
+|18.–29. Jan. 2027
+|Stabilisierung, kontrollierte Aktivierung des `dmz-caddy` (mTLS-Tests), Restore-Proben und Nutzerabnahme
+|Go/No-Go je Dienst und freigegebene DMZ-Firewall-Regeln
+
+|S5
+|1.–12. Feb. 2027
+|Altdienste kontrolliert abschalten und Betriebsdokumentation (`docToolchain`) abschließen
+|Abschaltfreigaben und vollständige Betriebsübergabe
+|===
+
+== Sprint-Abschluss
+
+Ein Sprint gilt erst als abgeschlossen, wenn:
+
+* seine Akzeptanzkriterien geprüft sind
+* Ergebnisse in Git (Forgejo) dokumentiert sind
+* Risiken und Abweichungen aktualisiert sind
+* Auswirkungen auf nachfolgende Arbeiten geprüft sind

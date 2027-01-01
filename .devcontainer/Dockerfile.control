@@ -1,0 +1,35 @@
+FROM hashicorp/terraform:1.10 AS terraform
+FROM smallstep/step-cli:latest AS stepcli
+
+FROM ubuntu:24.04
+
+ENV DEBIAN_FRONTEND=noninteractive \
+    PIP_BREAK_SYSTEM_PACKAGES=1 \
+    ANSIBLE_FORCE_COLOR=true \
+    LANG=C.UTF-8 \
+    LC_ALL=C.UTF-8
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    ca-certificates curl git openssh-client jq vim locales python3 python3-pip dnsutils \
+    && locale-gen de_DE.UTF-8 en_US.UTF-8 \
+    && rm -rf /var/lib/apt/lists/*
+
+# Terraform und step-cli direkt aus den offiziellen Images kopieren (arm64 & amd64 nativ!)
+COPY --from=terraform /bin/terraform /usr/local/bin/terraform
+COPY --from=stepcli /usr/local/bin/step /usr/local/bin/step
+
+# Komplettes Ansible-Paket inkl. community.general, community.docker & ansible.posix über PyPI installieren
+RUN pip3 install --no-cache-dir "ansible>=10.0,<11.0" jmespath netaddr
+
+ Ansible-Lint über pip (oder pipx) installieren
+RUN pipx install --no-cache-dir --break-system-packages ansible-lint
+
+# Prettier über npm installieren (falls Node.js bereits im DevContainer ist)
+RUN npm install -g prettier
+
+# Zusätzliche Galaxy-Collections dauerhaft systemweit in den Container installieren
+COPY src/main/ansible/requirements.yml /tmp/requirements.yml
+RUN ansible-galaxy collection install -r /tmp/requirements.yml -p /usr/share/ansible/collections \
+    && rm /tmp/requirements.yml
+
+WORKDIR /workspaces/infrastructure

@@ -1,0 +1,101 @@
+- name: Check required volume settings
+  ansible.builtin.assert:
+    that:
+      - storage_volume.serial is defined
+      - storage_volume.mountpoint is defined
+      - storage_volume.name is defined
+
+- name: Find block device by its exact serial
+  ansible.builtin.shell: |
+    set -o pipefail
+    lsblk -dnpo NAME,SERIAL,TYPE |
+      awk -v wanted="{{ storage_volume.serial }}" '$2 == wanted && $3 == "disk" { print $1 }'
+  args:
+    executable: /bin/bash
+  register: storage_device_match
+  changed_when: false
+  become: true
+
+- name: Require exactly one matching disk
+  ansible.builtin.assert:
+    that:
+      - storage_device_match.stdout_lines | length == 1
+    fail_msg: >-
+      Für Seriennummer {{ storage_volume.serial }} wurde nicht genau eine Disk gefunden. Treffer: {{ storage_device_match.stdout_lines | join(', ') }}. Es wird nichts formatiert.
+
+- name: Save matched device path
+  ansible.builtin.set_fact:
+    storage_device: "{{ storage_device_match.stdout_lines[0] }}"
+
+- name: Check for an existing filesystem
+  ansible.builtin.command:
+    argv:
+      - blkid
+      - -p
+      - -o
+      - value
+      - -s
+      - TYPE
+      - "{{ storage_device }}"
+  register: storage_existing_fs
+  changed_when: false
+  failed_when: storage_existing_fs.rc not in [0, 2]
+  become: true
+
+- name: Refuse to format a blank disk without explicit approval
+  ansible.builtin.assert:
+    that:
+      - storage_existing_fs.rc == 0 or (storage_allow_initial_format | default(false) | bool)
+    fail_msg: >-
+      Auf {{ storage_device }} ({{ storage_volume.serial }}) wurde kein Dateisystem erkannt. Formatieren ist standardmäßig gesperrt. Nur nach Prüfung, dass es die richtige und leere Disk ist, den ersten Lauf mit storage_allow_initial_format=true starten.
+
+- name: Refuse unexpected existing filesystem type
+  ansible.builtin.assert:
+    that:
+      - storage_existing_fs.rc != 0 or storage_existing_fs.stdout | trim == (storage_volume.filesystem | default('ext4'))
+    fail_msg: >-
+      Unerwartetes Dateisystem auf {{ storage_device }} ({{ storage_existing_fs.stdout | trim }} statt {{ storage_volume.filesystem | default('ext4') }}).
+
+- name: Create filesystem on blank disk only
+  community.general.filesystem:
+    dev: "{{ storage_device }}"
+    fstype: "{{ storage_volume.filesystem | default('ext4') }}"
+  when: storage_existing_fs.rc == 2
+  become: true
+
+- name: Read filesystem UUID
+  ansible.builtin.command:
+    argv:
+      - blkid
+      - -o
+      - value
+      - -s
+      - UUID
+      - "{{ storage_device }}"
+  register: storage_uuid
+  changed_when: false
+  become: true
+
+- name: Require filesystem UUID
+  ansible.builtin.assert:
+    that:
+    - storage_uuid.stdout | trim | length > 0
+    fail_msg: "Kein UUID für {{ storage_device }} ermittelt."
+
+- name: Create mountpoint
+  ansible.builtin.file:
+    path: "{{ storage_volume.mountpoint }}"
+    state: directory
+    owner: "{{ storage_volume.owner | default('root') }}"
+    group: "{{ storage_volume.group | default('root') }}"
+    mode: "{{ storage_volume.mode | default('0750') }}"
+  become: true
+
+- name: Mount filesystem persistently by UUID
+  ansible.posix.mount:
+    path: "{{ storage_volume.mountpoint }}"
+    src: "UUID={{ storage_uuid.stdout | trim }}"
+    fstype: "{{ storage_volume.filesystem | default('ext4') }}"
+    opts: defaults
+    state: mounted
+  become: true

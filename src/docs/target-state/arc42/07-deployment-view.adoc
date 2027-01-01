@@ -1,0 +1,75 @@
+= 7. Verteilungssicht
+:toc:
+
+== Physische Systeme & Hypervisor
+
+* **Proxmox-Host (`10.20.10.75`):** UGREEN DXP4800 Plus (`DXP4800PRO-RING`)
+** Systemdatenträger (`local-zfs`): ZFS-Mirror, 2 × 1-TB-M.2-SSDs (OS-Disks der VMs)
+** Datenspeicher (`Tank`): 4 × 8-TB-HDD, ZFS RAIDZ2 (`/srv/data` & `/srv/backups` der VMs sowie PBS-Datastore)
+* **Mini-PC (`10.20.80.50`):** Physischer Host, Ubuntu Server 26.04.1 LTS (Ollama, Open WebUI, Prometheus, Grafana, PVE-Exporter)
+* **UniFi-Gateway (`10.20.10.1`):** UDM-SE (Dual-WAN: Port 9 O2 DSL via DrayTek Vigor 167 + Port 1 O2 5G/LTE Backup) + USW Pro Max 16 PoE + U6+ AP
+* **FRITZ!Box 7590:** Vorübergehend im VLAN 70 als DECT-/Telefonie-Gateway
+
+== Ziel-VLANs (`10.20.0.0/16`)
+
+[cols="1,1,1,2"]
+|===
+
+|VLAN |Name |Subnetz |Bekannte Zuordnung
+
+|1 (untagged)
+|Management
+|`10.20.10.0/24`
+|UDM-SE (`.1`), `step-ca` VM 150 (`.30`), Proxmox (`.75`), PBS VM 100 (`.100`)
+
+|20–40
+|Reserviert
+|`10.20.20–40.0/24`
+|TODO (für künftige Segmentierung reserviert)
+
+|50
+|Office
+|`10.20.50.0/24`
+|Workstations, Laptops & Smartphones (inkl. mTLS-Client-Zertifikate)
+
+|60
+|IoT
+|`10.20.60.0/24`
+|Smart-Home & IoT-Geräte (z. B. Toniebox), isoliert
+
+|70
+|Telephony
+|`10.20.70.0/24`
+|FRITZ!Box 7590 (Übergangsbetrieb)
+
+|80
+|Server
+|`10.20.80.0/24`
+|`internal-caddy` VM 160 (`.10`), App-VMs 200–207 (`.20–.27`), Mini-PC (`.50`)
+
+|85
+|DMZ
+|`10.20.85.0/24`
+|`dmz-caddy` VM 165 (`.10`), strikt isoliert
+
+|90
+|Television
+|`10.20.90.0/24`
+|Fernseh- und Streaminggeräte
+
+|100
+|Printer
+|`10.20.100.0/24`
+|Netzwerkdrucker und Scanner
+
+|150
+|Guest
+|`10.20.150.0/24`
+|Gastgeräte (Client-Isolation, im LTE-Fallback gesperrt)
+|===
+
+== Konkrete IP- und VM-Zuordnung (Single Source of Truth)
+
+Die festen IP-Reservierungen und VM-Zuordnungen werden direkt aus Terraform generiert:
+
+include::../../generated/ip_table.adoc[]

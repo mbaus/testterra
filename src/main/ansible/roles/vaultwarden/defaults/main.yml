@@ -1,0 +1,12 @@
+---
+vaultwarden_stack_dir: /opt/stacks/vaultwarden
+vaultwarden_data_dir: /srv/data/vaultwarden
+vaultwarden_backup_dir: /srv/backups/vaultwarden
+vaultwarden_backup_hour: "3"
+vaultwarden_backup_minute: "30"
+
+vaultwarden_fqdn: "vault.{{ domain_name | default('dacomb.org') }}"
+vaultwarden_signups_allowed: "false" # True nur wenn es um die Ersteinrichtung geht.
+vaultwarden_invitations_allowed: "true"
+vaultwarden_smtp_host: "mail.{{ domain_name | default('dacomb.org') }}"
+vaultwarden_smtp_from: "vault@{{ domain_name | default('dacomb.org') }}"

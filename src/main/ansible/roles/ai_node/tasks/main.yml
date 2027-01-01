@@ -1,0 +1,49 @@
+# roles/ai_node/tasks/main.yml
+---
+- name: Verzeichnisse für Lokale KI anlegen
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: directory
+    mode: "0755"
+  loop:
+    - /opt/ai-stack
+    - /srv/data/ollama
+    - /srv/data/open-webui
+
+- name: Docker Compose für Ollama & Open WebUI bereitstellen
+  ansible.builtin.copy:
+    dest: /opt/ai-stack/docker-compose.yml
+    mode: "0644"
+    content: |
+      services:
+        ollama:
+          image: ollama/ollama:latest
+          container_name: ollama
+          restart: unless-stopped
+          volumes:
+            - /srv/data/ollama:/root/.ollama
+          networks:
+            - proxy_net
+
+        open-webui:
+          image: ghcr.io/open-webui/open-webui:main
+          container_name: open-webui
+          restart: unless-stopped
+          environment:
+            - OLLAMA_BASE_URL=http://ollama:11434
+            - WEBUI_AUTH=true
+          volumes:
+            - /srv/data/open-webui:/app/backend/data
+          depends_on:
+            - ollama
+          networks:
+            - proxy_net
+
+      networks:
+        proxy_net:
+          external: true
+
+- name: AI-Stack starten
+  community.docker.docker_compose_v2:
+    project_src: /opt/ai-stack
+    state: present

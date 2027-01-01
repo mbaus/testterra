@@ -1,0 +1,32 @@
+= 9. Architekturentscheidungen
+:toc:
+
+Das vollständige Entscheidungsregister (ADR-001 bis ADR-015) inklusive Status und nächsten Schritten wird zentral unter `project/decisions.adoc` gepflegt. Nachfolgend sind die tragenden Architektur-Grundsatzentscheidungen dokumentiert:
+
+== ADR-001 & ADR-002: Deklaratives IaC mit Terraform (`Proxmox` + `UniFi`) und Ansible
+
+* *Status:* Beschlossen
+* *Entscheidung:* Terraform (`bpg/proxmox` & `filipowm/unifi`) verwaltet VMs, DHCP-Reservierungen und Split-Horizon-DNS-Einträge aus einer zentralen `terraform.tfvars` und generiert das Ansible-Inventory sowie die Doku-IP-Tabelle. Ansible konfiguriert Betriebssysteme und Container-Stacks aus einem VS Code DevContainer (`Dockerfile.control`).
+* *Begründung:* Reproduzierbarkeit, Vermeidung von Konfigurationsdrift und Unabhängigkeit von lokalen macOS-Paketversionen.
+
+== ADR-003 & ADR-004: Zweistufiger Caddy-Proxy & Split-Horizon DNS (`dacomb.org`)
+
+* *Status:* Beschlossen (ersetzt die ursprüngliche Traefik-Planung)
+* *Entscheidung:* Einsatz von **Caddy** als DMZ-Proxy (`VLAN 85`, Let's Encrypt), Internal-Proxy (`VLAN 80`, Step-CA ACME) und lokalem Sidecar auf jeder App-VM, kombiniert mit Split-Horizon DNS auf der UDM-SE.
+* *Begründung:* Native ACME-Unterstützung für `step-ca`, einfache Konfiguration von `mTLS` (`require_and_verify`), durchgehende Ende-zu-Ende-Verschlüsselung und einheitliche URLs innen wie außen ohne Hairpin-NAT.
+
+== ADR-010 & ADR-011: Step-CA (OSS) mit Kurzzeit-Zertifikaten und mTLS
+
+* *Status:* Beschlossen
+* *Entscheidung:* Betrieb einer zweistufigen internen PKI (`Dacomb Root CA` offline + `Intermediate CA` aktiv) mit kurzen Zertifikatslaufzeiten (24h–168h) sowie mTLS-Pflicht für `vault.dacomb.org` und `paperless.dacomb.org`.
+* *Begründung:* Kompensiert das fehlende OCSP in `step-ca` (OSS) durch automatische, kurzzyklische ACME-Erneuerung und schützt kritische Endpunkte kryptografisch.
+
+== ADR-012 bis ADR-015: Einheitliche Datenplattform (PostgreSQL 16), Mailcow & Lokale KI
+
+* *Status:* Beschlossen
+* *Entscheidung:* Standardisierung auf **PostgreSQL 16** für alle Applikationen (außer Mailcow/MariaDB), Co-Hosting von Collabora auf der Nextcloud-VM (VM 200), Einsatz von **Mailcow** (VM 204) für `dacomb.org`/`.de`/GMX/Web.de sowie Auslagerung von **Ollama/Open WebUI (RAG)** und **Prometheus/Grafana** auf den physischen Ubuntu-26.04-Mini-PC.
+* *Begründung:* Konsistente `pg_dump`-Backups, hohe lokale Performance zwischen Nextcloud und Collabora, langzeitstabile Maildir-Archivierung und unabhängiges Infrastruktur-Monitoring außerhalb des Hypervisors.
+
+== Übersicht aller Architekturentscheidungen
+
+include::../../project/decisions.adoc[lines=4..-1]

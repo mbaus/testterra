@@ -1,0 +1,58 @@
+= Aktuelle Dienste
+:toc:
+
+== Zweck
+
+Diese Datei erfasst, welche Dienste derzeit tatsächlich genutzt werden, wo
+sie betrieben werden, welche Daten sie enthalten und wie eine Migration
+abgesichert werden muss.
+
+== Dienstinventar
+
+[cols="1,1,1,1,1"]
+|===
+|Dienst |Ist-Stand |Datenumfang |Abhängigkeiten |Migrationsstatus
+
+|Nextcloud
+|TODO
+|TODO
+|DNS, TLS, Storage
+|Nicht gestartet
+
+|Mail
+|TODO
+|TODO
+|DNS, Mail-DNS, externe Erreichbarkeit
+|Anforderungen offen
+
+|Telefonie
+|FRITZ!Box 7590 vorhanden
+|Konfiguration und Ansagen prüfen
+|VLAN 70, Telefonieanbieter
+|Vorläufig beibehalten
+
+|Weitere Dienste
+|TODO
+|TODO
+|TODO
+|Nicht bewertet
+|===
+
+== Vor einer Migration zu erfassen
+
+Für jeden Dienst:
+
+* Verantwortliche Person und Nutzerkreis
+* Datenstand und Datenvolumen
+* Authentifizierung und Berechtigungen
+* externe Abhängigkeiten
+* DNS-Namen und Zertifikate
+* Backup- und Restore-Verfahren
+* Testfälle und Rückfallplan
+* geplanter Abschalttermin des Altdienstes
+
+== Offene Punkte
+
+* Für jeden Dienst den tatsächlichen Ist-Betrieb und Datenbestand erfassen.
+* Priorität und Migrationswelle festlegen.
+* Mail- und Telefonieanforderungen gesondert spezifizieren.

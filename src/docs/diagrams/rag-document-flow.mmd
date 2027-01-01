@@ -1,0 +1,21 @@
+sequenceDiagram
+    autonumber
+    actor Ext as Externer Absender
+    participant Mail as Mailcow (VM 204)<br/>mail.dacomb.org
+    participant PL as Paperless-ngx (VM 202)<br/>paperless.dacomb.org
+    participant N8N as n8n (VM 201)<br/>n8n.dacomb.org
+    participant AI as Ollama / Mini-PC<br/>ai.dacomb.org
+    participant NC as Nextcloud (VM 200)<br/>cloud.dacomb.org
+    participant WebUI as Open WebUI (Mini-PC)<br/>ai.dacomb.org
+
+    Ext->>Mail: Sendet Rechnung / Dokument (PDF)
+    Note over Mail: Sieve-Filter kopiert Beleg<br/>in Ordner "Paperless" + Maildir-Archiv
+    PL->>Mail: Holt Beleg per IMAPS (Port 993) ab
+    PL->>PL: OCR (Tika/Gotenberg) & Indizierung
+    PL->>N8N: Webhook / API-Trigger (Neues Dokument)
+    N8N->>PL: Lädt extrahierten Dokumententext (HTTPS)
+    N8N->>AI: Sendet Text zur Zusammenfassung & Verschlagwortung
+    AI-->>N8N: Strukturierte Zusammenfassung (Markdown)
+    N8N->>NC: Speichert Zusammenfassung via WebDAV in /Wissensbasis/
+    WebUI->>NC: Synchronisiert /Wissensbasis/ (WebDAV + Step-CA TLS)
+    Note over WebUI: Dokument steht sofort für<br/>lokale RAG-Chatabfragen bereit

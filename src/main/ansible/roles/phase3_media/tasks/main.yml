@@ -1,0 +1,64 @@
+# roles/phase3_media/tasks/main.yml
+---
+- name: Verzeichnisse für Medien-Evaluation anlegen
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: directory
+    mode: "0755"
+  loop:
+    - /opt/stacks/phase3-media
+    - /srv/data/jellyfin/config
+    - /srv/data/jellyfin/cache
+    - /srv/data/navidrome/data
+    - /srv/data/media/movies
+    - /srv/data/media/music
+
+- name: docker-compose.yml für Jellyfin & Navidrome schreiben
+  ansible.builtin.copy:
+    dest: /opt/stacks/phase3-media/docker-compose.yml
+    mode: "0644"
+    content: |
+      services:
+        jellyfin:
+          image: jellyfin/jellyfin:latest
+          container_name: jellyfin
+          profiles: ["jellyfin"]
+          restart: unless-stopped
+          environment:
+            - TZ=Europe/Berlin
+          volumes:
+            - /srv/data/jellyfin/config:/config
+            - /srv/data/jellyfin/cache:/cache
+            - /srv/data/media/movies:/media/movies:ro
+            - /srv/data/media/music:/media/music:ro
+          networks:
+            - proxy_net
+          security_opt:
+            - no-new-privileges:true
+
+        navidrome:
+          image: deluan/navidrome:latest
+          container_name: navidrome
+          profiles: ["navidrome"]
+          restart: unless-stopped
+          environment:
+            ND_SCANSCHEDULE: 1h
+            ND_LOGLEVEL: info
+            ND_BASEURL: "https://dacomb.org"
+          volumes:
+            - /srv/data/navidrome/data:/data
+            - /srv/data/media/music:/music:ro
+          networks:
+            - proxy_net
+          security_opt:
+            - no-new-privileges:true
+
+      networks:
+        proxy_net:
+          external: true
+
+- name: Gewünschte Medienserver-Profile starten (einzeln oder parallel)
+  community.docker.docker_compose_v2:
+    project_src: /opt/stacks/phase3-media
+    profiles: "{{ phase3_media_profiles | default(['jellyfin', 'navidrome']) }}"
+    state: present

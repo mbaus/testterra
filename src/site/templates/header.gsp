@@ -38,6 +38,7 @@
         rel="stylesheet">
     <link href="${content.rootpath}css/asciidoctor.css" rel="stylesheet">
     <link href="${content.rootpath}css/prettify.css" rel="stylesheet">
+    <link href="${content.rootpath}css/theme-v4.css" rel="stylesheet">
 
     <!-- favicon generated with https://www.favicon-generator.org/ -->
     <link rel="shortcut icon" href="${content.rootpath}favicon.ico">
@@ -208,4 +209,55 @@
             transform: translateY(-50%) translateX(-120%) rotate(90deg);
         }
     </style>
+
+    <!-- docToolchain v4 theme overlay — self-hosted fonts (no Google CDN) -->
+    <link href="${content.rootpath}css/fonts.css" rel="stylesheet">
+    <link href="${content.rootpath}css/doctoolchain-v4.css" rel="stylesheet">
+
+    <!-- brand customization from docToolchainConfig.groovy (microsite.color* / microsite.font*) -->
+    <!-- dtc:theme-config:start -->
+    <% if (config.site_fontCssUrl) { %>
+    <link href="${config.site_fontCssUrl}" rel="stylesheet">
+    <% } %>
+    <%
+        def themeOverrides = [
+            '--g-600'   : config.site_colorPrimary,
+            '--teal'    : config.site_colorPrimary,
+            '--g-800'   : config.site_colorPrimaryDark,
+            '--g-700'   : config.site_colorLink,
+            '--cyan'    : config.site_colorLink,
+            '--dtc-ink' : config.site_colorInk,
+            '--dtc-bg'  : config.site_colorBackground,
+            '--dtc-card': config.site_colorCard,
+            '--dtc-head': config.site_fontHeading,
+            '--dtc-font': config.site_fontBody,
+            '--dtc-mono': config.site_fontMono,
+        ].findAll { k, v -> v }
+        if (themeOverrides) {
+    %>
+    <style id="dtc-theme-config">
+    :root {
+<% themeOverrides.each { name, value -> %>        ${name}: ${value};
+<% } %>    }
+    </style>
+    <% } %>
+    <!-- dtc:theme-config:end -->
+    <!-- optional theme stylesheet, loaded last; scope rules per page type with [data-dtc-type=...] -->
+    <!-- dtc:site-extra:start -->
+    <% if (config.sourceFolder && new File(config.sourceFolder, 'assets/css/site-extra.css').exists()) { %>
+    <link href="${content.rootpath}css/site-extra.css" rel="stylesheet">
+    <% } %>
+    <!-- dtc:site-extra:end -->
+    <script>
+        // apply persisted colour scheme before first paint (no flash)
+        (function () {
+            try {
+                var t = localStorage.getItem('dtc-theme');
+                if (!t) {
+                    t = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+                }
+                document.documentElement.setAttribute('data-theme', t);
+            } catch (e) {}
+        })();
+    </script>
 </head>

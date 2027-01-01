@@ -1,0 +1,68 @@
+= Aktueller Netzwerkzustand
+:toc:
+
+== Überblick
+
+Die bestehende UniFi-Konfiguration wurde exportiert und ausgewertet.
+Firewall-Dateien `fw1.json` bis `fw10.json` wurden verarbeitet und die
+Firewall-Regeln sowie Zone-IDs zugeordnet.
+
+== Bekannte Infrastrukturadressen
+
+[cols="1,2,2"]
+|===
+|System |DNS-Name |Bekannte Adresse
+
+|Proxmox
+|`proxmox.home.dacomb.org`
+|`192.168.30.2`
+
+|PBS
+|`pbs.home.dacomb.org`
+|`192.168.30.3`
+
+|U6+
+|—
+|`192.168.1.36`
+
+|USW Pro Max 16 PoE
+|—
+|`192.168.1.233`
+|===
+
+== UniFi-Zonen
+
+Die bekannten Zonen sind:
+
+* Internal
+* External
+* Gateway
+* Vpn
+* Hotspot
+* Dmz
+
+== Firewall-Bestand
+
+In den exportierten Regeln finden sich unter anderem Regeln für:
+
+* IPv4- und IPv6-Blocklisten
+* WireGuard, UDP 51820
+* TCP 443
+* DHCPv6
+* mDNS, UDP 5353
+* DNS, TCP/UDP 53
+* RADIUS, UDP 1812/1813
+* Hotspot-Portal-Ports
+
+[WARNING]
+====
+Die Liste ist eine Zusammenfassung der ausgewerteten Regeln. Vor Änderungen
+müssen Regelrichtung, Quelle, Ziel, Protokoll, Zone und tatsächliche
+Wirksamkeit am Gerät geprüft werden.
+====
+
+== Offene Punkte
+
+* Managementzugang zum DrayTek Vigor 165
+* endgültige Zuordnung der physischen Ports und VLAN-Trunks
+* Abgleich der bestehenden Netze mit dem Zielnetz `10.20.0.0/16`

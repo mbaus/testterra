@@ -1,0 +1,14 @@
+[
+    {
+        "type": "IPV4_ADDRESSES",
+        "id": "188ecd70-d82e-4583-9093-961412e0178e",
+        "name": "v64 Blocklist v4",
+        "items": []
+    },
+    {
+        "type": "IPV6_ADDRESSES",
+        "id": "359bbf5d-831e-45f4-8f0a-0b9559c7d757",
+        "name": "v64 Blocklist v6",
+        "items": []
+    }
+]

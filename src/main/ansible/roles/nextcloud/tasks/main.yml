@@ -1,0 +1,110 @@
+---
+- name: Erstelle Verzeichnisse für Nextcloud & Backups
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: directory
+    owner: "33" # www-data im Nextcloud-Container
+    group: "33"
+    mode: "0750"
+  loop:
+    - "{{ nextcloud_data_dir }}/html"
+    - "{{ nextcloud_data_dir }}/data"
+    - "{{ nextcloud_backup_dir }}"
+
+- name: Erstelle Stack- und DB-Verzeichnisse
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: directory
+    owner: root
+    group: root
+    mode: "0750"
+  loop:
+    - "{{ nextcloud_stack_dir }}"
+    - "{{ nextcloud_data_dir }}/db"
+
+
+- name: Erstelle Stack-Verzeichnis
+  ansible.builtin.file:
+    path: "{{ nextcloud_stack_dir }}"
+    state: directory
+    owner: root
+    group: root
+    mode: "0750"
+
+- name: Erstelle PostgreSQL-Datenverzeichnis (UID 70 für postgres:16-alpine)
+  ansible.builtin.file:
+    path: "{{ nextcloud_data_dir }}/db"
+    state: directory
+    owner: "70"
+    group: "70"
+    mode: "0700"
+
+
+
+- name: Schreibe docker-compose.yml für Nextcloud + Collabora
+  ansible.builtin.template:
+    src: docker-compose.yml.j2
+    dest: "{{ nextcloud_stack_dir }}/docker-compose.yml"
+    mode: "0600"
+  notify: Restart nextcloud
+
+- name: Erstelle konsistentes Backup-Skript für Nextcloud
+  ansible.builtin.copy:
+    dest: /usr/local/bin/backup-nextcloud.sh
+    mode: "0700"
+    content: |
+      #!/usr/bin/env bash
+      set -euo pipefail
+      DATE=$(date +%F)
+      DEST="{{ nextcloud_backup_dir }}/${DATE}"
+      mkdir -p "${DEST}"
+      docker exec -u www-data nextcloud php occ maintenance:mode --on
+      trap 'docker exec -u www-data nextcloud php occ maintenance:mode --off' EXIT
+      docker exec nextcloud-db pg_dump -U nextcloud -Fc nextcloud > "${DEST}/nextcloud-db.dump"
+      tar -czf "${DEST}/nextcloud-config.tar.gz" -C "{{ nextcloud_data_dir }}/html" config
+      find "{{ nextcloud_backup_dir }}" -mindepth 1 -maxdepth 1 -type d -mtime +14 -exec rm -rf {} +
+
+- name: Richte täglichen Backup-Cronjob um 01:30 Uhr ein
+  ansible.builtin.cron:
+    name: "Nextcloud Daily Consistent Backup"
+    minute: "{{ nextcloud_backup_minute }}"
+    hour: "{{ nextcloud_backup_hour }}"
+    job: "/usr/local/bin/backup-nextcloud.sh >/var/log/nextcloud-backup.log 2>&1"
+
+- name: Starte Nextcloud + Collabora Stack
+  community.docker.docker_compose_v2:
+    project_src: "{{ nextcloud_stack_dir }}"
+    state: present
+
+- name: Step-CA Root-Zertifikat in Nextcloud-Container kopieren
+  ansible.builtin.command: docker cp /usr/local/share/ca-certificates/step_root_ca.crt cloud:/tmp/step_root_ca.crt
+  changed_when: false
+
+- name: Step-CA Root-Zertifikat in Nextcloud Trust-Store importieren
+  ansible.builtin.command: docker exec -u www-data cloud php occ security:certificates:import /tmp/step_root_ca.crt
+  register: nc_cert_import
+  changed_when: "'imported' in nc_cert_import.stdout"
+  failed_when:
+    - nc_cert_import.rc != 0
+    - "'already' not in nc_cert_import.stderr"
+
+- name: Step-CA Root-Zertifikat in System-Trust-Store des Nextcloud-Containers übernehmen
+  ansible.builtin.command: docker exec cloud update-ca-certificates
+  changed_when: false
+
+- name: Nextcloud Reverse-Proxy, Local-Access und Mailcow-SMTP per occ konfigurieren
+  ansible.builtin.command: "docker exec -u www-data cloud php occ {{ item }}"
+  loop:
+    - "config:system:set overwriteprotocol --value='https'"
+    - "config:system:set overwritehost --value='cloud.{{ domain_name }}'"
+    - "config:system:set overwrite.cli.url --value='https://cloud.{{ domain_name }}'"
+    - "config:system:set allow_local_remote_servers --value=true --type=boolean"
+    - "config:system:set mail_smtpmode --value='smtp'"
+    - "config:system:set mail_smtphost --value='mail.{{ domain_name }}'"
+    - "config:system:set mail_smtpport --value=587 --type=integer"
+    - "config:system:set mail_smtpauth --value=true --type=boolean"
+    - "config:system:set mail_from_address --value='noreply'"
+    - "config:system:set mail_domain --value='{{ domain_name }}'"
+    - "config:system:set mail_smtpname --value='noreply@{{ domain_name }}'"
+    - "config:system:set mail_smtppassword --value='{{ vault_mailcow_noreply_pass }}'"
+  changed_when: false

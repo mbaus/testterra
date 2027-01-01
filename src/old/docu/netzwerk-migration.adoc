@@ -1,0 +1,340 @@
+= Netzwerk-Migration und VLAN-Planung
+:toc:
+:toclevels: 3
+:sectnums:
+
+== Zweck
+
+Dieses Dokument beschreibt den aktuellen Plan zur Migration des Heimnetzes auf
+eine VLAN-Struktur mit getrennten Netzen für Infrastruktur, Server, Clients,
+IoT-Geräte und Gäste.
+
+Die Dokumentation ist als Startpunkt für die spätere Veröffentlichung im Wiki
+über docToolchain gedacht. Tatsächlich konfigurierte Werte müssen in der
+begleitenden CSV-Erfassung dokumentiert und nach jeder Änderung geprüft werden.
+
+== Status und Konventionen
+
+[cols="1,3"]
+|===
+|Stand |Planungsstand zum Zeitpunkt der Erstellung
+|Status |In Vorbereitung; VLAN-Zuordnung und Subnetze sind noch nicht vollständig festgelegt
+|Vorläufige Namen |`N_` oder `NEU_` können verwendet werden, um neue Netzwerke von bestehenden zu unterscheiden
+|Adressraum |`10.99.0.0/16` ist als neuer interner Adressraum vorgeschlagen, aber noch nicht abschließend bestätigt
+|Werte in diesem Dokument |Beispiele sind als Vorschläge gekennzeichnet und keine bestätigte Konfiguration
+|===
+
+== Bekannte Ausgangslage
+
+* Die meisten Geräte verwenden derzeit effektiv Netze aus `192.168.178.0/24`.
+* Für Telefonie und Fax wird die Fritzbox im Netz `192.168.5.0/24` verwendet.
+* Ein Mobiltelefon wurde testweise über eine PPSK mit dem Produktiv-VLAN verbunden
+  und erhielt laut UDM-SE die Adresse `192.168.10.34`.
+* Der HP ENVY 6400 All-in-One ist per WLAN verbunden.
+* Die Drucker-Webseite ist aus dem eigenen Netz erreichbar.
+* AirPrint funktioniert, wenn Mobilgerät und Drucker im selben Netz sind.
+* Nach Ergänzung des zuvor fehlenden VLANs im mDNS-Eintrag funktioniert das
+  Drucken vom Mobiltelefon über die VLAN-Grenze.
+* Der Drucker soll später dem IoT-VLAN zugeordnet werden.
+* Die genaue VLAN-Zuordnung aller Geräte ist noch nicht festgelegt.
+
+Die bisher genannten Netze unterscheiden sich teilweise; vor einer Migration
+sind die tatsächlich aktiven Netze, VLANs und DHCP-Einstellungen in der UDM-SE
+zu erfassen.
+
+== Geplante Netzstruktur
+
+Die folgende Aufteilung ist ein Vorschlag für die Planung. VLAN-IDs und
+Subnetze müssen vor der Umsetzung bestätigt und auf Überschneidungen geprüft
+werden.
+
+[cols="1,1,1,3"]
+|===
+|Netzwerk |Beispielname |Beispielsubnetz |Zweck
+
+|Management
+|`N_Management`
+|`10.99.10.0/24`
+|Verwaltung von Proxmox, Netzwerkgeräten und Infrastruktur
+
+|Server
+|`N_Server`
+|`10.99.20.0/24`
+|Server-VMs und interne Dienste
+
+|Clients
+|`N_Clients`
+|`10.99.30.0/24`
+|Computer und persönliche Endgeräte
+
+|IoT
+|`N_IoT`
+|`10.99.40.0/24`
+|Drucker, Smart-Home-Geräte, TVs und weitere Geräte mit begrenztem Zugriff
+
+|Gäste
+|`N_Gaeste`
+|`10.99.50.0/24`
+|Gastgeräte mit Internetzugang und eingeschränktem Zugriff auf interne Netze
+
+|VPN
+|`N_VPN`
+|`10.99.60.0/24`
+|VPN-Clients; Subnetz erst nach Prüfung externer Netze festlegen
+|===
+
+Die Beispiele sind nicht als bereits konfigurierte Werte zu verstehen. Pro
+Netzwerk sind mindestens VLAN-ID, Subnetz, Gateway, DHCP-Bereich,
+DNS-Einstellungen, Portzuordnungen und Firewall-Regeln zu dokumentieren.
+
+== Netzwerk- und Portplanung
+
+* Der Proxmox-Host soll ein Management-Netz für die Verwaltung erhalten.
+* Die Server-VMs sollen dem Server-Netz zugeordnet werden.
+* Der Uplink zu Proxmox ist als VLAN-Trunk vorgesehen.
+* Der NAS-Port an der UDM-SE ist als Access-Port vorgesehen; Proxmox erhält
+  dort keine VLAN-Tags.
+* Die Verbindung des U6+ muss die VLANs der zugehörigen WLANs transportieren.
+  Das Management-Netz des Access Points soll bei ersten Tests unverändert
+  bleiben.
+* Vor Änderungen an Trunks oder Management-Netzen muss der Zugriff auf die
+  UDM-SE und den Access Point sichergestellt werden.
+
+== WLAN, PPSK und Drucker
+
+Der HP ENVY 6400 ist ein WLAN-Drucker. Für die spätere Zuordnung zum IoT-Netz
+ist eine passende WLAN-SSID oder PPSK vorgesehen.
+
+Vorgesehene Vorgehensweise:
+
+. IoT-Netz in der UDM-SE anlegen.
+. Prüfen, dass das IoT-VLAN über den U6+-Uplink zugelassen ist.
+. WLAN oder PPSK dem IoT-Netz zuordnen.
+. Drucker mit diesem WLAN verbinden.
+. Prüfen, dass der Drucker in der UDM-SE im IoT-Netz erscheint.
+. DHCP-Reservierung für den Drucker im IoT-Netz setzen.
+. Drucken und Weboberfläche aus den benötigten Client-Netzen testen.
+
+=== AirPrint und mDNS
+
+AirPrint verwendet mDNS zur automatischen Erkennung. mDNS ist zwischen VLANs
+nicht automatisch verfügbar. Beim aktuellen Test fehlte ein VLAN im mDNS-Eintrag.
+Nach Ergänzung des VLANs funktioniert das Drucken vom Mobiltelefon.
+
+Bei der weiteren Umsetzung:
+
+* mDNS nur für die benötigten Netze und Dienste freigeben.
+* Druckererkennung und tatsächlichen Druckauftrag getrennt testen.
+* Falls ein PC den Drucker nicht automatisch findet, prüfen, ob der PC im
+  richtigen VLAN ist und seine Druckersoftware Bonjour/mDNS unterstützt.
+* Falls der Drucker gefunden wird, der Auftrag aber fehlschlägt, die benötigten
+  Firewall-Freigaben für den Druckverkehr prüfen.
+* Keine pauschale Freigabe des gesamten Verkehrs zwischen Client- und IoT-Netz
+  verwenden.
+
+Ein Switch-Port ist nicht automatisch einem bestimmten Netz zugeordnet:
+maßgeblich ist das Portprofil beziehungsweise das VLAN, das dem Port in der
+UDM-SE zugewiesen ist.
+
+== Bekannte Geräte und mögliche Zuordnung
+
+Die folgende Zuordnung ist eine erste Orientierung und noch nicht verbindlich.
+
+[cols="2,2,3"]
+|===
+|Gerät oder Gruppe |Möglicher Bereich |Hinweis
+
+|UDM-SE, U6+
+|Management / Infrastruktur
+|Endgültige Management-Zuordnung noch festzulegen
+
+|Proxmox-Host
+|Management
+|VM-Netze getrennt davon planen
+
+|Server-VMs
+|Server
+|Firewall-Zugriffe auf erforderliche Dienste begrenzen
+
+|Mini-PC
+|Server / Infrastruktur
+|Ollama, Healthchecks und Uptime Kuma; genaue Netzzuordnung offen
+
+|WLAN-Drucker HP ENVY 6400
+|IoT
+|mDNS/AirPrint über VLAN-Grenzen berücksichtigen
+
+|iPhones, iPads, Watches
+|Clients / persönliche Geräte
+|Zugriff auf Nextcloud, Immich, Drucker und Smart Home berücksichtigen
+
+|Kunden-PC, Office-PC, Work-PC, MacBook
+|Clients
+|Konkrete Zuordnung je Gerät festlegen
+
+|Airthink Hub, TVs, Toniebox, Amazon-Kids-Gerät
+|IoT
+|Erforderliche Ausnahmen zu Servern oder Clients ermitteln
+
+|Fritzbox
+|Telefonie-/Übergangsnetz
+|Aktuell mit `192.168.5.0/24` dokumentiert
+
+|DrayTek Vigor, U5G Backup
+|Netzwerk / WAN
+|Management und Betriebsart prüfen
+|===
+
+== Geplante Software und Dienste
+
+[cols="2,3,2"]
+|===
+|Bereich |Geplante Komponenten |Stand
+
+|Virtualisierung
+|Proxmox VE, Ubuntu Server 24.04 LTS Cloud-Images
+|Proxmox installiert; Test-VM erstellt
+
+|Speicher
+|2 x 1 TB M.2 als ZFS-Mirror; 4 x 8 TB HDD als ZFS-RAIDZ2
+|Geplantes Layout
+
+|VM-Backups
+|Proxmox Backup Server (PBS)
+|PBS als VM 100 installiert; lokales Datastore auf `tank`
+
+|Datei-Backups
+|Restic, verschlüsselte Offsite-Kopie zu Hetzner
+|Hetzner-Account angelegt; Verbindung und Restore noch nicht getestet
+
+|Offline-Backup
+|4-TB-Laufwerk, ungefähr alle zwei Wochen
+|Geplant
+
+|IaC und Konfiguration
+|Terraform für VM-Ressourcen; Ansible-Rollen für Betriebssysteme und Dienste
+|Test-VM und grundlegende Ansible-Verbindung geprüft
+
+|Cloud / Groupware
+|Nextcloud, Euro-Office
+|Erste Implementierungsphase
+
+|Fotos
+|Immich
+|Erste Implementierungsphase
+
+|E-Mail
+|mailcow, SOGo, IMAP-Synchronisation externer Konten
+|Architektur festgelegt
+
+|Dokumentenmanagement
+|Paperless-ngx
+|Erste Implementierungsphase; manuelle Verschlagwortung und langfristige Aufbewahrung geplant
+
+|Dokumenten-KI
+|Paperless-AI und Paperless-GPT
+|Spätere Prüfung; nicht Voraussetzung für die erste Paperless-Installation
+
+|Zertifikate
+|Step CA intern; Let's Encrypt für ausgewählte öffentliche Dienste
+|Step CA soll früh umgesetzt werden
+
+|Reverse Proxy
+|Traefik
+|Geplant
+
+|Git und Dokumentation
+|Forgejo, AsciiDoc, docToolchain
+|Forgejo ausgewählt; Wiki und Veröffentlichungsweg noch offen
+
+|Projektplanung
+|OpenProject
+|Ausgewählt
+
+|Automatisierung
+|n8n in einer Proxmox-VM
+|Geplant
+
+|Passwörter und technische Geheimnisse
+|Vaultwarden und OpenBao
+|Geplant
+
+|Monitoring
+|Healthchecks und Uptime Kuma auf dem Mini-PC
+|Geplant
+
+|Lokale KI
+|Ollama auf dem Mini-PC
+|Geplant
+
+|Benachrichtigungen
+|Gotify
+|Ausgewählt
+
+|Telefonie und Fax
+|Asterisk/FreePBX; mobile Nutzung vorgesehen
+|Umsetzung noch offen
+
+|Musik
+|Navidrome oder Jellyfin
+|Auswahl offen
+|===
+
+=== E-Mail-Architektur
+
+* mailcow stellt lokale SMTP- und IMAP-Dienste sowie SOGo bereit.
+* Externe Konten bei `@dacomb.de`, GMX und WEB.DE sollen alle 30 Minuten
+  synchronisiert werden.
+* Die lokale Volltextsuche ist mit Dovecot/Flatcurve vorgesehen.
+* Ausgehende externe Nachrichten sollen über den SMTP-Relay des jeweiligen
+  Providers versendet werden.
+* Passwort-Reset-Nachrichten sollen über lokales mailcow-SMTP und den
+  Provider-Relay an eine verifizierte externe Adresse versendet werden.
+
+=== Öffentliche Erreichbarkeit
+
+* Nextcloud und Immich sollen erst nach Sicherheitsprüfung über öffentliche
+  URLs erreichbar werden.
+* Administrationsoberflächen und weitere interne Dienste bleiben
+  VPN-/intern-only.
+* Für öffentliche Dienste sind Let's-Encrypt-Zertifikate vorgesehen.
+* Für interne Dienste ist Step CA vorgesehen.
+
+== Geplante Umsetzungsreihenfolge
+
+. Vorhandene VLANs, Subnetze, DHCP-Bereiche und Switch-Portprofile erfassen.
+. Den endgültigen Adressplan festlegen und auf Überschneidungen mit externen
+  VPNs und anderen Netzen prüfen.
+. VLAN-IDs, Subnetze, DHCP, DNS und Gerätezuordnung festlegen.
+. Management- und Server-Netze in der UDM-SE einrichten, ohne alte Netze
+  vorzeitig zu entfernen.
+. Uplink- und Portprofile vorbereiten; Zugriff auf UDM-SE, Proxmox und U6+
+  absichern.
+. Testgerät und Test-WLAN in die neuen Netze migrieren.
+. IoT-Netz und WLAN/PPSK testen; HP ENVY 6400 zuordnen und IP reservieren.
+. mDNS/AirPrint sowie Druckaufträge aus den benötigten VLANs testen.
+. VPN, interne DNS-Auflösung und Step CA einrichten.
+. Hetzner-Ziel für Restic konfigurieren und Backup sowie Wiederherstellung testen.
+. PBS- und Offline-Backups regelmäßig prüfen.
+. Forgejo, Terraform, Ansible und Dokumentation vervollständigen.
+. Nextcloud, Euro-Office, Immich, mailcow und Paperless-ngx einrichten und
+  testweise migrieren.
+. Weitere Dienste und Integrationen ergänzen; Paperless-AI und Paperless-GPT
+  zunächst bewerten.
+. Öffentliche Erreichbarkeit von Nextcloud und Immich erst nach Audit und
+  erfolgreichem Backup-/Restore-Test aktivieren.
+. Migration bis zum 31.12.2026 anstreben; alte Dienste im Februar 2027
+  endgültig abschalten.
+
+== Offene Punkte
+
+* Endgültige VLAN-IDs und Subnetze.
+* Prüfung des gesamten Adressplans gegen bestehende Netze und VPNs.
+* Genaue Gerätezuordnung und benötigte Firewall-Ausnahmen.
+* Prüfung von Hetzner-Verbindung, Verschlüsselung und Wiederherstellung.
+* Auswahl des Wikis und docToolchain-Veröffentlichungsweg.
+* Home-Assistant-Messquellen und Aufbewahrungsfristen.
+* Navidrome oder Jellyfin.
+* Telefonie- und Faxmigration.
+* Endgültige Speicherkapazitäts- und PBS-Aufteilung.
+* Bewertung von Paperless-AI und Paperless-GPT.

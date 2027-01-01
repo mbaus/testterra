@@ -1,0 +1,24 @@
+[
+    {
+        "type": "A_RECORD",
+        "id": "ab161a24-dd84-4ffb-87f8-f86cb01f1ed2",
+        "enabled": true,
+        "metadata": {
+            "origin": "USER_DEFINED"
+        },
+        "domain": "proxmox.home.dacomb.org",
+        "ipv4Address": "192.168.30.2",
+        "ttlSeconds": 0
+    },
+    {
+        "type": "A_RECORD",
+        "id": "bb86f987-0890-4973-be49-5d75323ba85a",
+        "enabled": true,
+        "metadata": {
+            "origin": "USER_DEFINED"
+        },
+        "domain": "pbs.home.dacomb.org",
+        "ipv4Address": "192.168.30.3",
+        "ttlSeconds": 0
+    }
+]

@@ -1,4 +1,0 @@
----
-- name: Zeitzone setzen
-  community.general.timezone:
-    name: "{{ common_timezone }}"

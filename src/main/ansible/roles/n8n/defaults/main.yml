@@ -1,0 +1,11 @@
+---
+n8n_stack_dir: /opt/stacks/n8n
+n8n_data_dir: /srv/data/n8n
+n8n_backup_dir: /srv/backups/n8n
+n8n_backup_hour: "3"
+n8n_backup_minute: "0"
+
+n8n_fqdn: "n8n.dacomb.org"
+n8n_db_password: "{{ vault_n8n_db_pass }}"
+# 32-stelliger Zufallsstring aus Ansible Vault (niemals nachträglich ändern!)
+n8n_encryption_key: "{{ vault_n8n_encryption_key }}"

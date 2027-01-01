@@ -1,0 +1,62 @@
+# roles/phase3_openproject/tasks/main.yml
+---
+- name: Verzeichnisse für OpenProject anlegen
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: directory
+    mode: "0750"
+  loop:
+    - /opt/stacks/openproject
+    - /srv/data/openproject/assets
+    - /srv/data/openproject/pgdata
+
+- name: docker-compose.yml für OpenProject schreiben
+  ansible.builtin.copy:
+    dest: /opt/stacks/openproject/docker-compose.yml
+    mode: "0600"
+    content: |
+      services:
+        db:
+          image: postgres:16-alpine
+          container_name: openproject-db
+          restart: unless-stopped
+          environment:
+            POSTGRES_DB: openproject
+            POSTGRES_USER: openproject
+            POSTGRES_PASSWORD: "{{ vault_openproject_db_pass }}"
+          volumes:
+            - /srv/data/openproject/pgdata:/var/lib/postgresql/data
+          networks:
+            - op_backend
+          security_opt:
+            - no-new-privileges:true
+
+        openproject:
+          image: openproject/openproject:15
+          container_name: openproject
+          restart: unless-stopped
+          depends_on:
+            - db
+          environment:
+            OPENPROJECT_HOST__NAME: "projects.dacomb.org"
+            OPENPROJECT_SECRET__KEY__BASE: "{{ vault_openproject_secret_key }}"
+            OPENPROJECT_HTTPS: "true"
+            DATABASE_URL: "postgresql://openproject:{{ vault_openproject_db_pass }}@db:5432/openproject"
+          volumes:
+            - /srv/data/openproject/assets:/var/openproject/assets
+          networks:
+            - proxy_net
+            - op_backend
+          security_opt:
+            - no-new-privileges:true
+
+      networks:
+        proxy_net:
+          external: true
+        op_backend:
+          internal: true
+
+- name: OpenProject Stack starten
+  community.docker.docker_compose_v2:
+    project_src: /opt/stacks/openproject
+    state: present

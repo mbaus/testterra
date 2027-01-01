@@ -1,0 +1,87 @@
+= Projektfortschritt & Meilenstein-Status
+:toc: left
+:toclevels: 3
+:icons: font
+:sectnums:
+
+Stand: *01. Januar 2027*
+
+== Gesamtübersicht aller Meilensteine
+
+[cols="1,3,2,2",options="header"]
+|===
+
+| Phase / Meilenstein | Komponenten & Ziel-Hosts | Status | Bemerkung
+
+| *1. Netzwerk & Basis-VMs*
+| Proxmox VE (`10.20.10.75`), VLANs (10/20/30/70/80/85/90), UDM-SE Split-Horizon-DNS (`unifi_network.tf`), Terraform-Provisionierung (`cpu.type = "host"`)
+| icon:check-circle[role=green] *Abgeschlossen*
+| Alle VMs & DNS-Records via Terraform verwaltet
+
+| *2. PKI, Reverse Proxy & mTLS*
+| Step-CA (`10.20.10.30`), `internal-caddy` (`10.20.80.10`), `dmz-caddy` (`10.20.85.10`), `app-proxy`-Sidecars & macOS mTLS-Client-Zertifikat (`admin-client.p12`)
+| icon:check-circle[role=green] *Abgeschlossen*
+| End-to-End HTTPS & mTLS-Absicherung aktiv
+
+| *3. Passwort- & Identitäts-Basis*
+| Vaultwarden (`vault.dacomb.org` / `10.20.80.26`)
+| icon:check-circle[role=green] *Abgeschlossen*
+| Admin- & User-Login sowie Mailcow-SMTP aktiv
+
+| *4. Mail-Infrastruktur*
+| Mailcow (`mail.dacomb.org` / `10.20.80.24`), SOGo Webmail, Postfix, Dovecot, Rspamd
+| icon:check-circle[role=green] *Abgeschlossen*
+| Domain `dacomb.org`, Postfächer (`mb@`, `noreply@`, `vault@`) & Backend-HTTPS (`:8443`) aktiv
+
+| *5. Cloud & Office-Suite*
+| Nextcloud (`cloud.dacomb.org`) + OnlyOffice (`office.dacomb.org`, Weiche für Collabora) auf `10.20.80.20`
+| icon:check-circle[role=green] *Abgeschlossen*
+| Grundeinrichtung, OnlyOffice-Integration & Mailcow-SMTP verifiziert
+
+| *6. Dokumenten- & Fotoverwaltung*
+| Paperless-ngx (`paperless.dacomb.org` / `10.20.80.22`) & Immich (`immich.dacomb.org` / `10.20.80.23`)
+| icon:check-circle[role=green] *Abgeschlossen*
+| OCR (`deu+eng`), VectorChord `0.4.3` & Machine Learning (`X86_V2`) aktiv
+
+| *7. Backup & Disaster Recovery*
+| Proxmox Backup Server 4.2.16 (`10.20.10.76`), Datastore `pbs-data` (1 TB), Off-Site `S3-Datastore-nbg1` (Hetzner) & VM-Cronjobs
+| icon:check-circle[role=green] *Abgeschlossen*
+| AES-256 Client-Encryption, gestaffelte Nacht-Cronjobs (`01:30–04:00`), PVE-Backup (`04:30`) & Hetzner-S3-Sync (`05:30`) aktiv
+
+| *8. Mini-PC: Monitoring & Lokale KI*
+| Mini-PC (`10.20.10.80`, AMD Ryzen 7 7735U, 18 GB RAM): Prometheus, Grafana (`grafana.dacomb.org`), `pve-exporter`, Ollama & Open WebUI (`ai.dacomb.org`)
+| icon:check-circle[role=green] *Abgeschlossen*
+| Proxmox-Metriken (`pve_*`) & Modelle (`qwen2.5:7b`, `qwen2.5-coder:7b`, `nomic-embed-text`) verifiziert
+
+| *9. CI/CD, Automation, Ops & Doku*
+| Forgejo (`git.dacomb.org`), Jenkins (`jenkins.dacomb.org`), n8n (`n8n.dacomb.org`), Gotify (`notify.dacomb.org`), OpenBao (`secrets.dacomb.org`), XWiki (`wiki.dacomb.org`)
+| icon:spinner[role=orange] *In Arbeit (90 %)*
+| Alle Container aktiv & per mTLS erreichbar; Feineinrichtung (OpenBao Unseal, XWiki-API-Token & `docToolchain`-Pipeline) folgt
+
+| *10. Phase 3: Evaluierung & Optimierung*
+| GPU-Boost Ollama (Radeon 680M), `node_exporter`, Uptime Kuma, lokaler Immich Map-Service (`PMTiles`), PVE/PBS/UDM-Zertifikate, Jellyfin, OpenProject, FreePBX/Asterisk
+| icon:clock-o[role=gray] *Geplant (Backlog)*
+| Siehe Kapitel „Backlog & Phase-3-ToDo-Liste“
+|===
+
+== Chronologisches Abnahme-Logbuch
+
+=== 30. Dezember 2026
+* *Mailcow & SOGo Webmail:* Backend-Port auf `https://10.20.80.24:8443` umgestellt, `dhparams.pem` generiert, DB-/Redis-Passwörter auf alphanumerische Hex-Strings umgestellt, Domain `dacomb.org` und Postfächer (`mb@`, `noreply@`, `vault@`) angelegt.
+* *Vaultwarden:* `extra_hosts` (`mail.dacomb.org -> 10.20.80.24`) und `SSL_CERT_FILE` gesetzt; SMTP-Versand über Mailcow erfolgreich getestet.
+* *Nextcloud & OnlyOffice:* Container-Namen auf `cloud` & `office` vereinheitlicht, `allow_local_remote_servers = true` gesetzt, Step-CA-Zertifikat in den System-Trust-Store (`update-ca-certificates`) des Containers aufgenommen und SMTP-Versand verifiziert.
+
+=== 31. Dezember 2026 – 01. Januar 2027
+* *Paperless-ngx & Immich:* Terraform-VM-Modul um `cpu { type = "host" }` erweitert (NumPy `X86_V2`-Support für `immich-machine-learning`), Immich-Postgres auf `16-vectorchord0.4.3-pgvectors0.3.0` aktualisiert (`ALTER EXTENSION vchord UPDATE;`), Admin-Logins in beiden Diensten verifiziert.
+* *Proxmox Backup Server (PBS 4.2.16) & Hetzner S3:*
+** 1-TB-Datastore `pbs-data` (ext4) neu initialisiert und API-Token `pve-backup@pbs!pve-token` (ohne *Privilege Separation*, Rolle `DatastoreAdmin`) eingerichtet.
+** Client-seitige AES-256-Verschlüsselung in Proxmox VE aktiviert und Encryption-Key (`PBS-Backup.enc`) in Vaultwarden sowie extern gesichert.
+** Nativen Hetzner-S3-Datastore (`S3-Datastore-nbg1`) angelegt und täglichen Pull-Sync (`05:30 Uhr`) sowie Prune (`06:00 Uhr`) und wöchentliche GC/Verify eingerichtet.
+** Alle 10 VM-Backup-Cronjobs über `roles/<rolle>/defaults/main.yml` parametrisierbar gemacht und zeitlich entzerrt.
+* *Mini-PC (Monitoring & Lokale KI):*
+** Prometheus (`UID 65534`), Grafana (`UID 472`) und `pve-exporter` (`pve.yml` `0644`, Proxmox-Token `monitoring@pve!prometheus` mit `PVEAuditor`) in Betrieb genommen.
+** `ai.dacomb.org` und `grafana.dacomb.org` in `ansible_export.tf` & `unifi_network.tf` über `internal-caddy` (`10.20.80.10`) geroutet.
+** Open WebUI eingerichtet und lokale Modelle (`qwen2.5:7b`, `qwen2.5-coder:7b`, `nomic-embed-text`) in Ollama geladen und getestet.
+* *CI/CD, Ops-Tools & Doku-Hosts:*
+** `forgejo`, `jenkins`, `n8n` (Postgres-UID `70:70` korrigiert), `gotify`, `openbao` (`UID 100:100`, `storage "raft"`, `secrets.dacomb.org` in `ansible_export.tf`) und `xwiki` ausgerollt.
+** mTLS-Client-Zertifikat (`mb@dacomb.org` / `admin-client.p12`) via Step-CA erstellt und in den macOS-Schlüsselbund importiert.

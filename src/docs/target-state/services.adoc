@@ -1,0 +1,140 @@
+= Ziel-Dienste
+:toc:
+
+== Überblick der Infrastruktur- und Fachdienste
+
+[cols="2,2,2,2,1"]
+|===
+
+|Dienst |Ziel / Rolle |Host / VM |Zugriff (Split-Horizon DNS) |Status
+
+|Step-CA
+|Interne PKI / ACME- & mTLS-Zertifikate
+|VM 150 (`10.20.10.30`)
+|Nur intern: `step-ca.dacomb.org:9000`
+|Beschlossen (IaC bereit)
+
+|Caddy (Internal & DMZ)
+|Reverse Proxy & TLS-Terminierung
+|VM 160 (`10.20.80.10`) / VM 165 (`10.20.85.10`)
+|Intern & Extern (`*.dacomb.org`)
+|Beschlossen (IaC bereit)
+
+|Proxmox Backup Server
+|VM- & Container-Desaster-Recovery
+|VM 100 (`10.20.10.100`)
+|Nur intern: `pbs.dacomb.org`
+|In Betrieb
+
+|Nextcloud
+|Dateien, Kalender, Kontakte & RAG-Quelle
+|VM 200 (`10.20.80.20`)
+|Intern & Extern: `cloud.dacomb.org`
+|Beschlossen (IaC bereit)
+
+|Euro-Office (Collabora)
+|Online-Office (co-hosted mit Nextcloud)
+|VM 200 (`10.20.80.20`)
+|Intern & Extern: `office.dacomb.org`
+|Beschlossen (IaC bereit)
+
+|n8n
+|Workflow-Automatisierung & KI-Orchestrierung
+|VM 201 (`10.20.80.21`)
+|Nur intern: `n8n.dacomb.org`
+|Beschlossen (IaC bereit)
+
+|Paperless-ngx
+|Dokumentenmanagement & Mail-Belegimport
+|VM 202 (`10.20.80.22`)
+|Nur intern: `paperless.dacomb.org` (mTLS)
+|Beschlossen (IaC bereit)
+
+|Immich
+|Fotoverwaltung & KI-Bildersuche
+|VM 203 (`10.20.80.23`)
+|Intern & Extern: `immich.dacomb.org`
+|Beschlossen (IaC bereit)
+
+|Mailcow / SOGo
+|Zentraler Mailserver (`dacomb.org`, `.de`, GMX, Web.de)
+|VM 204 (`10.20.80.24`)
+|Nur intern: `mail.dacomb.org` (Web, IMAPS, SMTPS)
+|Beschlossen (IaC bereit)
+
+|Forgejo
+|Git-Hosting & IaC-Repositories
+|VM 205 (`10.20.80.25`)
+|Nur intern: `git.dacomb.org` (HTTPS & SSH:2222)
+|Beschlossen (IaC bereit)
+
+|Vaultwarden
+|Benutzer-Passwortverwaltung
+|VM 206 (`10.20.80.26`)
+|Intern & Extern: `vault.dacomb.org` (mTLS Pflicht)
+|Beschlossen (IaC bereit)
+
+|Jenkins
+|CI/CD-Pipeline-Controller (Terraform & Ansible)
+|VM 207 (`10.20.80.27`)
+|Nur intern: `jenkins.dacomb.org`
+|Beschlossen (IaC bereit)
+
+|Lokale KI (Ollama + Open WebUI)
+|Lokale LLMs & Dokumenten-RAG (via Nextcloud WebDAV)
+|Mini-PC (`10.20.80.50`, Ubuntu 26.04)
+|Nur intern: `ai.dacomb.org`
+|Beschlossen (IaC bereit)
+
+|Monitoring (Prometheus + Grafana)
+|Infrastruktur- & Proxmox-Überwachung
+|Mini-PC (`10.20.80.50`, Ubuntu 26.04)
+|Nur intern: `grafana.dacomb.org`
+|Beschlossen (IaC bereit)
+
+|OpenProject
+|Projektverwaltung
+|TBD (VLAN 80)
+|Zugriffspfad festzulegen
+|Geplant (Phase 2)
+
+|OpenBao / Ansible Vault
+|Maschinen-Secrets & CI/CD-Tokens
+|IaC / TBD (VLAN 80)
+|Abgrenzung: Maschinen-Secrets (Vaultwarden = User)
+|Geplant (Phase 2)
+
+|Gotify
+|Push-Benachrichtigungen für Monitoring & n8n
+|TBD (VLAN 80)
+|Nur intern: `notify.dacomb.org`
+|Geplant (Phase 2)
+
+|Asterisk / FreePBX
+|Telefonie-Ablösung für FRITZ!Box
+|TBD (VLAN 70/80)
+|Anforderungen offen
+|Offen (Phase 3)
+
+|Navidrome / Jellyfin
+|Medienserver
+|TBD (VLAN 80/90)
+|Auswahl offen
+|Offen (Phase 3)
+|===
+
+== Architektur-Grundsätze für alle Dienste
+
+* **Einheitliche Datenbank-Plattform:** Alle Applikationen (außer Mailcow mit MariaDB) setzen auf **PostgreSQL 16** in isolierten Backend-Docker-Netzwerken.
+* **End-to-End-TLS:** Jeder Backend-Host betreibt einen lokalen Caddy-Sidecar, der Zertifikate per ACME von `step-ca.dacomb.org` bezieht. Unverschlüsseltes HTTP verlässt keinen Host.
+* **Persistenz & Backup:** Anwendungsdaten liegen auf dedizierten ZFS-Volumes (`/srv/data`), konsistente Dumps werden täglich nach `/srv/backups` geschrieben und über Proxmox Backup Server (VM 100) gesichert.
+
+== Auswahl- und Migrationsregeln
+
+Jeder Dienst benötigt vor der Produktivnahme:
+
+* fachlichen Besitzer und Nutzerkreis
+* Dateninventar und Backup-Plan (inkl. Restore-Test)
+* Abhängigkeiten und Firewall-Zonenfreigaben
+* Split-Horizon-DNS- und Zertifikatskonzept (`expose_external` & `mtls` Bewertung)
+* Abnahmetests und Rückfallplan

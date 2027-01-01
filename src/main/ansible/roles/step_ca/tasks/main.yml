@@ -1,0 +1,153 @@
+---
+- name: Installiere Docker Engine & Compose Plugin auf Step-CA
+  ansible.builtin.apt:
+    name:
+      - docker.io
+      - docker-compose-v2
+      - python3-docker
+    state: present
+    update_cache: true
+
+- name: Create step-ca directories (UID 1000 für Container-User step)
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: directory
+    owner: "1000"
+    group: "1000"
+    mode: "0700"
+  loop:
+    - "{{ step_ca_dir }}"
+    - "{{ step_ca_dir }}/config"
+    - "{{ step_ca_dir }}/certs"
+    - "{{ step_ca_dir }}/secrets"
+    - "{{ step_ca_dir }}/db"
+
+- name: Write CA password file
+  ansible.builtin.copy:
+    content: "{{ step_ca_password }}"
+    dest: "{{ step_ca_dir }}/secrets/password"
+    owner: "1000"
+    group: "1000"
+    mode: "0600"
+  no_log: true
+
+- name: Write Root & Intermediate Go-Templates (mit vollständigen X.509 DN-Attributen)
+  ansible.builtin.copy:
+    dest: "{{ item.dest }}"
+    content: "{{ item.content }}"
+    owner: "1000"
+    group: "1000"
+    mode: "0644"
+  loop:
+    - dest: "{{ step_ca_dir }}/config/root_ca.tpl"
+      content: |
+        {
+          "subject": {
+            "country": "DE",
+            "province": "Bayern",
+            "locality": "Aschaffenburg",
+            "organization": "IT-Beratung Martin Baus",
+            "organizationalUnit": "PKI Infrastructure",
+            "commonName": "{{ step_ca_root_cn }}"
+          },
+          "issuer": {
+            "country": "DE",
+            "province": "Bayern",
+            "locality": "Aschaffenburg",
+            "organization": "IT-Beratung Martin Baus",
+            "organizationalUnit": "PKI Infrastructure",
+            "commonName": "{{ step_ca_root_cn }}"
+          },
+          "keyUsage": ["certSign", "crlSign"],
+          "basicConstraints": {
+            "isCA": true,
+            "maxPathLen": 1
+          }
+        }
+    - dest: "{{ step_ca_dir }}/config/intermediate_ca.tpl"
+      content: |
+        {
+          "subject": {
+            "country": "DE",
+            "province": "Bayern",
+            "locality": "Aschaffenburg",
+            "organization": "IT-Beratung Martin Baus",
+            "organizationalUnit": "PKI Infrastructure",
+            "commonName": "{{ step_ca_intermediate_cn }}"
+          },
+          "keyUsage": ["certSign", "crlSign"],
+          "basicConstraints": {
+            "isCA": true,
+            "maxPathLen": 0
+          }
+        }
+
+- name: Bootstrap CA, custom Root/Intermediate & ACME provisioner
+  ansible.builtin.shell: |
+    rm -rf "{{ step_ca_dir }}/certs/"* "{{ step_ca_dir }}/secrets/root_ca_key" "{{ step_ca_dir }}/secrets/intermediate_ca_key" "{{ step_ca_dir }}/config/ca.json"
+    docker run --rm --user 1000:1000 \
+      -v "{{ step_ca_dir }}:/home/step" \
+      -e STEPPATH=/home/step \
+      "smallstep/step-cli:latest" sh -c '
+        step ca init \
+          --deployment-type standalone \
+          --name "{{ step_ca_name }}" \
+          --dns "{{ step_ca_dns_name }}" \
+          --address ":9000" \
+          --provisioner "admin@{{ domain_name }}" \
+          --password-file /home/step/secrets/password \
+          --provisioner-password-file /home/step/secrets/password && \
+        step certificate create "{{ step_ca_root_cn }}" /home/step/certs/root_ca.crt /home/step/secrets/root_ca_key \
+          --subject '{"country":"DE","province":"Bayern","locality":"Aschaffenburg","organization":"IT-Beratung Martin Baus","organizationalUnit":"PKI Infrastructure","commonName":"{{ step_ca_root_cn }}"}' \
+          --profile root-ca --kty EC --crv P-256 --not-after 87600h \
+          --password-file /home/step/secrets/password --force && \
+        step certificate create "{{ step_ca_intermediate_cn }}" /home/step/certs/intermediate_ca.crt /home/step/secrets/intermediate_ca_key \
+          --subject '{"country":"DE","province":"Bayern","locality":"Aschaffenburg","organization":"IT-Beratung Martin Baus","organizationalUnit":"PKI Infrastructure","commonName":"{{ step_ca_intermediate_cn }}"}' \
+          --profile intermediate-ca \
+          --ca /home/step/certs/root_ca.crt --ca-key /home/step/secrets/root_ca_key \
+          --ca-password-file /home/step/secrets/password --password-file /home/step/secrets/password \
+          --not-after 43800h --force && \
+        step ca provisioner add acme --type ACME --ca-config /home/step/config/ca.json
+      '
+    jq '.authority.claims.defaultTLSCertDuration = "24h" | .authority.claims.maxTLSCertDuration = "168h"' \
+      "{{ step_ca_dir }}/config/ca.json" > "{{ step_ca_dir }}/config/ca.json.tmp" && \
+      mv "{{ step_ca_dir }}/config/ca.json.tmp" "{{ step_ca_dir }}/config/ca.json"
+    chown 1000:1000 "{{ step_ca_dir }}/config/ca.json"
+    chmod 0600 "{{ step_ca_dir }}/config/ca.json"
+  args:
+    creates: "{{ step_ca_dir }}/config/ca.json"
+
+- name: Maximale Zertifikatslaufzeit für JWK-Admin-Provisioner auf 8760h setzen
+  ansible.builtin.shell: |
+    jq '(.authority.provisioners[] | select(.name=="admin@{{ domain_name | default("dacomb.org") }}")).claims.maxTLSCertDuration = "8760h"' \
+      {{ step_ca_dir }}/config/ca.json > /tmp/ca.json && \
+    mv /tmp/ca.json {{ step_ca_dir }}/config/ca.json && \
+    chown 1000:1000 {{ step_ca_dir }}/config/ca.json
+  notify: Restart step-ca
+
+- name: Port 9000/tcp in UFW für interne ACME-Anfragen freigeben
+  community.general.ufw:
+    rule: allow
+    port: "9000"
+    proto: tcp
+  when: ansible_os_family == "Debian"
+
+- name: Write Docker Compose configuration for step-ca
+  ansible.builtin.template:
+    src: compose.yaml.j2
+    dest: "{{ step_ca_dir }}/compose.yaml"
+    owner: "1000"
+    group: "1000"
+    mode: "0640"
+  notify: Restart step-ca
+
+- name: Start step-ca container
+  community.docker.docker_compose_v2:
+    project_src: "{{ step_ca_dir }}"
+    state: present
+
+- name: Fetch Root CA certificate to Control Node
+  ansible.builtin.fetch:
+    src: "{{ step_ca_dir }}/certs/root_ca.crt"
+    dest: /tmp/step_root_ca.crt
+    flat: true

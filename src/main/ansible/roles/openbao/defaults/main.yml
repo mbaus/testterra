@@ -1,0 +1,15 @@
+---
+openbao_image: "quay.io/openbao/openbao:latest"
+openbao_stack_dir: "/opt/stacks/openbao"
+openbao_data_dir: "/srv/data/openbao"
+openbao_backup_dir: "/srv/backups/openbao"
+
+openbao_uid: "100"
+openbao_gid: "100"
+openbao_listen_addr: "0.0.0.0:8200"
+openbao_ui_enabled: true
+openbao_disable_mlock: true
+
+openbao_backup_hour: "3"
+openbao_backup_minute: "50"
+openbao_backup_retention_days: 30

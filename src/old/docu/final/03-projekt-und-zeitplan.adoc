@@ -1,0 +1,80 @@
+= Projekt- und Zeitplan
+:toc:
+:sectnums:
+
+== Termine und Einschätzung
+
+* Migrationsziel: 2026-12-31.
+* Geplante endgültige Abschaltung alter Dienste: Februar 2027.
+* Planungsstand: 2026-12-15.
+* Bis zum Jahresende bleiben gut zwei Wochen. Der vollständige Umzug sämtlicher Dienste ist in diesem Zeitraum nur realistisch, wenn Umfang und Abhängigkeiten bereits weitgehend geklärt sind.
+* Empfehlung: Bis Jahresende eine sichere, getestete Basis und priorisierte Kerndienste migrieren. Die vollständige Ablösung und Abschaltung der Altanbieter im Februar 2027 separat absichern.
+
+== Prioritäten
+
+. Sicheren Administrationszugriff erhalten.
+. Ziel-VLANs, Subnetze, DHCP und DNS eindeutig festlegen.
+. PBS und Offsite-Backup einschließlich Wiederherstellung testen.
+. Kerndienste priorisieren und migrieren.
+. Daten und Nutzerzugriffe prüfen.
+. Alte Dienste erst nach Abnahme und Rückfallplanung abschalten.
+
+== Vorgeschlagene Etappen
+
+[cols="1,2,2",options="header"]
+|===
+|Zeitraum |Arbeitspaket |Abnahmekriterium
+
+|15.–16. Dezember
+|Netzplan festschreiben: VLAN 100/150 korrigieren; feste IPs; Gerätezuordnung; FRITZ!Box, Proxmox, PBS und NAS einordnen.
+|Keine doppelten Subnetze; Managementzugriff und Rollback-Weg dokumentiert.
+
+|17.–19. Dezember
+|VLANs und DHCP/DNS in UniFi einrichten; Switchports und Trunks kontrollieren; mit Büro-Testgerät beginnen.
+|Testgerät erhält korrekte IP, Gateway und DNS; Proxmox und UniFi bleiben erreichbar.
+
+|20.–22. Dezember
+|Weitere VLANs stufenweise testen; Firewall-Regeln für erforderliche Verbindungen ergänzen; PPSK/SSIDs mit wenigen Testgeräten prüfen.
+|Kommunikation zwischen Netzen entspricht der geplanten Freigabeliste; keine unbeabsichtigte breite Freigabe.
+
+|23.–25. Dezember
+|PBS-Backup und Hetzner-Offsite-Workflow testen; lokale und externe Wiederherstellung durchführen.
+|Mindestens eine ausgewählte Wiederherstellung erfolgreich und dokumentiert.
+
+|26.–29. Dezember
+|Priorisierte Dienste migrieren; DNS, Reverse Proxy, TLS, Daten und Benutzerzugriff prüfen.
+|Abnahme pro Dienst dokumentiert; Rückfallmöglichkeit für kritische Dienste vorhanden.
+
+|30.–31. Dezember
+|Puffer, Fehlerbehebung, Bestands- und Zieldokumentation aktualisieren.
+|Migrationsstand und verbleibende Aufgaben sind nachvollziehbar; nichts wird allein wegen des Stichtags ungetestet abgeschaltet.
+
+|Januar 2027
+|Datenabgleich, Nutzungstests, Restmigration und Wiederherstellungstests.
+|Nutzer und Datenbestände geprüft; offene Fehler und Abhängigkeiten behoben.
+
+|Februar 2027
+|Alte Dienste kontrolliert abschalten.
+|Abschaltung erst nach Bestätigung von Datenvollständigkeit, Funktion und Backup.
+|===
+
+== Risiken und Gegenmaßnahmen
+
+* **Kurzer Zeitraum:** Umfang auf Kerndienste beschränken; optionale Dienste nicht zum Blocker machen.
+* **Netzwerkumstellung unterbricht Verwaltung:** Änderungen einzeln vornehmen; vorher Zugang und Rollback testen.
+* **Backup läuft, Restore scheitert:** Wiederherstellung praktisch testen, auch beim Offsite-Backup.
+* **Unklare VLAN-Zuordnung:** Geräte nicht umziehen, bevor VLAN, IP, Gateway und erforderliche Firewall-Verbindungen feststehen.
+* **Telefonieabhängigkeit:** FRITZ!Box zunächst in Betrieb lassen; Ablösung separat testen.
+* **Datenmigration:** Vor Abschaltung alter Dienste Datenbestand und Nutzerzugriff abgleichen.
+* **Zusätzliche VLANs:** Nur hinzufügen, wenn ein konkreter Sicherheits- oder Betriebsbedarf besteht; sonst nach der Kernmigration erneut bewerten.
+
+== Änderungs- und Abnahmeprotokoll
+
+Für jede wesentliche Änderung dokumentieren:
+
+* Datum und betroffene Geräte/Dienste
+* vorherige und neue VLAN-/IP-Zuordnung
+* geänderte Firewall-Regeln
+* Test und Ergebnis
+* Rückfallmaßnahme
+* verantwortliche Person

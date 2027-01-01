@@ -1,0 +1,117 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: nextcloud-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: nextcloud
+      POSTGRES_USER: nextcloud
+      POSTGRES_PASSWORD: "{{ nextcloud_db_password }}"
+    volumes:
+      - /srv/data/nextcloud/db:/var/lib/postgresql/data
+    networks:
+      - nc_backend
+    security_opt:
+      - no-new-privileges:true
+
+  redis:
+    image: redis:7-alpine
+    container_name: nextcloud-redis
+    restart: unless-stopped
+    command: redis-server --requirepass "{{ nextcloud_redis_password }}"
+    networks:
+      - nc_backend
+    security_opt:
+      - no-new-privileges:true
+
+  app:
+    image: nextcloud:stable
+    container_name: cloud
+    hostname: cloud
+    restart: unless-stopped
+    depends_on:
+      - db
+      - redis
+    extra_hosts:
+      - "office.{{ domain_name }}:{{ hostvars[groups['caddy_internal'][0]]['ansible_host'] }}"
+      - "cloud.{{ domain_name }}:{{ hostvars[groups['caddy_internal'][0]]['ansible_host'] }}"
+      - "mail.{{ domain_name }}:{{ hostvars['mailserver']['ansible_host'] }}"
+    environment:
+      POSTGRES_HOST: db
+      POSTGRES_DB: nextcloud
+      POSTGRES_USER: nextcloud
+      POSTGRES_PASSWORD: "{{ nextcloud_db_password }}"
+      REDIS_HOST: redis
+      REDIS_HOST_PASSWORD: "{{ nextcloud_redis_password }}"
+      NEXTCLOUD_ADMIN_USER: "{{ nextcloud_admin_user | default('admin') }}"
+      NEXTCLOUD_ADMIN_PASSWORD: "{{ nextcloud_admin_password }}"
+      NEXTCLOUD_TRUSTED_DOMAINS: "cloud.{{ domain_name }} 10.20.80.20"
+      OVERWRITEPROTOCOL: https
+      OVERWRITEHOST: "cloud.{{ domain_name }}"
+      TRUSTED_PROXIES: "10.20.80.10 172.16.0.0/12"
+      TZ: Europe/Berlin
+    volumes:
+      - /srv/data/nextcloud/html:/var/www/html
+      - /srv/data/nextcloud/data:/var/www/html/data
+      - /usr/local/share/ca-certificates/step_root_ca.crt:/usr/local/share/ca-certificates/step_root_ca.crt:ro
+    networks:
+      - proxy_net
+      - nc_backend
+    security_opt:
+      - no-new-privileges:true
+
+{% if office_suite | default('onlyoffice') == 'onlyoffice' %}
+  euro-office:
+    image: "{{ euro_office_image | default('onlyoffice/documentserver:latest') }}"
+    container_name: office
+    hostname: office
+    restart: unless-stopped
+    depends_on:
+      - db
+    environment:
+      DB_TYPE: postgres
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_NAME: onlyoffice
+      DB_USER: nextcloud
+      DB_PWD: "{{ nextcloud_db_password }}"
+      JWT_ENABLED: "true"
+      JWT_SECRET: "{{ vault_euro_office_jwt_secret }}"
+      JWT_HEADER: "Authorization"
+      USE_UNAUTHORIZED_STORAGE: "true"
+      TZ: Europe/Berlin
+    volumes:
+      - /srv/data/nextcloud/euro-office/logs:/var/log/onlyoffice
+      - /srv/data/nextcloud/euro-office/data:/var/www/onlyoffice/Data
+      - /usr/local/share/ca-certificates/step_root_ca.crt:/usr/local/share/ca-certificates/step_root_ca.crt:ro
+    networks:
+      - proxy_net
+      - nc_backend
+    security_opt:
+      - no-new-privileges:true
+{% else %}
+  euro-office:
+    image: "{{ collabora_image | default('collabora/code:latest') }}"
+    container_name: office
+    hostname: office
+    restart: unless-stopped
+    environment:
+      aliasgroup1: "https://cloud.{{ domain_name }}:443"
+      username: "admin"
+      password: "{{ vault_euro_office_jwt_secret }}"
+      extra_params: "--o:ssl.enable=false --o:ssl.termination=true"
+      TZ: Europe/Berlin
+    volumes:
+      - /usr/local/share/ca-certificates/step_root_ca.crt:/usr/local/share/ca-certificates/step_root_ca.crt:ro
+    networks:
+      - proxy_net
+      - nc_backend
+    security_opt:
+      - no-new-privileges:true
+{% endif %}
+
+networks:
+  proxy_net:
+    external: true
+  nc_backend:
+    driver: bridge

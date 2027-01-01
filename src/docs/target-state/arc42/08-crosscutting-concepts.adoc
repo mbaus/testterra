@@ -1,0 +1,49 @@
+= 8. Querschnittliche Konzepte
+:toc:
+
+== Identitäten, Authentifizierung und Rechte
+
+* **Trennung Admin vs. User:** Systemadministration erfolgt ausschließlich per SSH-Public-Key (`ansible`-User mit sudo) bzw. über VPN/mTLS; Fachanwender nutzen eigene Benutzerkonten.
+* **Kryptografische Geräte-Authentifizierung (mTLS):** Sensible Endpunkte (`vault.dacomb.org`, `paperless.dacomb.org`) verlangen ein gültiges Client-Zertifikat (`PKCS#12`) der eigenen `step-ca`.
+* **Dienst-zu-Dienst-Zugriffe:** Anbindungen wie Open WebUI → Nextcloud WebDAV oder Prometheus → Proxmox nutzen dedizierte App-Passwörter bzw. Read-Only-API-Tokens (`PVEAuditor`).
+
+== Geheimnisse (Secrets Management)
+
+* **Kein Klartext in Git:** Sensible Dateien (`vault.yml`, `.vault-pass`, `terraform.tfvars`) sind per `.gitignore` ausgeschlossen.
+* **Klare Trennung:**
+** **Ansible Vault (`vault.yml`):** Verwaltet alle technischen Maschinen-Secrets (PostgreSQL-Passwörter, `N8N_ENCRYPTION_KEY`, API-Tokens).
+** **Vaultwarden (`vault.dacomb.org`):** Verwaltet persönliche Benutzer-Passwörter, TOTP-Seeds und den offline gesicherten `root_ca_key` der `step-ca`.
+** **OpenBao (Phase 2):** Optionaler dynamischer Secret-Store für Jenkins-CI/CD-Pipelines.
+
+== Netzwerksegmentierung & Firewall
+
+* **Zone-Based Firewall (UDM-SE):** Inter-VLAN-Verkehr ist standardmäßig blockiert und wird nur für dokumentierte Pfade freigegeben.
+* **DMZ-Isolierung:** `dmz-caddy` (VLAN 85) darf ausschließlich auf die explizit freigegebenen Ziel-IPs/Ports im VLAN 80 (`10.20.80.20`, `.23`, `.26` auf Port `443`) zugreifen; jeder andere Zugriff auf `10.20.0.0/16` wird verworfen.
+* **Docker-Netzwerkisolierung:** Datenbank-Container (PostgreSQL 16, Redis/Valkey) laufen in `internal: true`-Netzwerken ohne offene Host-Ports.
+
+== Zertifikate (PKI) und Split-Horizon DNS
+
+* **Interne PKI (`step-ca`):** Stellt kurzlebige Zertifikate (24h–168h) per ACME aus, um das Fehlen eines OCSP-Responders in der OSS-Edition durch schnellen Ablauf zu kompensieren.
+* **Öffentliche Zertifikate:** `dmz-caddy` bezieht Let's Encrypt-Zertifikate per HTTP-01-Challenge.
+* **Split-Horizon DNS:** Die UDM-SE löst `*.dacomb.org` intern auf `internal-caddy` (`10.20.80.10`) auf, während externes DNS auf `dmz-caddy` (`10.20.85.10`) verweist.
+
+=== Interne PKI, Reverse-Proxy-Kette & Zertifikatslebenszyklus
+
+Die interne TLS-Verschlüsselung folgt einem strikten End-to-End-Zero-Trust-Modell zwischen dem zentralen Reverse Proxy (`internal-caddy`, `10.20.80.10`) und den dedizierten `app-proxy`-Sidecars auf allen Applikations-Hosts (`10.20.80.20`–`29` sowie `10.20.10.80`):
+
+* **Zentrale Root- & Intermediate-CA (`step-ca`):**
+  ** Der private Root-Schlüssel (`root_ca_key`) wird unmittelbar nach dem Initial-Bootstrap aus `/opt/step-ca/secrets/root_ca_key` entfernt und ausschließlich offline im Passwort-Manager (Vaultwarden) verwahrt.
+  ** Im laufenden Betrieb signiert `step-ca` ausschließlich über die Intermediate-CA.
+  ** Die maximale Gültigkeit (`maxTLSCertDuration`) für den ACME-Provisioner bleibt auf `168h` (7 Tage) begrenzt, während der administrative JWK-Provisioner (`admin@dacomb.org`) für Client-Zertifikate auf `8760h` (1 Jahr) konfiguriert ist.
+* **Zertifikatsausstellung für Backend-Sidecars (`app-proxy`):**
+  ** Da `internal-caddy` die öffentlichen bzw. internen DNS-Einträge (`*.dacomb.org` → `10.20.80.10`) terminiert, beziehen Backend-Sidecars ihre Multi-SAN-Zertifikate nicht über ACME-Challenges, sondern direkt per `step ca certificate` gegen den JWK-Provisioner (inklusive automatischer Erneuerung über einen Cronjob am 1. und 15. jedes Monats).
+  ** `internal-caddy` verifiziert jedes Backend-Zertifikat zwingend gegen `/etc/caddy/step_root_ca.crt` (`tls_trusted_ca_certs`).
+* **Client-Zertifikate (mTLS) auf macOS & iOS:**
+  ** Client-Zertifikate für Endgeräte werden als **RSA-2048** (`--kty RSA --size 2048`) ausgestellt und im kompatiblen PKCS#12-Format (`openssl pkcs12 -export -legacy`) in den persönlichen Benutzer-Schlüsselbund (`login.keychain-db`) importiert.
+  ** Dienste mit nativen Mobile-Apps oder Browser-Extensions (z. B. Vaultwarden, Nextcloud, Immich, Mailcow) nutzen `mtls = false` (Absicherung über App-Auth + 2FA sowie IP-Restriktion auf `/admin`), während administrative Werkzeuge (`jenkins`, `n8n`, `grafana`, `ops`, `ai`) durch `mtls = true` geschützt sind.
+
+== Backup, Archivierung und Updates
+
+* **Zweistufiges Backup:** Nächtliche `pg_dump`- und App-Export-Jobs (`/srv/backups`) kombiniert mit täglichen PBS-VM-Sicherungen (VM 100).
+* **Langzeitarchiv:** Mailcow speichert E-Mails im offenen Maildir-Format; Paperless exportiert Dokumente per `document_exporter`.
+* **Wartung:** Updates werden über den VS Code DevContainer (`Dockerfile.control`) und Ansible ausgerollt und in Git (Forgejo) versioniert.

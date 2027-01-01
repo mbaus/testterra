@@ -1,0 +1,72 @@
+---
+- name: Verzeichnisse für XWiki anlegen
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: directory
+    mode: "0750"
+  loop:
+    - "{{ xwiki_stacks_dir }}"
+    - "{{ xwiki_data_dir }}/data"
+    - "{{ xwiki_data_dir }}/pgdata"
+    - "{{ xwiki_backup_dir }}"
+
+- name: docker-compose.yml für XWiki (PostgreSQL 16) schreiben
+  ansible.builtin.copy:
+    dest: /opt/stacks/xwiki/docker-compose.yml
+    mode: "0600"
+    content: |
+      services:
+        db:
+          image: postgres:16-alpine
+          container_name: xwiki-db
+          restart: unless-stopped
+          environment:
+            POSTGRES_DB: xwiki
+            POSTGRES_USER: xwiki
+            POSTGRES_PASSWORD: "{{ vault_xwiki_db_pass }}"
+          volumes:
+            - /srv/data/xwiki/pgdata:/var/lib/postgresql/data
+          networks:
+            - xwiki_backend
+          security_opt:
+            - no-new-privileges:true
+
+        xwiki:
+          image: xwiki:lts-postgres-tomcat
+          container_name: xwiki
+          restart: unless-stopped
+          depends_on:
+            - db
+          environment:
+            DB_USER: xwiki
+            DB_PASSWORD: "{{ vault_xwiki_db_pass }}"
+            DB_DATABASE: xwiki
+            DB_HOST: db
+          volumes:
+            - /srv/data/xwiki/data:/usr/local/xwiki
+          networks:
+            - proxy_net
+            - xwiki_backend
+          security_opt:
+            - no-new-privileges:true
+
+      networks:
+        proxy_net:
+          external: true
+        xwiki_backend:
+          internal: true
+
+- name: Tägliches XWiki-Backup (pg_dump + Attachments) um 04:00 Uhr einrichten
+  ansible.builtin.cron:
+    name: "XWiki Daily Backup"
+    minute: "{{ xwiki_backup_minute }}"
+    hour: "{{ xwiki_backup_hour }}"
+    job: >
+      docker exec xwiki-db pg_dump -U xwiki -Fc xwiki > /srv/backups/xwiki/xwiki-db-$(date +\%F).dump &&
+      tar -czf /srv/backups/xwiki/xwiki-data-$(date +\%F).tar.gz -C /srv/data/xwiki data &&
+      find /srv/backups/xwiki -type f -mtime +14 -delete
+
+- name: XWiki Stack starten
+  community.docker.docker_compose_v2:
+    project_src: /opt/stacks/xwiki
+    state: present
