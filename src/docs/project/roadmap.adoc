@@ -38,3 +38,94 @@
 == Planungsregel
 
 Der Terminplan ist eine Arbeitsannahme. Abhängigkeiten, Feiertage, Verfügbarkeit und Testergebnisse sind vor jeder Sprintfreigabe zu prüfen.
+
+== Aktueller Projektfortschritt & Meilenstein-Status (Stand: 01.01.2027)
+
+[cols="1,3,2,2",options="header"]
+|===
+
+| Phase / Meilenstein | Komponenten & Ziel-Hosts | Status | Bemerkung
+
+| *1. Netzwerk & Basis-VMs*
+| Proxmox VE (`10.20.10.75`), VLANs (10/20/30/70/80/85/90), UDM-SE Split-Horizon-DNS (`unifi_network.tf`), Terraform (`cpu.type = "host"`)
+| icon:check-circle[role=green] *Abgeschlossen*
+| Alle VMs & DNS-Records via Terraform verwaltet
+
+| *2. PKI, Reverse Proxy & mTLS*
+| Step-CA (`10.20.10.30`), `internal-caddy` (`10.20.80.10`), `dmz-caddy` (`10.20.85.10`), `app-proxy`-Sidecars & macOS mTLS-Zertifikat (`admin-client.p12`)
+| icon:check-circle[role=green] *Abgeschlossen*
+| End-to-End HTTPS & mTLS-Absicherung aktiv
+
+| *3. Passwort- & Identitäts-Basis*
+| Vaultwarden (`vault.dacomb.org` / `10.20.80.26`)
+| icon:check-circle[role=green] *Abgeschlossen*
+| Admin- & User-Login sowie Mailcow-SMTP aktiv
+
+| *4. Mail-Infrastruktur*
+| Mailcow (`mail.dacomb.org` / `10.20.80.24`), SOGo Webmail, Postfix, Dovecot, Rspamd
+| icon:check-circle[role=green] *Abgeschlossen*
+| Domain `dacomb.org`, Postfächer (`mb@`, `noreply@`, `vault@`) & Backend-HTTPS (`:8443`) aktiv
+
+| *5. Cloud & Office-Suite*
+| Nextcloud (`cloud.dacomb.org`) + OnlyOffice (`office.dacomb.org`) auf `10.20.80.20`
+| icon:check-circle[role=green] *Abgeschlossen*
+| Grundeinrichtung, OnlyOffice-Integration & Mailcow-SMTP verifiziert
+
+| *6. Dokumenten- & Fotoverwaltung*
+| Paperless-ngx (`paperless.dacomb.org` / `10.20.80.22`) & Immich (`immich.dacomb.org` / `10.20.80.23`)
+| icon:check-circle[role=green] *Abgeschlossen*
+| OCR (`deu+eng`), VectorChord `0.4.3` & Machine Learning (`X86_V2`) aktiv
+
+| *7. Backup & Disaster Recovery*
+| Proxmox Backup Server 4.2.16 (`10.20.10.76`), Datastore `pbs-data` (1 TB), Off-Site `S3-Datastore-nbg1` (Hetzner) & VM-Cronjobs
+| icon:check-circle[role=green] *Abgeschlossen*
+| AES-256 Client-Encryption, gestaffelte Nacht-Cronjobs (`01:30–04:00`), PVE-Backup (`04:30`) & Hetzner-S3-Sync (`05:30`) aktiv
+
+| *8. Mini-PC: Monitoring & Lokale KI*
+| Mini-PC (`10.20.10.80`, AMD Ryzen 7 7735U, 18 GB RAM): Prometheus, Grafana (`grafana.dacomb.org`), `pve-exporter`, Ollama & Open WebUI (`ai.dacomb.org`)
+| icon:check-circle[role=green] *Abgeschlossen*
+| Proxmox-Metriken (`pve_*`) & Modelle (`qwen2.5:7b`, `qwen2.5-coder:7b`, `nomic-embed-text`) verifiziert
+
+| *9. CI/CD, Automation, Ops & Doku*
+| Forgejo (`git.dacomb.org`), Jenkins (`jenkins.dacomb.org`), n8n (`n8n.dacomb.org`), Gotify (`notify.dacomb.org`), OpenBao (`secrets.dacomb.org`), XWiki (`wiki.dacomb.org`)
+| icon:spinner[role=orange] *In Arbeit (90 %)*
+| Alle Container aktiv & per mTLS erreichbar; Feineinrichtung (OpenBao Unseal, XWiki-API-Token & `docToolchain`-Pipeline) folgt
+|===
+
+== Phase 3: Evaluierungs- & Optimierungs-Backlog (ToDo-Liste)
+
+[cols="1,2,3,1",options="header"]
+|===
+
+| Priorität | Thema / Komponente | Geplante Umsetzung & Nutzen | Ziel-Host
+
+| *Hoch*
+| *Ollama GPU-Beschleunigung (AMD Radeon 680M)*
+| Im BIOS des Mini-PCs den UMA-Frame-Buffer prüfen (4–8 GB VRAM) und `ollama/ollama:rocm` mit `/dev/kfd` & `/dev/dri` (`HSA_OVERRIDE_GFX_VERSION=10.3.0`) für höhere Token-Raten aktivieren.
+| Mini-PC (`10.20.10.80`)
+
+| *Hoch*
+| *Erweitertes Host-Monitoring (`node_exporter`)*
+| `prometheus-node-exporter` auf Proxmox VE (`10.20.10.75`) und Mini-PC (`10.20.10.80`) installieren und in `prometheus.yml` einbinden, um Hardware-Sensoren in Grafana (Dashboard `24550`) auszuwerten.
+| PVE & Mini-PC
+
+| *Mittel*
+| *Service- & Uptime-Monitoring (`Uptime Kuma`)*
+| Uptime Kuma zur Verfügbarkeitsüberwachung aller Endpunkte (`*.dacomb.org`, SSL-Ablauf, TCP-Ports) evaluieren und Alarmierung an Gotify (`notify.dacomb.org`) / Mailcow anbinden.
+| `ops-tools` (`10.20.80.28`)
+
+| *Mittel*
+| *Lokaler Immich Map-Service (`PMTiles`)*
+| Selbstgehosteten Vector-Tile-Server (`protomaps` / `tileserver-gl`) mit DACH-/Europa-Kartenmaterial unter `maps.dacomb.org` einrichten, um Immich-Karten vollständig offline zu betreiben.
+| `immich` (`10.20.80.23`)
+
+| *Mittel*
+| *Step-CA-Zertifikate für Infrastruktur-Hosts*
+| ACME- bzw. Step-CA-Zertifikate für Proxmox VE (`pve.dacomb.org:8006`), Proxmox Backup Server (`pbs.dacomb.org:8007`) und die UDM-SE ausrollen.
+| PVE, PBS & UDM-SE
+
+| *Niedrig*
+| *Phase-3-Evaluierungs-Stacks*
+| Funktions- & Lasttests der vorbereiteten Evaluierungs-VMs: Medienserver (`jellyfin.dacomb.org` / `music.dacomb.org`), Projektmanagement (`projects.dacomb.org`) sowie VoIP/Telefonie (`freepbx.dacomb.org` / `asterisk.dacomb.org`).
+| VLAN 70 / 80
+|===

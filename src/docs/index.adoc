@@ -3,7 +3,7 @@
 :toclevels: 3
 :sectanchors:
 :icons: font
-:revdate: 2026-12-27
+:revdate: 2027-01-01
 
 == Zweck dieser Dokumentation
 
@@ -28,6 +28,7 @@ Sie dient als:
 * xref:target-state/network.adoc[Zielnetzwerk (`10.20.0.0/16`, Zonen-Firewall & WLAN)]
 * xref:target-state/services.adoc[Ziel-Dienste & Plattform-Übersicht]
 * xref:target-state/security-and-backup.adoc[Sicherheits-, PKI/mTLS- und 3-2-1-Backup-Konzept]
+* xref:target-state/installationsanleitung.adoc[Installations- & Inbetriebnahmeanleitung (Step-by-Step)]
 * **arc42-Architekturhandbuch:**
 ** xref:target-state/arc42/01-introduction-goals.adoc[1. Einführung und Ziele]
 ** xref:target-state/arc42/02-constraints.adoc[2. Randbedingungen]
@@ -47,7 +48,7 @@ Sie dient als:
 * xref:requirements/index.adoc[Anforderungskatalog (`REQ-*`) und Übergreifende Abnahmekriterien]
 
 === 4. Projektsteuerung (`project`)
-* xref:project/roadmap.adoc[Roadmap und Meilensteine]
+* xref:project/roadmap.adoc[Roadmap, Projektfortschritt & Phase-3-Backlog]
 * xref:project/sprint-plan.adoc[Sprintplan (S0–S5)]
 * xref:project/decisions.adoc[Entscheidungsregister (`ADR-001` bis `ADR-015`)]
 * xref:project/risks.adoc[Risikoregister]
@@ -64,12 +65,6 @@ Sie dient als:
 == Projekttermine
 
 * **Projektstart & Bestandsaufnahme:** 20. November 2026
-* **Infrastruktur-MVP & IaC-Basis:** 31. Dezember 2026
+* **Infrastruktur-MVP & IaC-Basis:** 31. Dezember 2026 *(erreicht)*
 * **Abschluss Daten- und Dienstmigration (Welle 1 & 2):** 15. Januar 2027
 * **Endgültige Abschaltung alter Dienste:** 12. Februar 2027
-
-
-include::asciidoc/projektfortschritt.adoc[leveloffset=+1]
-include::asciidoc/installationsanleitung.adoc[leveloffset=+1]
-include::asciidoc/troubleshooting_runbook.adoc[leveloffset=+1]
-include::asciidoc/backlog_phase3.adoc[leveloffset=+1]
