@@ -10,9 +10,10 @@ ENV DEBIAN_FRONTEND=noninteractive \
     LC_ALL=C.UTF-8
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
-    ca-certificates curl git openssh-client jq vim locales python3 python3-pip dnsutils git-filter-repo \
+    ca-certificates curl git openssh-client jq vim locales python3 python3-pip dnsutils git-filter-repo bash-completion \
     && locale-gen de_DE.UTF-8 en_US.UTF-8 \
-    && rm -rf /var/lib/apt/lists/*
+    && rm -rf /var/lib/apt/lists/* \
+    && echo 'source /usr/share/bash-completion/bash_completion' >> /root/.bashrc
 
 # Terraform und step-cli direkt aus den offiziellen Images kopieren (arm64 & amd64 nativ!)
 COPY --from=terraform /bin/terraform /usr/local/bin/terraform
