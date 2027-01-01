@@ -67,3 +67,9 @@ Sie dient als:
 * **Infrastruktur-MVP & IaC-Basis:** 31. Dezember 2026
 * **Abschluss Daten- und Dienstmigration (Welle 1 & 2):** 15. Januar 2027
 * **Endgültige Abschaltung alter Dienste:** 12. Februar 2027
+
+
+include::asciidoc/projektfortschritt.adoc[leveloffset=+1]
+include::asciidoc/installationsanleitung.adoc[leveloffset=+1]
+include::asciidoc/troubleshooting_runbook.adoc[leveloffset=+1]
+include::asciidoc/backlog_phase3.adoc[leveloffset=+1]

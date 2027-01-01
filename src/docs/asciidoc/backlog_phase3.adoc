@@ -1,0 +1,43 @@
+= Phase 3: Evaluierungs- & Optimierungs-Backlog (ToDo-Liste)
+:toc: left
+:toclevels: 2
+:icons: font
+:sectnums:
+
+In diesem Backlog werden alle geplanten Erweiterungen, Performance-Optimierungen und Evaluierungsprojekte nach Abschluss der Kern-Infrastruktur festgehalten.
+
+[cols="1,2,3,1",options="header"]
+|===
+
+| Priorität | Thema / Komponente | Geplante Umsetzung & Nutzen | Ziel-Host
+
+| *Hoch*
+| *Ollama GPU-Beschleunigung (AMD Radeon 680M)*
+| Im BIOS des Mini-PCs den UMA-Frame-Buffer prüfen (z. B. 4–8 GB VRAM) und `ollama/ollama:rocm` mit `/dev/kfd` & `/dev/dri` (`HSA_OVERRIDE_GFX_VERSION=10.3.0`) für deutlich höhere Token-Raten aktivieren.
+| Mini-PC (`10.20.10.80`)
+
+| *Hoch*
+| *Erweitertes Host-Monitoring (`node_exporter`)*
+| `prometheus-node-exporter` auf Proxmox VE (`10.20.10.75`) und Mini-PC (`10.20.10.80`) installieren und in `prometheus.yml` einbinden, um Hardware-Sensoren (Temperaturen, Load, Disk-I/O) in Grafana (z. B. Dashboard `24550`) auszuwerten.
+| PVE & Mini-PC
+
+| *Mittel*
+| *Service- & Uptime-Monitoring (`Uptime Kuma`)*
+| Uptime Kuma zur kontinuierlichen Überwachung aller internen & externen Endpunkte (`*.dacomb.org`, SSL-Ablauf, TCP-Ports) evaluieren und Alarmierung an Gotify (`notify.dacomb.org`) / Mailcow anbinden.
+| `ops-tools` (`10.20.80.28`)
+
+| *Mittel*
+| *Lokaler Immich Map-Service (`PMTiles`)*
+| Selbstgehosteten Vector-Tile-Server (`protomaps` / `tileserver-gl`) mit DACH-/Europa-Kartenmaterial unter `maps.dacomb.org` einrichten, um Immich-Karten vollständig ohne externe Cloud-Anfragen zu betreiben.
+| `immich` (`10.20.80.23`)
+
+| *Mittel*
+| *Step-CA-Zertifikate für Infrastruktur-Hosts*
+| ACME- bzw. Step-CA-Zertifikate für Proxmox VE (`pve.dacomb.org:8006`), Proxmox Backup Server (`pbs.dacomb.org:8007`) und die UDM-SE ausrollen, um alle selbstsignierten Zertifikate abzulösen.
+| PVE, PBS & UDM-SE
+
+| *Niedrig*
+| *Phase-3-Evaluierungs-Stacks*
+| Funktions- & Lasttests der vorbereiteten Evaluierungs-VMs: Medienserver (`jellyfin.dacomb.org` / `music.dacomb.org`), Projektmanagement (`projects.dacomb.org`) sowie VoIP/Telefonie (`freepbx.dacomb.org` / `asterisk.dacomb.org`).
+| VLAN 70 / 80 (`10.20.80.30–31`, `10.20.70.32–33`)
+|===
