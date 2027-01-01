@@ -27,6 +27,12 @@ locals {
         backend_url     = "https://${local.mini_pc_ip}:443"
         expose_external = false
         mtls            = false
+      },
+      {
+        fqdn            = "secrets.${var.domain_name}"
+        backend_url     = "https://${var.services["ops_tools"].ip_address}:443"
+        expose_external = false
+        mtls            = true
       }
     ]
   )
