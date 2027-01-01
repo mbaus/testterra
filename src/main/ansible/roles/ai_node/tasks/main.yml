@@ -22,7 +22,8 @@
           restart: unless-stopped
           volumes:
             - /srv/data/ollama:/root/.ollama
-          # Falls GPU vorhanden (NVIDIA/Intel), hier device-passthrough ergänzen
+          networks:
+            - proxy_net
 
         open-webui:
           image: ghcr.io/open-webui/open-webui:main
@@ -35,30 +36,12 @@
             - /srv/data/open-webui:/app/backend/data
           depends_on:
             - ollama
+          networks:
+            - proxy_net
 
-        caddy-sidecar:
-          image: caddy:2-alpine
-          container_name: ai-caddy
-          restart: unless-stopped
-          ports:
-            - "443:443"
-          volumes:
-            - /usr/local/share/ca-certificates/step_root_ca.crt:/etc/caddy/step_root_ca.crt:ro
-            - /opt/ai-stack/Caddyfile:/etc/caddy/Caddyfile:ro
-            - /srv/data/caddy_data:/data
-
-- name: Caddyfile für Lokale KI erzeugen (TLS via Step-CA)
-  ansible.builtin.copy:
-    dest: /opt/ai-stack/Caddyfile
-    mode: "0644"
-    content: |
-      {
-        acme_ca https://dacomb.org
-        acme_ca_root /etc/caddy/step_root_ca.crt
-      }
-      ai.dacomb.org {
-        reverse_proxy open-webui:8080
-      }
+      networks:
+        proxy_net:
+          external: true
 
 - name: AI-Stack starten
   community.docker.docker_compose_v2:

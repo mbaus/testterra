@@ -147,6 +147,11 @@
 - name: 11. Externer Mini-PC (Lokale KI Ollama/OpenWebUI & Proxmox-Monitoring)
   hosts: ai_monitoring_host
   become: true
+  vars:
+    app_internal_upstream: "open-webui:8080"
+    app_extra_upstreams:
+      - fqdn: "grafana.{{ domain_name }}"
+        upstream: "grafana:3000"
   roles:
     - common
     - docker_host

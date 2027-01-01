@@ -1,19 +1,31 @@
 # roles/monitoring/tasks/main.yml
 ---
-- name: Verzeichnisse für Monitoring-Stack anlegen
+- name: Verzeichnis /opt/monitoring anlegen
   ansible.builtin.file:
-    path: "{{ item }}"
+    path: /opt/monitoring
     state: directory
     mode: "0755"
-  loop:
-    - /opt/monitoring
-    - /srv/data/prometheus
-    - /srv/data/grafana
+
+- name: Prometheus-Datenverzeichnis anlegen (UID 65534 / nobody)
+  ansible.builtin.file:
+    path: /srv/data/prometheus
+    state: directory
+    owner: "65534"
+    group: "65534"
+    mode: "0755"
+
+- name: Grafana-Datenverzeichnis anlegen (UID 472 / grafana)
+  ansible.builtin.file:
+    path: /srv/data/grafana
+    state: directory
+    owner: "472"
+    group: "472"
+    mode: "0755"
 
 - name: Proxmox-Exporter Konfiguration schreiben
   ansible.builtin.copy:
     dest: /opt/monitoring/pve.yml
-    mode: "0600"
+    mode: "0644"
     content: |
       default:
         user: monitoring@pve
@@ -68,12 +80,18 @@
           image: grafana/grafana:latest
           container_name: grafana
           restart: unless-stopped
-          ports:
-            - "3000:3000"
           environment:
             - GF_SECURITY_ADMIN_PASSWORD={{ vault_grafana_admin_pass }}
+            - GF_SERVER_ROOT_URL=https://grafana.{{ domain_name }}
           volumes:
             - /srv/data/grafana:/var/lib/grafana
+          networks:
+            - default
+            - proxy_net
+
+      networks:
+        proxy_net:
+          external: true
 
 - name: Monitoring-Stack starten
   community.docker.docker_compose_v2:

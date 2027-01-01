@@ -15,6 +15,18 @@ locals {
         backend_url     = "https://${local.nextcloud_vm_ip}:443"
         expose_external = var.services["nextcloud"].expose_external
         mtls            = var.services["nextcloud"].mtls
+      },
+      {
+        fqdn            = "ai.${var.domain_name}"
+        backend_url     = "https://${local.mini_pc_ip}:443"
+        expose_external = false
+        mtls            = false
+      },
+      {
+        fqdn            = "grafana.${var.domain_name}"
+        backend_url     = "https://${local.mini_pc_ip}:443"
+        expose_external = false
+        mtls            = false
       }
     ]
   )

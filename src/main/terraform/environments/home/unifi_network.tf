@@ -66,14 +66,14 @@ resource "unifi_dns_record" "pbs_dns" {
 resource "unifi_dns_record" "ai_dns" {
   name   = "ai.${var.domain_name}"
   type   = "A"
-  record = local.mini_pc_ip
+  record = local.internal_caddy_ip
   ttl    = 300
 }
 
 resource "unifi_dns_record" "grafana_dns" {
   name   = "grafana.${var.domain_name}"
   type   = "A"
-  record = local.mini_pc_ip
+  record = local.internal_caddy_ip
   ttl    = 300
 }
 

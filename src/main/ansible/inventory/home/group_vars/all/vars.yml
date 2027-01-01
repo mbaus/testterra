@@ -1,36 +1,3 @@
-# ==============================================================================
-# ZENTRALE BACKUP-ZEITPLÄNE (VOR PVE-SNAPSHOT UM 04:30 UHR)
-# ==============================================================================
-"nextcloud_backup_hour": "1"
-"nextcloud_backup_minute": "30"
-
-"paperless_backup_hour": "2"
-"paperless_backup_minute": "0"
-
-"immich_backup_hour": "2"
-"immich_backup_minute": "30"
-
-"mailcow_backup_hour": "2"
-"mailcow_backup_minute": "45"
-
-"n8n_backup_hour": "3"
-"n8n_backup_minute": "0"
-
-"forgejo_backup_hour": "3"
-"forgejo_backup_minute": "15"
-
-"vaultwarden_backup_hour": "3"
-"vaultwarden_backup_minute": "30"
-
-"jenkins_backup_hour": "3"
-"jenkins_backup_minute": "45"
-
-"openbao_backup_hour": "3"
-"openbao_backup_minute": "50"
-
-"xwiki_backup_hour": "4"
-"xwiki_backup_minute": "0"
-
 "all_services":
 - "backend_url": "https://10.20.80.25:443"
   "expose_external": false
@@ -91,6 +58,14 @@
 - "backend_url": "https://10.20.80.20:443"
   "expose_external": true
   "fqdn": "office.dacomb.org"
+  "mtls": false
+- "backend_url": "https://10.20.10.80:443"
+  "expose_external": false
+  "fqdn": "ai.dacomb.org"
+  "mtls": false
+- "backend_url": "https://10.20.10.80:443"
+  "expose_external": false
+  "fqdn": "grafana.dacomb.org"
   "mtls": false
 "caddy_step_ca_acme_url": "https://step-ca.dacomb.org:9000/acme/acme/directory"
 "domain_name": "dacomb.org"
